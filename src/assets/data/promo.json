@@ -1,0 +1,98 @@
+[
+  {
+    "id": "promo-1",
+    "title": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed ",
+    "subtitle": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut Labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitation ",
+    "image": "/images/promo.jpg",
+    "publication": "2024-12-29",
+    "date": "2025-03-21",
+    "description1": "Активно развивающаяся компания в сфере цифровых вычислительных технологий.",
+    "description2": "С 2022 г. реализует различные проекты в сфере компьютерных технологий.",
+    "description3": "С 2023 г. активно ведет разработку собственного цифрового вычислительного оборудования и производит серийный выпуск серверного оборудования в России.",
+    "description4": "Компания нацелена на качественное выполнение договорных обязательств перед ключевыми предприятиями-заказчиками, разработку современных решений и развитие новых возможностей."
+  },
+  {
+    "id": "promo-2",
+    "title": "Lorem ipsum dolor sit amet 2",
+    "subtitle": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut Labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitation ",
+    "image": "/images/promo-2.jpg",
+    "publication": "2024-12-29",
+    "date": "2024-12-30",
+    "description1": "Активно развивающаяся компания в сфере цифровых вычислительных технологий.",
+    "description2": "С 2022 г. реализует различные проекты в сфере компьютерных технологий.",
+    "description3": "С 2023 г. активно ведет разработку собственного цифрового вычислительного оборудования и производит серийный выпуск серверного оборудования в России.",
+    "description4": "Компания нацелена на качественное выполнение договорных обязательств перед ключевыми предприятиями-заказчиками, разработку современных решений и развитие новых возможностей."
+  },
+  {
+    "id": "promo-3",
+    "title": "Lorem ipsum dolor sit amet 3",
+    "subtitle": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut Labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitation ",
+    "image": "/images/promo.jpg",
+    "publication": "2024-12-29",
+    "date": "2025-05-21",
+    "description1": "Активно развивающаяся компания в сфере цифровых вычислительных технологий.",
+    "description2": "С 2022 г. реализует различные проекты в сфере компьютерных технологий.",
+    "description3": "С 2023 г. активно ведет разработку собственного цифрового вычислительного оборудования и производит серийный выпуск серверного оборудования в России.",
+    "description4": "Компания нацелена на качественное выполнение договорных обязательств перед ключевыми предприятиями-заказчиками, разработку современных решений и развитие новых возможностей."
+  },
+  {
+    "id": "promo-4",
+    "title": "Lorem ipsum dolor sit amet 4",
+    "subtitle": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut Labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitation ",
+    "image": "/images/promo-2.jpg",
+    "publication": "2024-12-29",
+    "date": "2025-09-09",
+    "description1": "Активно развивающаяся компания в сфере цифровых вычислительных технологий.",
+    "description2": "С 2022 г. реализует различные проекты в сфере компьютерных технологий.",
+    "description3": "С 2023 г. активно ведет разработку собственного цифрового вычислительного оборудования и производит серийный выпуск серверного оборудования в России.",
+    "description4": "Компания нацелена на качественное выполнение договорных обязательств перед ключевыми предприятиями-заказчиками, разработку современных решений и развитие новых возможностей."
+  },
+  {
+    "id": "promo-5",
+    "title": "Lorem ipsum dolor sit amet 5",
+    "subtitle": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut Labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitation ",
+    "image": "/images/promo.jpg",
+    "publication": "2024-12-29",
+    "date": "2025-06-29",
+    "description1": "Активно развивающаяся компания в сфере цифровых вычислительных технологий.",
+    "description2": "С 2022 г. реализует различные проекты в сфере компьютерных технологий.",
+    "description3": "С 2023 г. активно ведет разработку собственного цифрового вычислительного оборудования и производит серийный выпуск серверного оборудования в России.",
+    "description4": "Компания нацелена на качественное выполнение договорных обязательств перед ключевыми предприятиями-заказчиками, разработку современных решений и развитие новых возможностей."
+  },
+  {
+    "id": "promo-6",
+    "title": "Lorem ipsum dolor sit amet 6",
+    "subtitle": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut Labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitation ",
+    "image": "/images/promo-2.jpg",
+    "publication": "2025-06-24",
+    "date": "2025-08-21",
+    "description1": "Активно развивающаяся компания в сфере цифровых вычислительных технологий.",
+    "description2": "С 2022 г. реализует различные проекты в сфере компьютерных технологий.",
+    "description3": "С 2023 г. активно ведет разработку собственного цифрового вычислительного оборудования и производит серийный выпуск серверного оборудования в России.",
+    "description4": "Компания нацелена на качественное выполнение договорных обязательств перед ключевыми предприятиями-заказчиками, разработку современных решений и развитие новых возможностей."
+  },
+  {
+    "id": "promo-7",
+    "title": "Lorem ipsum dolor sit amet 7",
+    "subtitle": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut Labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitation ",
+    "image": "/images/promo.jpg",
+    "publication": "2024-12-29",
+    "date": "2023-10-10",
+    "description1": "Активно развивающаяся компания в сфере цифровых вычислительных технологий.",
+    "description2": "С 2022 г. реализует различные проекты в сфере компьютерных технологий.",
+    "description3": "С 2023 г. активно ведет разработку собственного цифрового вычислительного оборудования и производит серийный выпуск серверного оборудования в России.",
+    "description4": "Компания нацелена на качественное выполнение договорных обязательств перед ключевыми предприятиями-заказчиками, разработку современных решений и развитие новых возможностей."
+  },
+  {
+    "id": "promo-8",
+    "title": "Lorem ipsum dolor sit amet 8",
+    "subtitle": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut Labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitation ",
+    "image": "/images/promo-2.jpg",
+    "publication": "2025-06-20",
+    "date": "2025-06-30",
+    "description1": "Активно развивающаяся компания в сфере цифровых вычислительных технологий.",
+    "description2": "С 2022 г. реализует различные проекты в сфере компьютерных технологий.",
+    "description3": "С 2023 г. активно ведет разработку собственного цифрового вычислительного оборудования и производит серийный выпуск серверного оборудования в России.",
+    "description4": "Компания нацелена на качественное выполнение договорных обязательств перед ключевыми предприятиями-заказчиками, разработку современных решений и развитие новых возможностей."
+  }
+]
