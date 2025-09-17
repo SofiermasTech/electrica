@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+  vue:
+    build:
+      context: .
+      dockerfile: docker/vue/Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+    restart: always
+    networks: ["electrica"]
+
+networks:
+  electrica:
+    name: electrica
+    ipam:
+      config:
+        - subnet: 172.41.0.0/16

@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  vue:
+    image: vue
+    networks: ["electrica"]
+    restart: always
+    build:
+      context: .
+      dockerfile: docker/vue/Dockerfile.prod
+    volumes:
+      - ./dist:/app/dist
+    environment:
+      - NODE_ENV=production
+    ports:
+      - "80:80"
+    command: npm run build

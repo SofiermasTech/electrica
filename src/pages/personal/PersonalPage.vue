@@ -9,7 +9,7 @@
 </template>
 
 <script>
-import IntroPages from '@widgets/intro-pages/IntroPages.vue'
+import IntroPages from '@/widgets/intro-pages/IntroPages.vue'
 import PersonalSidebar from '@/pages/personal/ui/PersonalSidebar.vue'
 import { useAuthStore } from '@/shared/stores/auth.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
