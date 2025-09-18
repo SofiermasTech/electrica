@@ -16,4 +16,4 @@ ENV VITE_BASE_URL=${VITE_BASE_URL}
 RUN npm install --cache .npm --progress=false \
     && npm run build
 
-CMD ["npm", "run", "preview"]
+CMD ["npm", "start"]
