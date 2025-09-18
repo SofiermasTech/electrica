@@ -14,3 +14,10 @@ services:
     ports:
       - "80:80"
     command: npm run build
+
+networks:
+  electrica:
+    name: electrica
+    ipam:
+      config:
+        - subnet: 172.41.0.0/16
