@@ -1,22 +1,15 @@
 version: '3.8'
 services:
   vue:
+    container_name: vue-app
     image: ${CI}/vue:${IMAGE_TAG}
-    networks: ["electrica"]
     labels:
-      - "com.docker.victorialogs=True"
       - "traefik.enable=true"
       - "traefik.http.routers.electrica-vue.rule=Host(`${DOMAIN_URL}`)"
       - "traefik.http.routers.electrica-vue.entrypoints=websecure"
       - "traefik.http.routers.electrica-vue.service=electrica-vue"
-      - "traefik.http.services.electrica-vue.loadbalancer.server.port=8080"
+      - "traefik.http.services.astro-app.loadbalancer.server.port=3000"
     restart: always
     environment:
       - NODE_ENV=production
 
-networks:
-  electrica:
-    name: electrica
-    ipam:
-      config:
-        - subnet: 172.41.0.0/16

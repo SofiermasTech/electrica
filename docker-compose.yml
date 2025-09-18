@@ -1,19 +1,15 @@
 version: '3.8'
 services:
   vue:
+    image: ${CI:-local}/${IMAGE:-astro-app}:${IMAGE_TAG:-local}
+    container_name: astro-app
     build:
       context: .
-      dockerfile: docker/vue/Dockerfile
+      dockerfile: docker/Dockerfile
+      args:
+        - CACHE_FULL=docker.io/library
+        - VITE_BASE_URL=${VITE_BASE_URL}
     ports:
-      - "5173:5173"
-    volumes:
-      - .:/app
-    restart: always
-    networks: ["electrica"]
+      - 8086:3000
 
-networks:
-  electrica:
-    name: electrica
-    ipam:
-      config:
-        - subnet: 172.41.0.0/16
+

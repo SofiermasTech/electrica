@@ -66,9 +66,7 @@ deploy-prod:
       --dockerfile ${CI_PROJECT_DIR}/${DOCKERFILE}
       --build-arg CACHE=${CACHE}
       --build-arg CACHE_FULL=${CACHE_FULL}
-      --build-arg CI=${CI}
-      --build-arg IMAGE_BASE=${IMAGE_BASE}
-      --build-arg IMAGE_BASE_TAG=${IMAGE_BASE_TAG}
+      --build-arg VITE_BASE_URL=${VITE_BASE_URL}
       --destination ${CI}/${IMAGE}:${IMAGE_TAG}
       --destination ${CI}/${IMAGE}:latest
       --registry-mirror ${CI_REGISTRY}
