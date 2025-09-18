@@ -3,11 +3,16 @@ services:
   vue:
     image: ${CI}/vue:${IMAGE_TAG}
     networks: ["electrica"]
-    restart: unless-stopped
+    labels:
+      - "com.docker.victorialogs=True"
+      - "traefik.enable=true"
+      - "traefik.http.routers.electrica-vue.rule=Host(`${DOMAIN_URL}`)"
+      - "traefik.http.routers.electrica-vue.entrypoints=websecure"
+      - "traefik.http.routers.electrica-vue.service=electrica-vue"
+      - "traefik.http.services.electrica-vue.loadbalancer.server.port=8080"
+    restart: always
     environment:
       - NODE_ENV=production
-    expose:
-      - "8080"
 
 networks:
   electrica:
