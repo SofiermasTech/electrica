@@ -1,13 +1,37 @@
 import { defineStore } from 'pinia'
 import productsData from '@/assets/data/catalog.json'
+import api from '@/api' // Импорт API для запросов
 
 export const useCatalogStore = defineStore('catalog', {
   state: () => ({
     products: [],
+    categories: [], // Добавляем отдельное состояние для категорий
+    isLoading: false, // Добавляем в state для глобального лоадинга
   }),
   actions: {
-    loadProducts() {
-      this.products = productsData
+    async loadProducts() {
+      this.isLoading = true
+      try {
+        // const response = await api.get('/products')  // Заменим на это позже
+        // this.products = response.data
+        this.products = productsData
+      } finally {
+        this.isLoading = false
+      }
+    },
+    async loadCategories() {
+      this.isLoading = true
+      try {
+        const response = await api.get('/categories')
+        console.log('[CatalogStore] Categories loaded:', response.data)
+        this.categories = response.data
+      } catch (error) {
+        console.error('[CatalogStore] Ошибка загрузки категорий:', error)
+        // Fallback на локальные категории из products
+        this.categories = [...new Set(productsData.map((product) => product.category))]
+      } finally {
+        this.isLoading = false
+      }
     },
   },
   getters: {
@@ -19,7 +43,9 @@ export const useCatalogStore = defineStore('catalog', {
     },
     // Уникальные категории
     getCategories(state) {
-      return [...new Set(state.products.map((product) => product.category))]
+      return state.categories.length > 0
+        ? state.categories
+        : [...new Set(state.products.map((product) => product.category))]
     },
     getSubcategoriesByCategory: (state) => (category) => {
       return [
