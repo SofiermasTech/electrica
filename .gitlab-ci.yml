@@ -20,7 +20,7 @@ build:
   variables:
     IMAGE: vue
     IMAGE_BASE_TAG: latest
-    DOCKERFILE: docker/vue/Dockerfile
+    DOCKERFILE: docker/Dockerfile
   extends:
     - .build
     - .commonCache
@@ -66,6 +66,7 @@ deploy-prod:
       --dockerfile ${CI_PROJECT_DIR}/${DOCKERFILE}
       --build-arg CACHE=${CACHE}
       --build-arg CACHE_FULL=${CACHE_FULL}
+      --build-arg CI=${CI}
       --build-arg VITE_BASE_URL=${VITE_BASE_URL}
       --destination ${CI}/${IMAGE}:${IMAGE_TAG}
       --destination ${CI}/${IMAGE}:latest
