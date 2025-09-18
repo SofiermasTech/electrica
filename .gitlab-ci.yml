@@ -16,7 +16,6 @@ default:
     - devops-general
 
 build:
-  when: manual
   stage: build
   variables:
     IMAGE: vue

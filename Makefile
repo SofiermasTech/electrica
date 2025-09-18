@@ -6,7 +6,7 @@ all: install build
 restart: down up
 
 install:
-	${DC} run --rm vue-app npm install
+	${DC} run --rm vue npm install
 
 build:
 	${DC} build

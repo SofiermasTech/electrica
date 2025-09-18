@@ -3,12 +3,7 @@ services:
   vue:
     image: ${CI}/vue:${IMAGE_TAG}
     networks: ["electrica"]
-    restart: always
-    build:
-      context: .
-      dockerfile: docker/vue/Dockerfile.prod
-    volumes:
-      - ./dist:/app/dist
+    restart: unless-stopped
     environment:
       - NODE_ENV=production
     expose:
