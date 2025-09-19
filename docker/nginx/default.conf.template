@@ -1,5 +1,5 @@
 server {
-	root /src;
+	root /app;
 	server_name app.stage.${DOMAIN};
 	index index.html;
 	error_page 404 /index.html;
