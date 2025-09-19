@@ -8,7 +8,7 @@ services:
       - "traefik.http.routers.electrica-vue.rule=Host(`${DOMAIN_URL}`)"
       - "traefik.http.routers.electrica-vue.entrypoints=websecure"
       - "traefik.http.routers.electrica-vue.service=electrica-vue"
-      - "traefik.http.services.electrica-vue.loadbalancer.server.port=80"
+      - "traefik.http.services.electrica-vue.loadbalancer.server.port=8000"
     restart: always
     environment:
       - NODE_ENV=production
