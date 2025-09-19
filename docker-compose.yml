@@ -11,5 +11,3 @@ services:
         - VITE_BASE_URL=${VITE_BASE_URL}
     ports:
       - 8086:3000
-
-
