@@ -17,3 +17,10 @@ RUN npm install --cache .npm --progress=false \
     && npm run build
 
 CMD ["npm", "start"]
+
+FROM ${CACHE}/nginxinc/nginx-unprivileged:1.25-alpine3.18
+WORKDIR /app
+
+COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY --from=build /build/dist .

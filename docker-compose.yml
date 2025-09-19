@@ -1,8 +1,8 @@
 version: '3.8'
 services:
   vue:
-    image: ${CI:-local}/${IMAGE:-astro-app}:${IMAGE_TAG:-local}
-    container_name: astro-app
+    image: ${CI:-local}/${IMAGE:-electrica-app}:${IMAGE_TAG:-local}
+    container_name: electrica-app
     build:
       context: .
       dockerfile: docker/Dockerfile
