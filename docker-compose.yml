@@ -1,13 +1,14 @@
 version: '3.8'
 services:
   vue:
-    image: ${CI:-local}/${IMAGE:-electrica-app}:${IMAGE_TAG:-local}
-    container_name: electrica-app
+    image: ${CI:-local}/${IMAGE:-vue-app}:${IMAGE_TAG:-local}
+    container_name: vue-app
     build:
       context: .
       dockerfile: docker/Dockerfile
       args:
-        - CACHE_FULL=docker.io/library
+        - CACHE=${CACHE}
+        - CACHE_FULL=${CACHE_FULL}
         - VITE_BASE_URL=${VITE_BASE_URL}
     ports:
       - 8086:3000

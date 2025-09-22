@@ -1,18 +1,27 @@
+include .env
+export
+
 DEFAULT_GOAL := up
 DC := docker-compose
 
-all: install build
+env:
+	@[ ! -f .env ] && cp .env.example .env || echo ".env already exists"
+
+all: env install build up
 
 restart: down up
 
 install:
 	${DC} run --rm vue npm install
 
-build:
-	${DC} build
+build: env
+	@${DC} build
 
 up:
-	${DC} up -d
+	@${DC} up -d
 
 down:
-	${DC} down
+	@${DC} down
+
+in:
+	@$(DC) exec api vue-app
