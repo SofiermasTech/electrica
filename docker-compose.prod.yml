@@ -1,15 +1,22 @@
 version: '3.8'
 services:
   app:
+    container_name: electrica-${CI_ENVIRONMENT_SLUG:-app}
     image: ${CI}/${IMAGE}:${IMAGE_TAG}
     environment:
       DYNAMIC_ENVIRONMENT_URL: ${DYNAMIC_ENVIRONMENT_URL}
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.electrica-app-${CI_ENVIRONMENT_SLUG}.rule=Host(`${DYNAMIC_ENVIRONMENT_URL}`)"
-      - "traefik.http.routers.electrica-app-${CI_ENVIRONMENT_SLUG}.entrypoints=websecure"
-      - "traefik.http.routers.electrica-app-${CI_ENVIRONMENT_SLUG}.service=electrica-app-${CI_ENVIRONMENT_SLUG}"
-      - "traefik.http.services.electrica-app-${CI_ENVIRONMENT_SLUG}.loadbalancer.server.port=8000"
+      - "traefik.http.routers.electrica-${CI_ENVIRONMENT_SLUG}-app.rule=Host(`${DYNAMIC_ENVIRONMENT_URL}`)"
+      - "traefik.http.routers.electrica-${CI_ENVIRONMENT_SLUG}-app.entrypoints=websecure"
+      - "traefik.http.routers.electrica-${CI_ENVIRONMENT_SLUG}-app.service=electrica-${CI_ENVIRONMENT_SLUG}-app"
+      - "traefik.http.services.electrica-${CI_ENVIRONMENT_SLUG}-app.loadbalancer.server.port=8000"
     restart: always
+    networks:
+      - electrica
     cap_drop:
       - ALL
+
+networks:
+  electrica:
+    name: ${CI_ENVIRONMENT_SLUG:-electrica}
