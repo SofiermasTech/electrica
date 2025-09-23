@@ -91,7 +91,7 @@ deploy-prod:
 
 .rules-prod:
   rules:
-    - if: '$CI_COMMIT_BRANCH =~ "/^master$/"'
+    - if: '$CI_COMMIT_BRANCH =~ "/^main$/"'
       variables:
         IMAGE_TAG: "production-$CI_PIPELINE_ID"
         VITE_BASE_URL: api.${DOMAIN}
