@@ -6,10 +6,10 @@ services:
       DYNAMIC_ENVIRONMENT_URL: ${DYNAMIC_ENVIRONMENT_URL}
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.electrica-app.rule=Host(`${DYNAMIC_ENVIRONMENT_URL}`)"
-      - "traefik.http.routers.electrica-app.entrypoints=websecure"
-      - "traefik.http.routers.electrica-app.service=electrica-app"
-      - "traefik.http.services.electrica-app.loadbalancer.server.port=8000"
+      - "traefik.http.routers.electrica-app-${CI_ENVIRONMENT_SLUG}.rule=Host(`${DYNAMIC_ENVIRONMENT_URL}`)"
+      - "traefik.http.routers.electrica-app-${CI_ENVIRONMENT_SLUG}.entrypoints=websecure"
+      - "traefik.http.routers.electrica-app-${CI_ENVIRONMENT_SLUG}.service=electrica-app-${CI_ENVIRONMENT_SLUG}"
+      - "traefik.http.services.electrica-app-${CI_ENVIRONMENT_SLUG}.loadbalancer.server.port=8000"
     restart: always
     cap_drop:
       - ALL
