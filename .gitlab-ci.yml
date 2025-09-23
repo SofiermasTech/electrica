@@ -29,7 +29,7 @@ deploy-staging:
   needs:
     - build
   variables:
-    DOMAIN_URL: app.stage.${DOMAIN}
+    DYNAMIC_ENVIRONMENT_URL: app.stage.${DOMAIN}
   environment:
     name: staging
     url: https://app.stage.${DOMAIN}/
@@ -42,7 +42,7 @@ deploy-prod:
   needs:
     - build
   variables:
-    DOMAIN_URL: app.${DOMAIN}
+    DYNAMIC_ENVIRONMENT_URL: app.${DOMAIN}
   environment:
     name: production
     url: https://app.${DOMAIN}/
@@ -87,12 +87,14 @@ deploy-prod:
     - if: '$CI_COMMIT_BRANCH =~ "/^staging$/"'
       variables:
         IMAGE_TAG: "stage-$CI_PIPELINE_ID"
+        VITE_BASE_URL: api.stage.${DOMAIN}
 
 .rules-prod:
   rules:
     - if: '$CI_COMMIT_BRANCH =~ "/^master$/"'
       variables:
         IMAGE_TAG: "production-$CI_PIPELINE_ID"
+        VITE_BASE_URL: api.${DOMAIN}
 
 .deploy-runner:
   tags:

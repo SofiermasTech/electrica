@@ -1,15 +1,22 @@
 version: '3.8'
 services:
-  vue:
-    container_name: vue-app
-    image: ${CI}/vue:${IMAGE_TAG}
+  app:
+    container_name: electrica-${CI_ENVIRONMENT_NAME:-app}
+    image: ${CI}/${IMAGE}:${IMAGE_TAG}
+    environment:
+      DYNAMIC_ENVIRONMENT_URL: ${DYNAMIC_ENVIRONMENT_URL}
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.electrica-vue.rule=Host(`${DOMAIN_URL}`)"
-      - "traefik.http.routers.electrica-vue.entrypoints=websecure"
-      - "traefik.http.routers.electrica-vue.service=electrica-vue"
-      - "traefik.http.services.electrica-vue.loadbalancer.server.port=8000"
+      - "traefik.http.routers.electrica-app.rule=Host(`${DYNAMIC_ENVIRONMENT_URL}`)"
+      - "traefik.http.routers.electrica-app.entrypoints=websecure"
+      - "traefik.http.routers.electrica-app.service=electrica-app"
+      - "traefik.http.services.electrica-app.loadbalancer.server.port=8000"
     restart: always
-    environment:
-      - NODE_ENV=production
+    networks:
+      - electrica
+    cap_drop:
+      - ALL
 
+networks:
+  electrica:
+    name: electrica
