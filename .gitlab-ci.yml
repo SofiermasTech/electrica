@@ -70,7 +70,6 @@ deploy-prod:
       --build-arg CI=${CI}
       --build-arg VITE_BASE_URL=${VITE_BASE_URL}
       --destination ${CI}/${IMAGE}:${IMAGE_TAG}
-      --destination ${CI}/${IMAGE}:latest
       --registry-mirror ${CI_REGISTRY}
       ${EXTRA_ARG}
 
