@@ -36,7 +36,9 @@ deploy-staging:
   extends:
     - .deploy
     - .deploy-runner
-    - .rules-staging
+  rules:
+    - !reference [.rules-staging, rules]
+    - !reference [.rules-prod, rules]
 
 deploy-prod:
   needs:
