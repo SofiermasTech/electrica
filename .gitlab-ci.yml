@@ -23,7 +23,9 @@ build:
   extends:
     - .build
     - .commonCache
-    - .rules-staging
+  rules:
+    - !reference [.rules-staging, rules]
+    - !reference [.rules-prod, rules]
 
 deploy-staging:
   needs:
@@ -36,9 +38,7 @@ deploy-staging:
   extends:
     - .deploy
     - .deploy-runner
-  rules:
-    - !reference [.rules-staging, rules]
-    - !reference [.rules-prod, rules]
+    - .rules-staging
 
 deploy-prod:
   needs:
