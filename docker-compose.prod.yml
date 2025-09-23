@@ -12,11 +12,5 @@ services:
       - "traefik.http.routers.electrica-app.service=electrica-app"
       - "traefik.http.services.electrica-app.loadbalancer.server.port=8000"
     restart: always
-    networks:
-      - electrica
     cap_drop:
       - ALL
-
-networks:
-  electrica:
-    name: electrica
