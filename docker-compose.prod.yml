@@ -1,7 +1,6 @@
 version: '3.8'
 services:
   app:
-    container_name: electrica-${CI_ENVIRONMENT_SLUG}
     image: ${CI}/${IMAGE}:${IMAGE_TAG}
     environment:
       DYNAMIC_ENVIRONMENT_URL: ${DYNAMIC_ENVIRONMENT_URL}
