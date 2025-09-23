@@ -26,6 +26,7 @@
         @submit-success="handleSubmitSuccess"
         :button-text="currentForm === 'login' ? 'Войти' : 'Отправить'"
       />
+      <BaseButtonForgotPass @click="openChangePassPopup" />
       <button class="login-popup__btn-reg" type="button" @click="toggleForm">
         {{ currentForm === 'login' ? 'Нет аккаунта?' : 'Уже есть аккаунт?' }}
       </button>
@@ -36,9 +37,13 @@
 <script>
 import { useAuthStore } from '@/shared/stores/auth.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
+import BaseButtonForgotPass from '@/shared/ui/BaseButtonForgotPass.vue'
 
 export default {
   name: 'LoginPopup',
+  components: {
+    BaseButtonForgotPass,
+  },
   props: {
     isVisible: {
       type: Boolean,
@@ -58,7 +63,7 @@ export default {
       ],
       registrationFields: [
         {
-          name: 'name',
+          name: 'firstName',
           type: 'text',
           placeholder: 'Имя',
           required: true,
@@ -70,6 +75,22 @@ export default {
             {
               validator: (value) => /^[a-zA-Zа-яА-Я]+$/.test(value),
               message: 'Имя может содержать только буквы',
+            },
+          ],
+        },
+        {
+          name: 'lastName',
+          type: 'text',
+          placeholder: 'Фамилия',
+          required: true,
+          rules: [
+            {
+              validator: (value) => value.length >= 2,
+              message: 'Поле должно содержать минимум 2 символа',
+            },
+            {
+              validator: (value) => /^[a-zA-Zа-яА-Я]+$/.test(value),
+              message: 'Поле может содержать только буквы',
             },
           ],
         },
@@ -114,6 +135,18 @@ export default {
           ],
         },
         {
+          name: 'confirmPassword',
+          type: 'password',
+          placeholder: 'Повторите пароль',
+          required: true,
+          rules: [
+            {
+              validator: (value, formData) => value === formData.password,
+              message: 'Пароли не совпадают',
+            },
+          ],
+        },
+        {
           name: 'checkbox',
           type: 'checkbox',
           required: true,
@@ -143,13 +176,16 @@ export default {
           this.closePopup()
         } else {
           await this.authStore.register(formData)
-          // this.$emit('show-success-popup')
+          console.log('Registration successful')
 
           this.popupStore.showPopup('BaseSuccessPopup', {
             isVisible: true,
             title: 'Вы успешно зарегистрированы!',
           })
         }
+      } catch (error) {
+        console.error('Registration failed:', error)
+        alert(this.authStore.getError)
       } finally {
         this.isLoading = false
       }
@@ -162,6 +198,15 @@ export default {
         this.$refs.baseForm.resetForm()
       }
     },
+    openChangePassPopup() {
+      console.log('[PersonalProfile] Opening EmailChangePopup')
+      this.popupStore.showPopup('EmailChangePopup', {
+        isVisible: true,
+        title: 'Восстановление пароля',
+        subtitle: 'На вашу почту будет выслана ссылка для восстановления пароля',
+        mode: 'reset',
+      })
+    },
   },
 }
 </script>
@@ -172,7 +217,7 @@ export default {
 .login-popup {
   &__btn-reg {
     width: 100%;
-    padding-top: 20px;
+
     background-color: transparent;
     border: none;
     font-weight: 600;
@@ -183,6 +228,12 @@ export default {
     @include tablet {
       padding-top: 16px;
     }
+  }
+
+  .btn-forgot-pass {
+    width: 100%;
+    padding-block: 24px;
+    @include fluid-text(16, 12);
   }
 }
 
@@ -223,14 +274,14 @@ export default {
 }
 
 .loading {
-  font-size: 14px;
+  @include fluid-text(14, 10);
   color: var(--blue);
   margin-top: -20px;
   margin-bottom: 12px;
 }
 
 .form-error-message {
-  font-size: 14px;
+  @include fluid-text(14, 10);
   color: var(--red);
   margin-top: -20px;
   margin-bottom: 12px;
