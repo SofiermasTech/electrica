@@ -13,7 +13,11 @@
         </div>
         <div class="aside-filters__item-content" v-show="filterStates.brand">
           <ul class="aside-filters__list">
-            <li class="aside-filters__list-item" v-for="brand in availableBrands" :key="brand">
+            <li
+              class="aside-filters__list-item"
+              v-for="brand in availableBrands.sort()"
+              :key="brand"
+            >
               <label class="aside-filters__list-item-label">
                 <input type="checkbox" :value="brand" v-model="selectedBrands" />
                 <span class="aside-filters__list-item-check">
@@ -30,25 +34,31 @@
           </ul>
         </div>
       </div>
-      <div class="aside-filters__item">
-        <div class="aside-filters__item-heading" @click="toggleFilter('subcategory')">
-          <h3 class="aside-filters__item-title">Подкатегории</h3>
+      <div
+        class="aside-filters__item"
+        v-show="availableAttributesValue || availableAttributesValue[attr.code]?.values.length > 0"
+        v-for="(attr, index) in availableAttributes"
+        :key="index"
+      >
+        <div class="aside-filters__item-heading" @click="toggleFilter(attr.code)">
+          <h3 class="aside-filters__item-title">{{ attr.name }}</h3>
           <span
             class="aside-filters__item-arrow select-arrow"
-            :class="{ 'arrow-open': filterStates.subcategory }"
+            :class="{ 'arrow-open': filterStates[attr.code] }"
           >
             <BaseIcon name="SelectArrowIcon" />
           </span>
         </div>
-        <div class="aside-filters__item-content" v-show="filterStates.subcategory">
+        <div class="aside-filters__item-content" v-show="filterStates[attr.code]">
           <ul class="aside-filters__list">
-            <li
-              class="aside-filters__list-item"
-              v-for="subcat in availableSubcategories"
-              :key="subcat.slug"
-            >
+            <li v-for="val in availableAttributesValue[attr.code]?.values.sort()" :key="val">
               <label class="aside-filters__list-item-label">
-                <input type="checkbox" :value="subcat.slug" v-model="selectedSubcategories" />
+                <input
+                  type="checkbox"
+                  :value="val"
+                  :id="`${attr.code}-${val}`"
+                  v-model="selectedAttributes[attr.code]"
+                />
                 <span class="aside-filters__list-item-check">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 12 9">
                     <path
@@ -57,7 +67,7 @@
                     />
                   </svg>
                 </span>
-                <p>{{ subcat.name }}</p>
+                <p>{{ val }}</p>
               </label>
             </li>
           </ul>
@@ -111,9 +121,14 @@
         </div>
       </div>
       <div class="aside-filters__btn-wrapper">
-        <button class="aside-filters__btn-submit" type="button" @click="applyFilters">
-          Применить
-        </button>
+        <base-button
+          class="aside-filters__btn-submit"
+          type="button"
+          :is-loading="isLoading"
+          @click="applyFilters"
+        >
+          <span>Применить</span>
+        </base-button>
         <button class="aside-filters__btn-reset" type="reset" @click="resetFilters">
           Сбросить
         </button>
@@ -124,15 +139,15 @@
 
 <script>
 import { useCatalogStore } from '@/shared/stores/catalog.js'
-import { categoryNames } from '@/shared/config/categoryNames.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
 
 export default {
   name: 'CatalogFilters',
   props: {
     category: { type: String, default: null },
-    subcategory: { type: String, default: null },
+    // subcategory: { type: String, default: null },
     products: { type: Array, default: () => [] },
+    isLoading: { type: Boolean, default: false },
   },
   emits: ['apply-filters', 'close'],
   data() {
@@ -141,46 +156,64 @@ export default {
       popupStore: usePopupStore(),
       filterStates: {
         brand: true,
-        subcategory: true,
         price: true,
       },
       selectedBrands: [],
+      selectedAttributes: {},
       selectedSubcategories: [],
-      priceFrom: null,
+      priceFrom: 0,
       priceTo: null,
     }
   },
   computed: {
     availableBrands() {
-      let products = this.catalogStore.getProducts
-      if (this.subcategory) {
-        products = this.catalogStore.getProductsByCategoryAndSubcategory(
-          this.category,
-          this.subcategory,
-        )
-      } else if (this.category) {
-        products = this.catalogStore.getProductsByCategory(this.category)
-      }
-      const brands = [...new Set(products.map((product) => product.brand))]
+      // console.log(this.category)
+      const brands = [...new Set(this.products.map((product) => product.brand))]
       return brands.filter((brand) => brand && brand.trim() !== '')
     },
-    availableSubcategories() {
-      let products = this.catalogStore.getProducts
-      if (this.subcategory) {
-        products = this.catalogStore.getProductsByCategoryAndSubcategory(
-          this.category,
-          this.subcategory,
-        )
-      } else if (this.category) {
-        products = this.catalogStore.getProductsByCategory(this.category)
-      }
-      const subcats = [...new Set(products.map((product) => product.subcategory))]
-      return subcats
-        .filter((subcat) => subcat && subcat.trim() !== '')
-        .map((subcat) => ({
-          slug: subcat,
-          name: categoryNames[subcat] || subcat,
-        }))
+    availableAttributes() {
+      const categories = this.catalogStore.getCategories
+      if (!this.category) return
+      const currentCat = categories.find((c) => c.slug === this.category)
+      // console.log(currentCat.attributes)
+      return currentCat.attributes
+    },
+    availableAttributesValue() {
+      const result = {}
+
+      this.availableAttributes.forEach((attr) => {
+        result[attr.code] = {
+          name: attr.name,
+          values: new Set(),
+        }
+      })
+      // console.log(result)
+
+      this.products.forEach((product) => {
+        product.attributes.forEach((pAttr) => {
+          const categoryAttr = this.availableAttributes.find((a) => a.name === pAttr.name)
+          if (
+            categoryAttr &&
+            pAttr.value !== null &&
+            pAttr.value !== undefined &&
+            pAttr.value !== ''
+          ) {
+            if (typeof pAttr.value === 'boolean') {
+              // заменяем true/false на строки
+              result[categoryAttr.code].values.add(pAttr.value ? 'да' : 'нет')
+            } else {
+              result[categoryAttr.code].values.add(pAttr.value)
+            }
+          }
+        })
+      })
+      // console.log(result)
+      // Преобразуем Set → массив, чтобы удобно было рендерить в шаблоне
+      Object.keys(result).forEach((code) => {
+        result[code].values = Array.from(result[code].values)
+      })
+      // console.log(result)
+      return result
     },
     maxPrice() {
       const products =
@@ -192,11 +225,31 @@ export default {
       return isFinite(max) ? max : null
     },
   },
+  watch: {
+    availableAttributes: {
+      handler(newAttrs) {
+        if (newAttrs && newAttrs.length > 0) {
+          this.initDynamicFilters()
+        }
+      },
+      immediate: true,
+    },
+  },
   methods: {
+    initDynamicFilters() {
+      if (!this.availableAttributes) return
+
+      this.availableAttributes.forEach((attr) => {
+        if (!this.selectedAttributes[attr.code]) {
+          this.selectedAttributes[attr.code] = []
+          // console.log(this.selectedAttributes)
+        }
+      })
+    },
     toggleFilter(filterId) {
       this.filterStates[filterId] = !this.filterStates[filterId]
     },
-    applyFilters() {
+    async applyFilters() {
       let priceFrom = this.priceFrom !== null ? Number(this.priceFrom) : null
       let priceTo = this.priceTo !== null ? Number(this.priceTo) : null
 
@@ -204,28 +257,70 @@ export default {
         ;[priceFrom, priceTo] = [priceTo, priceFrom]
       }
 
-      this.$emit('apply-filters', {
+      const filters = {
         brands: [...this.selectedBrands],
-        subcategories: [...this.selectedSubcategories],
-        priceRange: [priceFrom, priceTo],
-      })
+        priceFrom: priceFrom,
+        priceTo: priceTo,
+        dynamicFilters: {},
+      }
 
+      if (this.availableAttributes) {
+        this.availableAttributes.forEach((attr) => {
+          const selectedValues = this.selectedAttributes[attr.code] || []
+          if (selectedValues.length > 0) {
+            if (attr.dataType === 'number') {
+              const min = Math.min(...selectedValues)
+              const max = Math.max(...selectedValues)
+              filters.dynamicFilters[`${attr.code}_min`] = min
+              filters.dynamicFilters[`${attr.code}_max`] = max
+            } else {
+              filters.dynamicFilters[attr.code] = selectedValues
+            }
+          }
+        })
+      }
+      // console.log(this.selectedAttributes)
+      // console.log('Applied Filters from CatalogFilters:', filters) // Отладка
+      this.$emit('apply-filters', filters)
       this.closePopup()
     },
     resetFilters() {
       this.selectedBrands = []
-      this.selectedSubcategories = []
+
+      if (this.availableAttributes) {
+        this.availableAttributes.forEach((attr) => {
+          this.selectedAttributes[attr.code] = []
+        })
+      }
+
+      // this.selectedSubcategories = []
       this.priceFrom = null
       this.priceTo = null
       this.$emit('apply-filters', {
         brands: [],
-        subcategories: [],
-        priceRange: [null, null],
+        priceFrom: 0,
+        priceTo: null,
+        dynamicFilters: {},
       })
+      this.catalogStore.loadProducts()
     },
     closePopup() {
       this.$emit('close')
     },
+  },
+  mounted() {
+    // Инициализируем выбранные значения динамических фильтров
+    this.initDynamicFilters()
+    // if (!this.availableAttributes) {
+    //   return
+    // } else {
+    //   this.availableAttributes.forEach((attr) => {
+    //     if (!this.selectedAttributes[attr.code]) {
+    //       this.selectedAttributes[attr.code] = []
+    //       // console.log(this.selectedAttributes)
+    //     }
+    //   })
+    // }
   },
 }
 </script>
@@ -360,7 +455,7 @@ export default {
   &__label-price {
     width: clamp(112px, 8.5vw, 162px);
 
-     @include tablet {
+    @include tablet {
       width: 100%;
     }
   }
@@ -412,14 +507,13 @@ export default {
   }
 
   &__btn-submit {
-    flex-grow: 1;
-    padding: 14px;
-    background-color: var(--black);
-    border: 1px solid var(--black);
-    border-radius: 500px;
-    font-weight: 500;
-    font-size: 12px;
-    color: var(--white);
+    &.base-button {
+      flex-grow: 1;
+      // padding: 14px;
+      background-color: var(--black);
+      border: 1px solid var(--black);
+      //  color: var(--white) !important;
+    }
   }
 
   &__btn-reset {

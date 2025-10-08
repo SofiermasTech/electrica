@@ -95,7 +95,7 @@ export default {
         return
       }
       // Если валидация пройдена
-      console.log('Отправка данных:', this.formSubscribe)
+      // console.log('Отправка данных:', this.formSubscribe)
       this.isSubmitting = true
 
       this.popupStore.showPopup('BaseSuccessPopup', {

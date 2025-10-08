@@ -8,9 +8,10 @@ export const useFavoritesStore = defineStore('favorites', {
   }),
   getters: {
     isFavorite: (state) => (productId) => {
+      // console.log(state.favorites)
       return (
         Array.isArray(state.favorites) &&
-        state.favorites.some((product) => product.id === productId)
+        state.favorites.some((product) => product.product_id === productId)
       )
     },
     favoritesCount: (state) => {
@@ -26,23 +27,13 @@ export const useFavoritesStore = defineStore('favorites', {
       }
       try {
         const response = await api.get('api/favourite-product')
-        console.log('Favorites response:', response.data)
+        // console.log('Favorites response:', response)
         this.favorites = Array.isArray(response.data) ? response.data : []
       } catch (error) {
         console.error('Ошибка загрузки избранного:', error)
         this.favorites = []
       }
     },
-
-    // async syncFavorites() {
-    //   const authStore = useAuthStore()
-    //   if (!authStore.isLoggedIn) return
-    //   try {
-    //     await api.post(`/favorites/${authStore.getUser.id}`, this.favorites)
-    //   } catch (error) {
-    //     console.error('Ошибка синхронизации избранного:', error)
-    //   }
-    // },
 
     async addToFavorites(productId) {
       const authStore = useAuthStore()
@@ -51,6 +42,7 @@ export const useFavoritesStore = defineStore('favorites', {
       }
       if (!this.isFavorite(productId)) {
         try {
+          // console.log(productId)
           await api.post('api/favourite-product', { productId })
           await this.fetchFavorites()
         } catch (error) {
@@ -62,6 +54,7 @@ export const useFavoritesStore = defineStore('favorites', {
 
     async removeFromFavorites(productId) {
       try {
+        // console.log(productId)
         await api.delete('api/favourite-product', { data: { productId } })
         await this.fetchFavorites()
       } catch (error) {
@@ -69,7 +62,6 @@ export const useFavoritesStore = defineStore('favorites', {
         throw new Error('Не удалось удалить из избранного')
       }
     },
-
     async toggleFavorite(productId) {
       const authStore = useAuthStore()
       if (!authStore.isLoggedIn) {
@@ -80,6 +72,9 @@ export const useFavoritesStore = defineStore('favorites', {
       } else {
         await this.addToFavorites(productId)
       }
+    },
+     clearFavorites() {
+      this.favorites = []
     },
   },
 })

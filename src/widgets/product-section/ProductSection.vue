@@ -48,7 +48,7 @@ export default {
     filterType: {
       type: String,
       required: true,
-      validator: (value) => ['new', 'best', 'recommended'].includes(value),
+      validator: (value) => ['new', 'isBestseller', 'recommended'].includes(value),
     },
   },
   data() {
@@ -89,7 +89,13 @@ export default {
       return this.catalogStore.getProducts
     },
     filteredProducts() {
-      return this.products.filter((product) => product[this.filterType])
+      if (this.filterType === 'new') {
+        // console.log(this.catalogStore.getNewProducts)
+        const data = this.catalogStore.getNewProducts
+        return data.products
+      } else {
+        return this.products.filter((product) => product[this.filterType])
+      }
     },
   },
   methods: {
@@ -109,6 +115,9 @@ export default {
   created() {
     this.catalogStore = useCatalogStore()
     this.catalogStore.loadProducts()
+    if (this.filterType === 'new') {
+      this.catalogStore.loadNewProducts() // Загружаем новые товары отдельно
+    }
   },
 }
 </script>
@@ -124,7 +133,7 @@ export default {
     flex-direction: column;
     gap: 32px;
 
-   .base-slider>.swiper {
+    .base-slider > .swiper {
       @include tablet-bottom {
         padding-inline: 20px;
       }

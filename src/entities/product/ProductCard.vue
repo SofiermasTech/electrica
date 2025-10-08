@@ -2,8 +2,10 @@
   <article v-if="!isHorizontal" class="product-card card-vertical" @click="goToProduct">
     <div class="product-card__top">
       <div class="product-card__top-info">
-        <StockStatus :stock="product.stock" />
-        <p class="product-card__top-info-article article-number">Арт: {{ product.article }}</p>
+        <!-- Поменять потом статус -->
+        <!-- <StockStatus :stock="product.isBestseller" /> -->
+        <StockStatus :stock="true" />
+        <p class="product-card__top-info-article article-number">Арт: {{ product.partNumber }}</p>
       </div>
       <FavoriteButton :product="product" @click.stop />
     </div>
@@ -24,7 +26,13 @@
           :key="index"
           class="product-card__img"
         >
-          <img :src="image" :alt="product.name" width="376" height="234" loading="lazy" />
+          <img
+            :src="getImageUrl(image)"
+            :alt="product.name"
+            width="376"
+            height="234"
+            loading="lazy"
+          />
         </swiper-slide>
       </swiper>
       <div v-else-if="product.images?.length > 1" class="product-card__image-wrapper">
@@ -36,21 +44,55 @@
           @mouseleave="resetImage"
         >
           <div class="product-card__img" :class="{ active: currentImage === index }">
-            <img :src="image" :alt="product.name" width="376" height="234" loading="lazy" />
+            <img
+              :src="getImageUrl(image)"
+              :alt="product.name"
+              width="376"
+              height="234"
+              loading="lazy"
+            />
           </div>
         </div>
       </div>
-
       <div v-else class="product-card__image-item">
         <div class="product-card__img">
           <img
-            v-if="product.images?.length"
-            :src="product.images[0]"
+            v-if="product.images?.length === 1"
+            :src="imageUrl"
             :alt="product.name"
             width="376"
             height="234"
             loading="lazy"
           />
+          <div v-else class="product-card__img-empty">
+            <svg
+              width="70"
+              height="68"
+              viewBox="0 0 70 68"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <g>
+                <path
+                  d="M63.9558 0.56665H6.54424C3.66174 0.56665 1.32501 2.86951 1.32501 5.71024V62.2897C1.32501 65.1305 3.66174 67.4333 6.54424 67.4333H63.9558C66.8383 67.4333 69.175 65.1305 69.175 62.2897V5.71024C69.175 2.86951 66.8383 0.56665 63.9558 0.56665Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M22.202 26.2845C25.0845 26.2845 27.4212 23.9816 27.4212 21.1409C27.4212 18.3002 25.0845 15.9973 22.202 15.9973C19.3195 15.9973 16.9827 18.3002 16.9827 21.1409C16.9827 23.9816 19.3195 26.2845 22.202 26.2845Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M14.3731 54.5744L22.202 41.7154L30.0308 54.5744L43.0789 34L56.127 54.5744"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </svg>
+          </div>
         </div>
       </div>
       <ul class="product-card__pagination-list" v-if="product.images?.length > 1">
@@ -77,11 +119,10 @@
       <ProductQuantity v-else :product-id="productId" :initial-quantity="cartItemQuantity" />
     </div>
   </article>
-
   <article v-else class="product-card card-horizontal" @click="goToProduct">
     <div class="product-card__images" :class="{ 'is-mobile': isMobile }" ref="imageContainer">
       <swiper
-        v-if="isMobile && product.images?.length > 1"
+        v-if="isMobile"
         ref="imageSwiper"
         v-bind="swiperOptions"
         @swiper="onSwiper"
@@ -96,7 +137,13 @@
           :key="index"
           class="product-card__img"
         >
-          <img :src="image" :alt="product.name" width="376" height="234" loading="lazy" />
+          <img
+            :src="getImageUrl(image)"
+            :alt="product.name"
+            width="376"
+            height="234"
+            loading="lazy"
+          />
         </swiper-slide>
       </swiper>
       <div v-else-if="product.images?.length > 1" class="product-card__image-wrapper">
@@ -108,19 +155,56 @@
           @mouseleave="resetImage"
         >
           <div class="product-card__img" :class="{ active: currentImage === index }">
-            <img :src="image" :alt="product.name" width="376" height="234" loading="lazy" />
+            <img
+              :src="getImageUrl(image)"
+              :alt="product.name"
+              width="376"
+              height="234"
+              loading="lazy"
+            />
           </div>
         </div>
       </div>
-      <div v-else class="product-card__img">
-        <img
-          v-if="product.images?.length"
-          :src="product.images[0]"
-          :alt="product.name"
-          width="376"
-          height="234"
-          loading="lazy"
-        />
+      <div v-else class="product-card__image-item">
+        <div class="product-card__img">
+          <img
+            v-if="product.images?.length === 1"
+            :src="imageUrl"
+            :alt="product.name"
+            width="376"
+            height="234"
+            loading="lazy"
+          />
+          <div v-else class="product-card__img-empty">
+            <svg
+              width="70"
+              height="68"
+              viewBox="0 0 70 68"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <g>
+                <path
+                  d="M63.9558 0.56665H6.54424C3.66174 0.56665 1.32501 2.86951 1.32501 5.71024V62.2897C1.32501 65.1305 3.66174 67.4333 6.54424 67.4333H63.9558C66.8383 67.4333 69.175 65.1305 69.175 62.2897V5.71024C69.175 2.86951 66.8383 0.56665 63.9558 0.56665Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M22.202 26.2845C25.0845 26.2845 27.4212 23.9816 27.4212 21.1409C27.4212 18.3002 25.0845 15.9973 22.202 15.9973C19.3195 15.9973 16.9827 18.3002 16.9827 21.1409C16.9827 23.9816 19.3195 26.2845 22.202 26.2845Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M14.3731 54.5744L22.202 41.7154L30.0308 54.5744L43.0789 34L56.127 54.5744"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </svg>
+          </div>
+        </div>
       </div>
       <ul class="product-card__pagination-list" v-if="product.images?.length > 1">
         <li
@@ -136,8 +220,8 @@
     </div>
     <div class="product-card__info">
       <div class="product-card__top-info">
-        <StockStatus :stock="product.stock" />
-        <p class="product-card__top-info-article article-number">Арт: {{ product.article }}</p>
+        <StockStatus :stock="true" />
+        <p class="product-card__top-info-article article-number">Арт: {{ product.partNumber }}</p>
       </div>
       <div class="product-card__text">
         <h3>{{ product.brand }}</h3>
@@ -180,6 +264,7 @@ import { useCatalogStore } from '@/shared/stores/catalog.js'
 import { useCartStore } from '@/shared/stores/cart.js'
 import FavoriteButton from '@/entities/product/FavoriteButton.vue'
 import ProductQuantity from '@widgets/product-quantity/ProductQuantity.vue'
+import { IMAGE_BASE_URL } from '@/api'
 
 export default {
   name: 'ProductCard',
@@ -191,7 +276,7 @@ export default {
   },
   props: {
     productId: {
-      type: Number,
+      type: String,
       required: true,
     },
     isHorizontal: {
@@ -220,6 +305,7 @@ export default {
   computed: {
     product() {
       const catalogStore = useCatalogStore()
+      // console.log(catalogStore.getProductById(this.productId))
       return catalogStore.getProductById(this.productId)
     },
     formattedPrice() {
@@ -227,12 +313,19 @@ export default {
     },
     isInCart() {
       const cartStore = useCartStore()
+      // console.log(cartStore.cartItems)
       return cartStore.cartItems.some((item) => item.id === this.productId)
     },
     cartItemQuantity() {
       const cartStore = useCartStore()
+      // console.log(cartStore.cartItems)
       const cartItem = cartStore.cartItems.find((item) => item.id === this.productId)
+      // console.log(cartItem.quantity)
       return cartItem ? cartItem.quantity : 0
+    },
+
+    imageUrl() {
+      return `${IMAGE_BASE_URL}${this.product.images[0]}`
     },
   },
   watch: {
@@ -260,6 +353,10 @@ export default {
     },
   },
   methods: {
+    getImageUrl(imagePath) {
+      if (!imagePath) return ''
+      return `${IMAGE_BASE_URL}${imagePath}`
+    },
     onSwiper(swiper) {
       if (this.isMobile) {
         this.swiper = swiper
@@ -298,9 +395,10 @@ export default {
         return
       }
       const cartStore = useCartStore()
-      cartStore.addToCart(this.product, 1)
+      cartStore.addToCart(this.product.id, 1)
     },
     goToProduct() {
+      // console.log(this.productId)
       this.$router.push({ name: 'ProductPage', params: { id: this.productId } })
     },
   },
@@ -340,6 +438,7 @@ export default {
   &__top {
     width: 100%;
     padding: clamp(14px, 1vw, 20px);
+    border-radius: var(--br-block);
     display: flex;
     justify-content: space-between;
     position: absolute;
@@ -357,8 +456,8 @@ export default {
   }
 
   &__images {
-    margin-top: auto;
-    margin-bottom: 12px;
+    // flex-grow: 1;
+    // margin-bottom: 12px;
     width: 100%;
     position: relative;
     height: clamp(144px, 14vw, 280px);
@@ -401,7 +500,7 @@ export default {
   }
 
   &__img {
-    max-height: clamp(194px, 14vw, 280px);
+    max-height: clamp(194px, 15vw, 280px);
     height: 100%;
     display: flex;
     align-items: center;
@@ -412,7 +511,7 @@ export default {
     width: 100%;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.3s ease;
 
     &.active {
       opacity: 1;
@@ -426,13 +525,37 @@ export default {
     }
 
     img {
-      max-height: 100%;
+      max-height: 85%;
       height: 100%;
       width: 100%;
       object-fit: contain;
       object-position: center;
       border-radius: 10px;
     }
+  }
+
+  &__img-empty {
+    width: 96%;
+    height: 94%;
+    margin: 0 auto;
+    background-color: var(--blue-0);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    // border-top-left-radius: var(--br-block);
+    // border-top-right-radius: var(--br-block);
+    border-radius: var(--br-block);
+
+    svg path {
+      stroke: var(--blue-200);
+    }
+  }
+
+  &__img-empty-text {
+    @include fluid-text(16, 12);
+    color: var(--blue-300);
   }
 
   .swiper {
@@ -451,7 +574,7 @@ export default {
     gap: 4px;
     align-items: center;
     position: absolute;
-    bottom: -20px;
+    bottom: 0;
     left: 50%;
     transform: translateX(-50%);
     z-index: 11;
@@ -500,6 +623,7 @@ export default {
   }
 
   &__bottom {
+    margin-top: auto;
     padding: 0 20px;
     display: flex;
     justify-content: space-between;
@@ -547,6 +671,7 @@ export default {
     .product-card__images {
       margin: auto 0;
       border-radius: 16px;
+      max-width: 30%;
       width: clamp(190px, 15vw, 280px);
       height: clamp(130px, 13vw, 240px);
     }
@@ -557,6 +682,11 @@ export default {
       img {
         max-height: 240px;
       }
+    }
+
+    .product-card__img-empty {
+      margin-left: 16px;
+      border-radius: var(--br-block);
     }
 
     .product-card__pagination-list {

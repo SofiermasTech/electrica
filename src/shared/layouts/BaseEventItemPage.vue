@@ -10,15 +10,7 @@
         <SubscribeEmail />
       </div>
       <div class="additional">
-        <div class="event-item-page__text">
-          <p class="event-item-page__text-accent" v-if="isPromoItemPage">
-            Акция действует до {{ formatDate(item.date) }}
-          </p>
-          <p>{{ item.description1 }}</p>
-          <p>{{ item.description2 }}</p>
-          <p>{{ item.description3 }}</p>
-          <p>{{ item.description4 }}</p>
-        </div>
+        <div class="event-item-page__text" v-html="item.content"></div>
         <SliderOtherItems :items="eventItems" :exclude-id="excludeId" :title="eventTitle">
           <template #default="{ item }">
             <slot name="event-card" :item="item"></slot>

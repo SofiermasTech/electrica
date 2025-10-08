@@ -4,12 +4,12 @@ export const navMobLinks = [
     name: 'О компании',
     key: 'about',
   },
-  {
-    path: '/promo',
-    name: 'Акции',
-    key: 'promo',
-    icon: 'StickerSaleIcon',
-  },
+  // {
+  //   path: '/promo',
+  //   name: 'Акции',
+  //   key: 'promo',
+  //   icon: 'StickerSaleIcon',
+  // },
   {
     path: '/news',
     name: 'Новости',

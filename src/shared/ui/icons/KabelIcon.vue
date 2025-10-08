@@ -20,3 +20,11 @@
     />
   </svg>
 </template>
+
+<script>
+export default {
+  name: 'KabelIcon',
+}
+</script>
+
+<style></style>

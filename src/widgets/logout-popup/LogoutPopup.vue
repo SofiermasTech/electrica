@@ -88,7 +88,10 @@ export default {
       width: 100%;
       background-color: var(--white);
       border: 1px solid var(--blue-200);
-      color: var(--black);
+
+      span {
+        color: var(--black);
+      }
     }
   }
 

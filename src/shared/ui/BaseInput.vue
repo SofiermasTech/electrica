@@ -54,7 +54,7 @@
     <!-- Кнопка редактирования/сохранения -->
     <button
       v-if="
-        (type === 'text' || type === 'email' || type === 'tel') &&
+        (type === 'text' || type === 'email' || type === 'phone') &&
         isPersonalPage &&
         !isCallbackPopup
       "

@@ -25,8 +25,8 @@ export default {
   },
   async mounted() {
     const uuid = this.$route.params.uuid
-    const newEmail = this.$route.query.email
-    console.log('[EmailConfirmation] Processing uuid:', uuid, 'newEmail:', newEmail)
+    // const newEmail = this.$route.query.email
+    console.log('[EmailConfirmation] Processing uuid:', uuid)
     if (!uuid) {
       this.error = 'Неверная ссылка подтверждения'
       this.isLoading = false
@@ -34,24 +34,29 @@ export default {
     }
     try {
       console.log('[EmailConfirmation] Sending email confirmation:', { uuid })
-      const response = await api.post('/client/email-confirmation', { uuid })
+      const response = await api.post('api/client/email-confirmation', { uuid })
       console.log('[EmailConfirmation] Confirmation response:', response.data)
-
-      if (newEmail) {
-        this.authStore.user = {
-          ...this.authStore.getUser,
-          email: newEmail,
-        }
-        localStorage.setItem('authUser', JSON.stringify(this.authStore.user))
-        console.log('[EmailConfirmation] Email updated in authStore:', this.authStore.user)
-      }
+      await this.authStore.confirmEmail(uuid)
+      // setTimeout(() => {
+      //   this.router.push('/') // Перенаправление на главную
+      // }, 2000)
+      // if (newEmail) {
+      //   this.authStore.user = {
+      //     ...this.authStore.getUser,
+      //     email: newEmail,
+      //   }
+      //   localStorage.setItem('authUser', JSON.stringify(this.authStore.user))
+      //   console.log('[EmailConfirmation] Email updated in authStore:', this.authStore.user)
+      // }
 
       this.success = true
       // Перенаправляем на главную с параметром для показа попапа
-      this.$router.push({
-        name: 'HomePage',
-        query: { emailConfirmed: 'true' },
-      })
+      setTimeout(() => {
+        this.$router.push({
+          name: 'HomePage',
+          query: { emailConfirmed: 'true' },
+        })
+      }, 2000)
     } catch (error) {
       console.error('[EmailConfirmation] Error confirming email:', error.response?.data || error)
       this.error = error.response?.data?.message || 'Ошибка при подтверждении email'

@@ -35,7 +35,7 @@ export const useCartStore = defineStore('cart', {
             if (Array.isArray(parsedItems)) {
               this.anonymousCart = parsedItems
               this.cartItems = parsedItems
-              console.log('Loaded anonymousCart:', parsedItems)
+              // console.log('Loaded anonymousCart:', parsedItems)
             } else {
               console.warn('Invalid cart data. Resetting.')
               this.anonymousCart = []
@@ -54,7 +54,7 @@ export const useCartStore = defineStore('cart', {
 
     saveAnonymousCart() {
       localStorage.setItem('anonymousCart', JSON.stringify(this.anonymousCart))
-      console.log('Saved anonymousCart:', this.anonymousCart)
+      // console.log('Saved anonymousCart:', this.anonymousCart)
     },
 
     async fetchCart() {
@@ -62,61 +62,81 @@ export const useCartStore = defineStore('cart', {
       if (!authStore.isLoggedIn) return
       try {
         const response = await api.get('api/cart')
-        console.log('Cart response:', response.data)
+        // console.log('Cart response:', response.data)
         this.cartItems = Array.isArray(response.data)
-          ? response.data.map((item) => ({ id: item.id, quantity: item.quantity }))
+          ? response.data.map((item) => ({ id: item.product_id, quantity: item.quantity }))
           : []
-        console.log('cartItems after fetchCart:', this.cartItems)
+        // console.log('cartItems after fetchCart:', this.cartItems)
       } catch (error) {
         console.error('Error fetching cart:', error)
         this.cartItems = []
       }
     },
-
-    // async syncCart() {
-    //   const authStore = useAuthStore()
-    //   if (!authStore.isLoggedIn) return
-    //   try {
-    //     console.log('Syncing cart:', this.cartItems)
-    //     await api.post(`/cart/${authStore.getUser.id}`, this.cartItems)
-    //   } catch (error) {
-    //     console.error('Error syncing cart:', error)
-    //     throw error
-    //   }
-    // },
-
     async addToCart(productId, quantity = 1) {
       const authStore = useAuthStore()
       const targetCart = authStore.isLoggedIn ? this.cartItems : this.anonymousCart
+      // console.log(targetCart)
       const existingItem = targetCart.find((item) => item.id === productId)
+      // console.log(existingItem)
       if (existingItem) {
-        existingItem.quantity += quantity
+        if (authStore.isLoggedIn) {
+          try {
+            await api.post('/api/cart', { productId: productId.toString() }) // Только productId
+            await this.fetchCart() // Бэкенд обновит количество
+          } catch (error) {
+            console.error('Error updating cart quantity:', error)
+            throw error
+          }
+        } else {
+          existingItem.quantity += quantity // Локальное увеличение для анонимных
+          this.cartItems = targetCart
+          this.saveAnonymousCart()
+        }
       } else {
-        targetCart.push({ id: productId, quantity })
+        const newItem = { id: productId.toString(), quantity }
+        targetCart.push(newItem)
+        if (authStore.isLoggedIn) {
+          this.cartItems = targetCart
+          try {
+            await api.post('/api/cart', { productId: productId.toString() })
+            await this.fetchCart()
+          } catch (error) {
+            console.error('Error adding to cart:', error)
+            throw error
+          }
+        } else {
+          this.cartItems = targetCart
+          this.saveAnonymousCart()
+        }
       }
+    },
+    async removeFromCart(productId, action = 'remove') {
+      const authStore = useAuthStore()
       if (authStore.isLoggedIn) {
-        this.cartItems = targetCart
-
         try {
-          await api.post('api/cart', { productId, quantity })
+          await api.delete('api/cart', { data: { productId: productId.toString(), action } })
           await this.fetchCart()
         } catch (error) {
-          console.error('Error adding to cart:', error)
+          console.error('Error removing from cart:', error)
           throw error
         }
       } else {
-        this.cartItems = targetCart
+        this.anonymousCart = this.anonymousCart.filter((item) => item.id !== productId)
+        this.cartItems = this.anonymousCart
         this.saveAnonymousCart()
       }
     },
-
     async clearCart() {
       const authStore = useAuthStore()
       if (authStore.isLoggedIn) {
-        this.cartItems = []
-
+        // console.log(this.cartItems)
         try {
-          await api.delete('api/cart')
+          for (const item of this.cartItems) {
+            await api.delete('/api/cart', {
+              data: { productId: item.id, action: 'remove' },
+            })
+          }
+          // this.cartItems = []
           await this.fetchCart()
         } catch (error) {
           console.error('Error clearing cart:', error)
@@ -131,29 +151,20 @@ export const useCartStore = defineStore('cart', {
     async mergeAnonymousCart() {
       const authStore = useAuthStore()
       if (!authStore.isLoggedIn || !this.anonymousCart.length) {
-        console.log('mergeAnonymousCart skipped:', {
-          isLoggedIn: authStore.isLoggedIn,
-          anonymousCart: this.anonymousCart,
-        })
+        // console.log('mergeAnonymousCart skipped:', {
+        //   isLoggedIn: authStore.isLoggedIn,
+        //   anonymousCart: this.anonymousCart,
+        // })
         return
       }
-      console.log('Merging anonymousCart:', this.anonymousCart, 'with cartItems:', this.cartItems)
+      // console.log('Merging anonymousCart:', this.anonymousCart, 'with cartItems:', this.cartItems)
       for (const anonItem of this.anonymousCart) {
         await this.addToCart(anonItem.id, anonItem.quantity)
       }
       this.anonymousCart = []
       this.saveAnonymousCart()
       await this.fetchCart()
-      console.log('mergeAnonymousCart completed:', this.cartItems)
+      // console.log('mergeAnonymousCart completed:', this.cartItems)
     },
-
-    // persistCart() {
-    //   const authStore = useAuthStore()
-    //   if (authStore.isLoggedIn) {
-    //     this.syncCart()
-    //   } else {
-    //     this.saveAnonymousCart()
-    //   }
-    // },
   },
 })

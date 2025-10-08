@@ -6,7 +6,6 @@
     :categories="categories"
     :activeCategory="activeCategory"
     :category="category"
-    :subcategory="subcategory"
     @toggle-favorite="handleToggleFavorite"
   />
   <CallbackSection />
@@ -16,7 +15,6 @@
 import { useCatalogStore } from '@/shared/stores/catalog'
 import BaseCatalogPage from '@/shared/layouts/BaseCatalogPage.vue'
 import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
-import { categoryNames } from '@/shared/config/categoryNames.js'
 
 export default {
   components: {
@@ -35,66 +33,47 @@ export default {
   },
   data() {
     return {
-      catalogStore: null,
+      catalogStore: useCatalogStore(),
     }
   },
   computed: {
     categories() {
-      const catalogStore = useCatalogStore()
-      return catalogStore.getCategories.map((category) => ({
-        slug: category,
-        name: categoryNames[category] || category,
-        to: `/catalog/${category}`,
+      const categories = this.catalogStore.getCategories
+      return categories.map((category) => ({
+        ...category,
+        to: `/catalog/${category.slug}`,
       }))
     },
-    subcategories() {
-      return this.activeCategory
-        ? this.catalogStore.getSubcategoriesByCategory(this.activeCategory).map((subcategory) => ({
-            slug: subcategory,
-            name: categoryNames[subcategory] || subcategory,
-          }))
-        : []
-    },
     activeCategory() {
-      return this.category || null
+      // console.log(this.category)
+      const category = this.categories.find((c) => c.slug === this.category)
+      return category.id || null
     },
     activeCategoryName() {
-      if (this.subcategory) {
-        return categoryNames[this.subcategory] || this.subcategory
-      }
-      if (this.category) {
-        return categoryNames[this.category] || this.category
+       if (this.category) {
+        // const categories = this.catalogStore.getCategories
+        // console.log(this.categories)
+        // console.log(this.category)
+        const category = this.categories.find((c) => c.slug === this.category)
+        // console.log(category.name)
+        return category.name || 'Выбранная категория'
       }
       return 'Каталог'
     },
     products() {
       const catalogStore = useCatalogStore()
-      if (this.subcategory) {
-        const products = catalogStore.getProductsByCategoryAndSubcategory(
-          this.category,
-          this.subcategory,
-        )
-        return products
-      }
       if (this.category) {
-        return catalogStore.getProductsByCategory(this.category)
+        const category = this.categories.find((c) => c.slug === this.category)
+        // console.log(catalogStore.getProductsByCategory(category.id))
+        return catalogStore.getProductsByCategory(category.id)
       }
+      // console.log(catalogStore.getProducts)
       return catalogStore.getProducts
     },
   },
   watch: {
     viewMode(newValue) {
       localStorage.setItem('viewMode', newValue)
-    },
-    $route(to, from) {
-      // Сбрасываем фильтры и сортировку при смене маршрута
-      if (to.path !== from.path) {
-        this.appliedFilters = {
-          brands: [],
-          subcategories: [],
-          priceRange: [null, null],
-        }
-      }
     },
   },
   methods: {

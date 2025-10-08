@@ -13,7 +13,7 @@ import { useAuthStore } from '@/shared/stores/auth.js'
 export default {
   props: {
     productId: {
-      type: Number,
+      type: String,
       required: true,
     },
     initialQuantity: {
@@ -34,38 +34,47 @@ export default {
     },
   },
   methods: {
-    incrementQuantity() {
-      this.localQuantity++
-      this.updateCart()
-    },
-    decrementQuantity() {
-      if (this.localQuantity > 1) {
-        this.localQuantity--
-        this.updateCart()
-      } else {
-        const targetCart = this.authStore.isLoggedIn
-          ? this.cartStore.cartItems
-          : this.cartStore.anonymousCart
-        this.cartStore.cartItems = targetCart.filter((item) => item.id !== this.productId)
-        if (!this.authStore.isLoggedIn) {
-          this.cartStore.anonymousCart = this.cartStore.cartItems
-        }
-        this.cartStore.persistCart()
-      }
-    },
-    updateCart() {
-      const item = this.cartStore.cartItems.find((item) => item.id === this.productId)
-      const targetCart = this.authStore.isLoggedIn
-        ? this.cartStore.cartItems
-        : this.cartStore.anonymousCart
-      if (item && this.localQuantity > 0) {
-        item.quantity = this.localQuantity
-      }
-
+    async incrementQuantity() {
       if (!this.authStore.isLoggedIn) {
-        this.cartStore.anonymousCart = targetCart
+        this.localQuantity++
+        await this.updateCart()
+      } else {
+        await this.cartStore.addToCart(this.productId)
       }
-      this.cartStore.persistCart()
+    },
+    async decrementQuantity() {
+      if (this.localQuantity >= 2) {
+        if (!this.authStore.isLoggedIn) {
+          this.localQuantity--
+          await this.updateCart()
+        } else {
+          await this.cartStore.removeFromCart(this.productId, 'decrease')
+        }
+      } else {
+        await this.cartStore.removeFromCart(this.productId, 'remove')
+      }
+    },
+    async updateCart() {
+      const item = this.cartStore.anonymousCart.find((item) => item.id === this.productId)
+      if (!this.authStore.isLoggedIn) {
+        if (item) {
+          // console.log(item.quantity)
+          // console.log(this.localQuantity)
+          item.quantity = this.localQuantity
+          this.cartStore.saveAnonymousCart()
+        }
+      }
+      // else {
+      //   // console.log(this.cartStore.cartItems)
+      //   try {
+      //     await this.cartStore.addToCart(this.productId, this.localQuantity) // Обновляем количество
+      //   } catch (error) {
+      //     console.error('Error updating cart:', error)
+      //     this.localQuantity =
+      //       this.cartStore.cartItems.find((item) => item.id === this.productId)?.quantity ||
+      //       this.initialQuantity
+      //   }
+      // }
     },
   },
 }

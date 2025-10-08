@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useNewsStore } from '@/shared/stores/news.js'
 import { usePromoStore } from '@/shared/stores/promo.js'
+import { useCatalogStore } from '@/shared/stores/catalog.js'
 import HomePage from '@/pages/home/HomePage.vue'
 import CatalogPage from '@/pages/catalog/CatalogPage.vue'
 import ProductPage from '@/pages/product/ProductPage.vue'
@@ -20,6 +21,7 @@ import PromoPage from '@/pages/promo/PromoPage.vue'
 import PromoItemPage from '@/pages/promo/PromoItemPage.vue'
 import ConfirmationPage from '@/pages/confirmation/ConfirmationPage.vue'
 import ErrorPage from '@/pages/error/ErrorPage.vue'
+// import { toSlug } from '@/shared/config/categoryNames.js'
 import { categoryNames } from '@/shared/config/categoryNames.js'
 
 const routes = [
@@ -43,7 +45,11 @@ const routes = [
     props: true,
     meta: {
       breadcrumb: (route) => {
-        return categoryNames[route.params.category] || route.params.category || 'Категория'
+        const { category } = route.params
+        const catalogStore = useCatalogStore()
+        const categories = catalogStore.getCategories || []
+        const foundCategory = categories.find((cat) => cat.slug === category)
+        return foundCategory ? foundCategory.name : category
       },
       parentRoute: {
         path: '/catalog',

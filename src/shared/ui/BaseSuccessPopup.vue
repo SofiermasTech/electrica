@@ -65,17 +65,17 @@ export default {
     //   }
     // },
     closePopup() {
-      console.log('BaseSuccessPopup: Closing popup')
+      // console.log('BaseSuccessPopup: Closing popup')
       this.popupStore.hidePopup()
       if (this.isOrderPage) {
-        console.log('BaseSuccessPopup: Redirecting to /')
+        // console.log('BaseSuccessPopup: Redirecting to /')
         this.$router.push('/')
         this.cartStore.clearCart()
       }
     },
   },
   mounted() {
-    console.log('BaseSuccessPopup: Mounted with props', this.$props)
+    // console.log('BaseSuccessPopup: Mounted with props', this.$props)
   },
 }
 </script>
@@ -143,6 +143,7 @@ export default {
     &.base-button {
       max-width: 250px;
       width: 100%;
+      color: var(--white);
     }
   }
 }

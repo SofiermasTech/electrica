@@ -20,6 +20,7 @@
         fill="#1C71B7"
       />
     </svg>
+    <slot></slot>
   </button>
 </template>
 
@@ -39,6 +40,7 @@ export default {
   computed: {
     isInFavorites() {
       const favoritesStore = useFavoritesStore()
+      // console.log(this.product.id)
       return favoritesStore.isFavorite(this.product.id)
     },
     isProductPage() {
@@ -46,7 +48,7 @@ export default {
     },
   },
   methods: {
-    toggleFavorite() {
+    async toggleFavorite() {
       const authStore = useAuthStore()
       if (!authStore.isLoggedIn) {
         const popupStore = usePopupStore()
@@ -54,7 +56,8 @@ export default {
         return
       }
       const favoritesStore = useFavoritesStore()
-      favoritesStore.toggleFavorite(this.product)
+      // console.log(this.product.id)
+      await favoritesStore.toggleFavorite(this.product.id)
     },
   },
 }
@@ -93,17 +96,32 @@ export default {
       height: 16px;
     }
 
-      @include tablet-bottom {
+    @include tablet-bottom {
       width: 12px;
       height: 12px;
     }
   }
 
   &.favorite-page {
+    width: fit-content;
     border: none;
-    width: 20px;
-    height: 20px;
     padding: 0;
+    border-radius: 0;
+    justify-content: flex-start;
+    gap: 8px;
+
+    @include tablet-bottom {
+      gap: 4px;
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    span {
+      @include fluid-text(20, 10);
+    }
   }
 
   .like-active {

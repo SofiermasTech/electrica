@@ -1,7 +1,9 @@
 import axios from 'axios'
 import { useAuthStore } from '@/shared/stores/auth.js'
 
-const baseURL = '/api';
+const baseURL = '/api'
+export const IMAGE_BASE_URL = import.meta.env.VITE_URL || 'https://api.stage.provodok.shop'
+
 const api = axios.create({
   baseURL,
   headers: {
@@ -14,7 +16,11 @@ api.interceptors.request.use(
     const token = localStorage.getItem('authToken')
     if (
       token &&
-      !config.url.includes('/token') && !config.url.includes('/client/restore-password')
+      !config.url.includes('/token') &&
+      !config.url.includes('/token/refresh') &&
+      !config.url.includes('/client/restore-password') &&
+      !config.url.includes('/products') &&
+      !config.url.includes('/news')
     ) {
       config.headers.Authorization = `Bearer ${token}`
       console.log('Adding Authorization header:', config.headers.Authorization)

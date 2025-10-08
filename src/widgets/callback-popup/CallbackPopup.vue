@@ -6,7 +6,22 @@
     <template #popup-content>
       <BaseForm
         :fields="[
-          { name: 'name', type: 'text', placeholder: 'Имя', required: true },
+          {
+            name: 'name',
+            type: 'text',
+            placeholder: 'Имя',
+            required: true,
+            rules: [
+              {
+                validator: (value) => value.length >= 2,
+                message: 'Имя должно содержать минимум 2 символа',
+              },
+              {
+                validator: (value) => /^[a-zA-Zа-яА-Я]+$/.test(value),
+                message: 'Имя может содержать только буквы',
+              },
+            ],
+          },
           {
             name: 'phone',
             type: 'tel',
@@ -54,6 +69,7 @@ export default {
         title: 'Заявка успешно оформлена!',
         subtitle: 'Наш менеджер свяжется с вами',
       })
+      this.popupStore.lockScroll()
     },
   },
 }

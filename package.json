@@ -23,7 +23,10 @@
     "vue": "^3.5.13",
     "vue-imask": "^7.6.1",
     "vue-router": "^4.5.0",
-    "vue3-marquee": "^4.2.2"
+    "vue-skeleton-loader": "^1.0.0",
+    "vue-yandex-maps": "^2.2.2",
+    "vue3-marquee": "^4.2.2",
+    "vuetify": "^3.9.0-beta.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.29.0",

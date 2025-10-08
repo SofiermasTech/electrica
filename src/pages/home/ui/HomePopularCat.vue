@@ -17,10 +17,10 @@
             class="popular-categories__item"
             v-for="item in popularCategory"
             :key="item.id"
-            :class="{ active: activeCategory === item.title }"
-            @click="selectCategory(item.title)"
+            :class="{ active: activeCategory === item.name }"
+            @click="selectCategory(item.name)"
           >
-            <h3 class="popular-categories__item-title">{{ item.title }}</h3>
+            <h3 class="popular-categories__item-title">{{ item.name }}</h3>
             <div class="popular-categories__item-info">
               <span>больше 500 товаров</span>
               <div>
@@ -46,41 +46,57 @@ export default {
   data() {
     return {
       catalogStore: useCatalogStore(),
-      activeCategory: 'Кабели',
-      popularCategory: [
+      activeCategory: 'Кабели и провода',
+      popularCategoryIcon: [
         {
-          id: 1,
-          title: 'Кабели',
-          icon: 'CabelIcon',
-          productId: 1,
+          id: '01998740-bf65-7363-a664-75b299a8cc1c',
+          title: 'Кабели и провода',
+          // icon: 'CabelIcon',
+          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
         },
         {
-          id: 2,
-          title: 'Электрощиты',
-          icon: 'ElectroIcon',
-          productId: 2,
+          id: '01998740-d8c7-783f-975c-b16226417fc3',
+          title: 'Автоматические выключатели, УЗО, дифавтоматы',
+          // icon: 'ElectroIcon',
+          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
         },
         {
-          id: 3,
-          title: 'Автоматика',
-          icon: 'AutomaticaIcon',
-          productId: 3,
+          id: '01998740-f363-7cfa-ad18-4fcd7f957515',
+          title: 'Розетки, выключатели',
+          icon: 'SvetiIcon',
+          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
         },
         {
-          id: 4,
-          title: 'Светотехника',
-          icon: 'LightTechnicIcon',
-          productId: 6,
+          id: '01998741-0b01-73f4-b483-ccf5de1efb08',
+          title: 'Светильники, лампы',
+          icon: 'RozetIcon',
+          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
         },
-        {
-          id: 5,
-          title: 'Теплый пол',
-          icon: 'WarmFloorIcon',
-          productId: 10,
-        },
+        // {
+        //   id: 5,
+        //   title: 'Теплый пол',
+        //   icon: 'WarmFloorIcon',
+        //   productId: 10,
+        // },
       ],
     }
   },
+
+  computed: {
+    popularCategory() {
+      const category = this.catalogStore.getCategories
+      const popularCat = category.map((item) => ({
+        id: item.id,
+        name: item.name,
+        product: this.catalogStore.getProductById(item.bestProductId),
+        icon:
+          item.slug.slice(0, 1).toUpperCase() + item.slug.slice(1, 5) + 'Icon' ||
+          'DefaultCategoryIcon',
+      }))
+      return popularCat.slice(0, 5)
+    },
+  },
+
   methods: {
     selectCategory(title) {
       this.activeCategory = title
@@ -171,9 +187,14 @@ export default {
     }
   }
 
-  // &__left {
-  //   height: fit-content;
-  // }
+  &__left {
+    min-height: clamp(310px, 33vw, 540px);
+    height: 100%;
+
+    @include mobile {
+      min-height: auto;
+    }
+  }
 
   &__right {
   }
@@ -191,6 +212,7 @@ export default {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 32px;
     cursor: pointer;
     transition: 0.3s;
 
@@ -246,6 +268,7 @@ export default {
   }
 
   &__item-info {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 16px;

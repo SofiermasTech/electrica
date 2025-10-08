@@ -8,17 +8,17 @@
             type="text"
             placeholder="Имя"
             required
-            v-model="form.name"
-            :error="errors.name"
-            @input="validateField('name')"
+            v-model="form.firstName"
+            :error="errors.firstName"
+            @input="validateField('firstName')"
           />
           <BaseInput
             type="text"
             placeholder="Фамилия"
             required
-            v-model="form.surname"
-            :error="errors.surname"
-            @input="validateField('surname')"
+            v-model="form.lastName"
+            :error="errors.lastName"
+            @input="validateField('lastName')"
           />
           <BaseInput
             type="email"
@@ -32,9 +32,9 @@
             type="tel"
             placeholder="Телефон"
             required
-            v-model="form.tel"
-            :error="errors.tel"
-            @input="validateField('tel')"
+            v-model="form.phone"
+            :error="errors.phone"
+            @input="validateField('phone')"
           />
           <base-input
             type="checkbox"
@@ -55,15 +55,6 @@
             :error="errors.inn"
             @input="validateField('inn')"
           />
-          <BaseInput
-            v-if="form.isLegal"
-            type="text"
-            placeholder="Юр. адрес"
-            required
-            v-model="form.legalAddress"
-            :error="errors.legalAddress"
-            @input="validateField('legalAddress')"
-          />
         </div>
       </fieldset>
       <fieldset class="order-form__fieldset">
@@ -72,9 +63,9 @@
           <base-input
             type="radio"
             name="delivery"
-            value="Самовывоз"
-            v-model="form.deliveryMethod"
-            @change="validateField('deliveryMethod')"
+            value="self"
+            v-model="form.isSelfDelivery"
+            @change="validateField('isSelfDelivery')"
           >
             <template #label>
               <p class="base-input__radio-name">Самовывоз</p>
@@ -84,17 +75,35 @@
           <base-input
             type="radio"
             name="delivery"
-            value="Транспортная компания"
-            v-model="form.deliveryMethod"
-            @change="validateField('deliveryMethod')"
+            value="delivery"
+            v-model="form.isSelfDelivery"
+            @change="validateField('isSelfDelivery')"
           >
             <template #label>
               <p class="base-input__radio-name">Транспортная компания</p>
             </template>
           </base-input>
-          <span v-if="errors.deliveryMethod" class="base-input__error">{{
-            errors.deliveryMethod
+          <span v-if="errors.isSelfDelivery" class="base-input__error">{{
+            errors.isSelfDelivery
           }}</span>
+        </div>
+        <div class="order-form__wrapper" v-if="form.isSelfDelivery === 'delivery'">
+          <BaseInput
+            type="text"
+            placeholder="Город доставки"
+            required
+            v-model="form.city"
+            :error="errors.city"
+            @input="validateField('city')"
+          />
+          <BaseInput
+            type="text"
+            placeholder="Адрес доставки"
+            required
+            v-model="form.address"
+            :error="errors.address"
+            @input="validateField('address')"
+          />
         </div>
       </fieldset>
       <fieldset class="order-form__fieldset">
@@ -135,28 +144,30 @@ export default {
   data() {
     return {
       form: {
-        name: '',
-        surname: '',
+        firstName: '',
+        lastName: '',
         email: '',
-        tel: '',
+        phone: '',
         isLegal: false,
         inn: '',
-        legalAddress: '',
-        deliveryMethod: '',
         comments: '',
+        isSelfDelivery: null,
+        city: '',
+        address: '',
         consent: false,
       },
       errors: {
-        name: '',
-        surname: '',
+        firstName: '',
+        lastName: '',
         email: '',
-        tel: '',
+        phone: '',
         isLegal: '',
         inn: '',
-        legalAddress: '',
-        deliveryMethod: '',
+        isSelfDelivery: '',
         comments: '',
         consent: '',
+        city: '',
+        address: '',
       },
       isSubmitting: false,
       cartStore: useCartStore(),
@@ -185,31 +196,40 @@ export default {
       this.errors[fieldName] = ''
 
       switch (fieldName) {
-        case 'name':
-          if (!this.form.name.trim()) this.errors.name = 'Введите имя'
+        case 'firstName':
+          if (!this.form.firstName.trim()) this.errors.firstName = 'Введите имя'
           break
-        case 'surname':
-          if (!this.form.surname.trim()) this.errors.surname = 'Введите фамилию'
+        case 'lastName':
+          if (!this.form.lastName.trim()) this.errors.lastName = 'Введите фамилию'
           break
         case 'email':
           if (!this.form.email.trim()) this.errors.email = 'Введите email'
           else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email))
             this.errors.email = 'Некорректный email'
           break
-        case 'tel':
-          if (!this.form.tel.trim()) this.errors.tel = 'Введите номер телефона'
-          else if (!/^\+?\d{10,}$/.test(this.form.tel.replace(/\D/g, '')))
-            this.errors.tel = 'Номер телефона должен содержать минимум 10 цифр'
+        case 'phone':
+          if (!this.form.phone.trim()) this.errors.phone = 'Введите номер телефона'
+          else if (!/^\+?\d{10,}$/.test(this.form.phone.replace(/\D/g, '')))
+            this.errors.phone = 'Номер телефона должен содержать минимум 10 цифр'
           break
         case 'inn':
           if (this.form.isLegal && !this.form.inn.trim()) this.errors.inn = 'Введите ИНН'
           break
-        case 'legalAddress':
-          if (this.form.isLegal && !this.form.legalAddress.trim())
-            this.errors.legalAddress = 'Введите юридический адрес'
+        case 'isSelfDelivery':
+          if (this.form.isSelfDelivery === null)
+            this.errors.isSelfDelivery = 'Выберите способ доставки'
           break
-        case 'deliveryMethod':
-          if (!this.form.deliveryMethod) this.errors.deliveryMethod = 'Выберите способ доставки'
+        case 'city':
+          if (this.form.deliveryMethod === 'delivery' && !this.form.city.trim())
+            this.errors.city = 'Введите город доставки'
+          else if (this.form.deliveryMethod === 'delivery' && this.form.city.length < 2)
+            this.errors.city = 'Город должен содержать минимум 2 символа'
+          break
+        case 'address':
+          if (this.form.deliveryMethod === 'delivery' && !this.form.address.trim())
+            this.errors.address = 'Введите адрес доставки'
+          else if (this.form.deliveryMethod === 'delivery' && this.form.address.length < 5)
+            this.errors.address = 'Адрес должен содержать минимум 5 символов'
           break
         case 'consent':
           if (!this.form.consent) this.errors.consent = 'Необходимо согласие'
@@ -217,31 +237,40 @@ export default {
       }
     },
     async submitForm() {
-      this.validateField('name')
+      this.validateField('firstName')
       this.validateField('surname')
       this.validateField('email')
       this.validateField('tel')
       this.validateField('isLegal')
       this.validateField('inn')
       this.validateField('legalAddress')
-      this.validateField('deliveryMethod')
+      this.validateField('isSelfDelivery')
       this.validateField('consent')
       this.validateField('comments')
+      this.validateField('city')
+      this.validateField('address')
 
       let isValid = Object.values(this.errors).every((error) => !error)
 
       if (isValid) {
         this.isSubmitting = true
         const orderData = {
-          customer: this.form,
-          items: this.getCartItemsData(),
-          totalAmount: this.totalAmount,
+          firstName: this.form.firstName,
+          lastName: this.form.lastName,
+          email: this.form.email,
+          phone: this.form.phone,
+          inn: this.form.isLegal ? this.form.inn : null,
+          comments: this.form.comments || null,
+          isSelfDelivery: this.form.isSelfDelivery === 'self',
+          city: this.form.isSelfDelivery === 'self' ? null : this.form.city,
+          address: this.form.isSelfDelivery === 'self' ? null : this.form.address,
         }
         try {
           console.log('Отправка данных:', orderData)
           this.openSuccessPopup()
+          this.$emit('submit-success', orderData)
           this.resetForm()
-          this.cartStore.clearCart()
+          // this.cartStore.clearCart()
         } catch (error) {
           console.error('Ошибка при создании заказа:', error)
         } finally {
@@ -259,26 +288,28 @@ export default {
     },
     resetForm() {
       this.errors = {
-        name: '',
-        surname: '',
+        firstName: '',
+        lastName: '',
         email: '',
-        tel: '',
+        phone: '',
         isLegal: '',
         inn: '',
-        legalAddress: '',
-        deliveryMethod: '',
+        city: '',
+        address: '',
+        isSelfDelivery: '',
         comments: '',
         consent: '',
       }
       this.form = {
-        name: '',
-        surname: '',
+        firstName: '',
+        lastName: '',
         email: '',
-        tel: '',
+        phone: '',
         isLegal: false,
         inn: '',
-        legalAddress: '',
-        deliveryMethod: null,
+        city: '',
+        address: '',
+        isSelfDelivery: null,
         comments: '',
         consent: false,
       }
@@ -295,14 +326,19 @@ export default {
   },
   async mounted() {
     if (this.authStore.isLoggedIn) {
-      const users = await this.authStore.fetchUsers()
-      const currentUserId = this.authStore.getUser.id
-      const user = users.find((u) => u.id === currentUserId)
+      try {
+        // const user = await this.authStore.fetchUser()
+        // console.log(user)
+        const user = this.authStore.getUser
+        console.log(user)
 
-      this.form.name = user.name || ''
-      this.form.surname = user.surname || ''
-      this.form.email = user.email || ''
-      this.form.tel = user.phone || ''
+        this.form.firstName = user.firstName || ''
+        this.form.lastName = user.lastName || ''
+        this.form.email = user.email || ''
+        this.form.phone = user.phone || ''
+      } catch (error) {
+        console.error('Ошибка загрузки данных пользователя:', error)
+      }
     }
   },
 }
@@ -348,6 +384,7 @@ export default {
 
     &--delivery {
       display: flex;
+      margin-bottom: 12px;
       position: relative;
     }
   }

@@ -8,8 +8,8 @@
     <div v-else class="favorites-page__list">
       <ProductCard
         v-for="product in favorites"
-        :key="product.id"
-        :product-id="product.id"
+        :key="product.product_id"
+        :product-id="product.product_id"
         @toggle-favorite="handleToggleFavorite"
       />
     </div>
@@ -35,15 +35,16 @@ export default {
   },
   computed: {
     favorites() {
+      // console.log(this.favoritesStore.favorites)
       return this.favoritesStore.favorites
     },
   },
   methods: {
     handleToggleFavorite(product) {
-      const message = this.favoritesStore.isFavorite(product.id)
+      this.favoritesStore.isFavorite(product.id)
         ? 'добавлен в избранное'
         : 'удалён из избранного'
-      console.log(`Товар ${product.name} ${message}`)
+      // console.log(`Товар ${product.name} ${message}`)
     },
   },
   created() {

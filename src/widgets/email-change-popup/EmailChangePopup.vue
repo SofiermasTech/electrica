@@ -101,7 +101,10 @@ export default {
         // this.closePopup()
       } catch (error) {
         console.error('[EmailChangePopup] Error sending request:', error.response?.data || error)
-        this.error = error.response?.data?.message || error.message || 'Ошибка при отправке запроса'
+         if (error.response?.status === 400) {
+          this.error = 'Введите новый email'
+        }
+        // this.error = error.response?.data?.message || error.message || 'Ошибка при отправке запроса'
       }
     },
   },

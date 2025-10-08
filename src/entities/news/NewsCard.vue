@@ -1,11 +1,9 @@
 <template>
   <article class="news-card">
     <h3 class="news-card__title">{{ news.title }}</h3>
-    <p class="news-card__text">
-      {{ news.subtitle }}
-    </p>
+    <div class="news-card__text" v-html="news.content"></div>
     <div class="news-card__bottom">
-      <p class="news-card__bottom-date">{{ formatDate(news.date) }}</p>
+      <p class="news-card__bottom-date">{{ formatDate(news.createdAt) }}</p>
       <RouterLink class="news-card__bottom-link" :to="`/news/${news.id}`">Читать статью</RouterLink>
     </div>
     <div class="news-card__img" v-if="isFirst">
@@ -59,7 +57,7 @@ export default {
       'title img'
       'subtitle img'
       'bottom bottom';
-    gap: 32px;
+    gap: 24px;
 
     .news-card__bottom {
       grid-column: span 2;
@@ -86,14 +84,21 @@ export default {
   &__title {
     grid-area: title;
     font-weight: 500;
-    @include fluid-text(36, 16);
+    @include fluid-text(32, 16);
     line-height: 110%;
     letter-spacing: -0.04em;
   }
 
   &__text {
     grid-area: subtitle;
+    // max-height: 85px;
     @include fluid-text(16, 10);
+    // text-overflow: ellipsis;
+    // white-space: wrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   &__bottom {

@@ -21,11 +21,3 @@
     </defs>
   </svg>
 </template>
-
-<script>
-export default {
-  name: 'AutomaticaIcon',
-}
-</script>
-
-<style></style>

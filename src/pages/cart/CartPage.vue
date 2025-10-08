@@ -56,6 +56,7 @@ export default {
       return this.cartStore.cartItems
     },
     cartItemsWithDetails() {
+      // console.log(this.cartStore.cartItems)
       return this.cartStore.cartItems.map((item) => ({
         id: item.id,
         quantity: item.quantity,
@@ -66,6 +67,7 @@ export default {
       return this.cartItems.reduce((total, item) => total + item.quantity, 0)
     },
     totalSum() {
+      // console.log(this.cartItemsWithDetails)
       return this.cartItemsWithDetails.reduce((total, item) => {
         const price = item.product.price || 0
         return total + price * item.quantity
@@ -76,18 +78,14 @@ export default {
     },
   },
   methods: {
-    removeItem(productId) {
-      const targetCart = this.authStore.isLoggedIn
-        ? this.cartStore.cartItems
-        : this.cartStore.anonymousCart
-      const filteredCart = targetCart.filter((item) => item.id !== productId)
-      if (this.authStore.isLoggedIn) {
-        this.cartStore.cartItems = filteredCart
-      } else {
-        this.cartStore.anonymousCart = filteredCart
-        this.cartStore.cartItems = filteredCart
+    async removeItem(productId) {
+      try {
+        await this.cartStore.removeFromCart(productId) // Используем метод стора
+        // totalQuantity и другие вычисления обновятся автоматически через computed
+      } catch (error) {
+        console.error('Error removing item from cart:', error)
+        // Можно добавить уведомление для пользователя
       }
-      this.cartStore.persistCart()
     },
     declineItems(count) {
       if (count % 10 === 1 && count % 100 !== 11) return 'товар'

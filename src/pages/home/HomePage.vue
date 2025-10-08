@@ -9,7 +9,7 @@
   />
   <ProductSection
     :title="bestOffersTitle"
-    filter-type="best"
+    filter-type="isBestseller"
     @toggle-favorite="handleToggleFavorite"
   />
   <HomeWorkWithUs />
@@ -51,15 +51,15 @@ export default {
   },
   methods: {
     handleToggleFavorite(product) {
-      const message = this.favoritesStore.isFavorite(product.id)
+      this.favoritesStore.isFavorite(product.id)
         ? 'Товар добавлен в избранное'
         : 'Товар удалён из избранного'
-      console.log(`Товар ${product.name} ${message}`)
+      // console.log(`Товар ${product.name} ${message}`)
     },
   },
   mounted() {
     if (this.$route.query.emailConfirmed === 'true') {
-      console.log('[HomePage] Showing BaseSuccessPopup in success mode')
+      // console.log('[HomePage] Showing BaseSuccessPopup in success mode')
       this.popupStore.showPopup('BaseSuccessPopup', {
         isVisible: true,
         title: 'Данные успешно изменены',

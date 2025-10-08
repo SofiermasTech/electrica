@@ -8,16 +8,12 @@
             <li
               class="menu__left-item"
               v-for="category in categories"
-              :key="category.slug"
-              :class="{ active: activeCategory === category.slug }"
-              @mouseenter="!isTablet && setActiveCategory(category.slug)"
-              @click.prevent="isTablet && setActiveCategory(category.slug)"
+              :key="category.id"
+              :class="{ active: activeCategory === category.id }"
+              @mouseenter="!isTablet && setActiveCategory(category.id)"
+              @click.prevent="isTablet && setActiveCategory(category.id)"
             >
-              <RouterLink
-                v-if="!isTablet"
-                :to="`/catalog/${category.slug}`"
-                @click="closePopup"
-              >
+              <RouterLink v-if="!isTablet" :to="`/catalog/${category.slug}`" @click="closePopup">
                 <p>{{ category.name }}</p>
                 <span>
                   <BaseIcon name="SelectArrowIcon" />
@@ -33,7 +29,8 @@
           </ul>
         </div>
         <Transition name="submenu">
-          <div class="menu__right" v-if="currentLevel === 'subcategories' || activeCategory">
+          <!--      <div class="menu__right" v-if="currentLevel === 'subcategories' || activeCategory"> -->
+          <div class="menu__right" v-if="currentLevel === 'subcategories'">
             <button class="menu__btn-back" type="button" @click="goBack">
               <span>
                 <BaseIcon name="SelectArrowIcon" />
@@ -91,10 +88,11 @@ export default {
   },
   computed: {
     categories() {
-      return this.catalogStore.getCategories.map((category) => ({
-        slug: category,
-        name: categoryNames[category] || category,
-      }))
+      return this.catalogStore.getCategories
+      // .map((category) => ({
+      //   slug: category.id,
+      //   name: category.name,
+      // }))
     },
     subcategories() {
       return this.activeCategory && this.currentLevel === 'subcategories'
@@ -122,8 +120,8 @@ export default {
       this.$emit('update:activeCategory', null) // Сбрасываем активную категорию
     },
     updateDeviceType() {
-    this.isTablet = window.innerWidth < 1024
-  },
+      this.isTablet = window.innerWidth < 1024
+    },
   },
   mounted() {
     this.updateDeviceType()
@@ -199,7 +197,6 @@ export default {
   }
 
   &__left-item {
-    padding: 16px;
     border: 1px solid var(--blue-0);
     border-radius: 10px;
     cursor: pointer;
@@ -208,8 +205,11 @@ export default {
       border-bottom: none;
     }
 
-    @include tablet {
-      padding: 12px;
+    a {
+      padding: 16px;
+      @include tablet {
+        padding: 12px;
+      }
     }
 
     a,

@@ -21,7 +21,6 @@ export default {
   },
   data() {
     return {
-      // showSuccess: false,
       popupStore: usePopupStore(),
     }
   },
@@ -37,22 +36,15 @@ export default {
           // this.showSuccess = true
           return
         }
-
+        // console.log(orderData)
         await orderStore.createOrder(orderData)
-        // this.popupStore.showPopup('BaseSuccessPopup', {
-        //   isVisible: true,
-        //   title: 'Заявка успешно оформлена!',
-        //   subtitle: 'Наш менеджер свяжется с вами',
-        //   // redirectTo: this.$router.push('/'),
-        // })
-        // this.showSuccess = true
       } catch (error) {
         console.error('Ошибка при создании заказа:', error)
       }
     },
 
     // onCloseSuccess(value) {
-    //   console.log('OrderPage: Закрываем попап, значение:', value)
+    //   // console.log('OrderPage: Закрываем попап, значение:', value)
     //   this.showSuccess = value
     // },
   },

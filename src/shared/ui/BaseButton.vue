@@ -1,6 +1,11 @@
 <template>
   <button class="base-button" :type="type">
     <slot></slot>
+    <slot v-if="isLoading" name="loader">
+      <div class="base-button__loading">
+        <BaseIcon class="base-button__loading-icon" name="SpinnerIcon" />
+      </div>
+    </slot>
   </button>
 </template>
 <script>
@@ -10,6 +15,10 @@ export default {
     type: {
       type: String,
       default: 'button',
+    },
+    isLoading: {
+      type: Boolean,
+      default: false,
     },
   },
 }
@@ -27,13 +36,45 @@ export default {
   font-size: 12px;
   color: var(--white);
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 
-   @include laptop {
+  span {
+    color: var(--white);
+  }
+
+  @include laptop {
     font-size: 10px;
   }
 
   @include laptop-bottom {
     padding: 12px 16px;
+  }
+
+  &__loading {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  &__loading-icon {
+    animation: rotate 1200ms infinite;
+    width: 100%;
+    color: var(--white);
+  }
+
+  @keyframes rotate {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
   }
 }
 </style>

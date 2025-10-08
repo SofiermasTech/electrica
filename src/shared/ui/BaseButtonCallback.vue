@@ -33,7 +33,7 @@ export default {
   border: none;
   border-bottom: 1px solid var(--blue);
   @include fluid-text(14, 10);
-  color: var(--blue);
+  color: var(--blue) !important;
   text-decoration: none;
 }
 </style>

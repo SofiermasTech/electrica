@@ -8,6 +8,7 @@ export const useAuthStore = defineStore('authStore', {
   state: () => ({
     user: null,
     token: null,
+    refreshToken: null,
     isAuthenticated: false,
     error: null,
   }),
@@ -21,10 +22,12 @@ export const useAuthStore = defineStore('authStore', {
   actions: {
     initializeAuth() {
       const token = localStorage.getItem('authToken')
+      const refreshToken = localStorage.getItem('refreshToken')
       const user = localStorage.getItem('authUser')
       if (token && user) {
         try {
           this.token = token
+          this.refreshToken = refreshToken
           this.user = JSON.parse(user)
           this.isAuthenticated = true
 
@@ -40,9 +43,9 @@ export const useAuthStore = defineStore('authStore', {
 
     async fetchUser() {
       try {
-        console.log('[authStore] Fetching user with token:', localStorage.getItem('authToken'))
-        const response = await api.get('/client')
-        console.log('[authStore] Fetch user response:', response.data)
+        // console.log('[authStore] Fetching user with token:', localStorage.getItem('authToken'))
+        const response = await api.get('api/client')
+        // console.log('[authStore] Fetch user response:', response.data)
         this.user = {
           id: response.data.id || null,
           firstName: response.data.firstName,
@@ -50,7 +53,7 @@ export const useAuthStore = defineStore('authStore', {
           email: response.data.email,
           phone: response.data.phone,
         }
-        console.log('[authStore] User updated:', this.user)
+        // console.log('[authStore] User updated:', this.user)
         localStorage.setItem('authUser', JSON.stringify(this.user))
         const orderStore = useOrderStore()
         const cartStore = useCartStore()
@@ -75,40 +78,12 @@ export const useAuthStore = defineStore('authStore', {
           email: formData.email,
           phone: formData.phone,
           password: formData.password,
-          // checkbox: formData.checkbox,
         })
         console.log('[authStore] Registration response:', response.data)
-
-        await this.sendConfirmationLink()
-        alert('Проверьте вашу почту для подтверждения регистрации')
-
-        this.token = response.data.token
-        localStorage.setItem('refreshToken', response.data.refresh_token)
-
-        this.user = {
-          id: response.data.user.id,
-          firstName: response.data.user.firstName,
-          lastName: response.data.user.lastName,
-          email: response.data.user.email,
-          phone: response.data.user.phone,
-        }
-        // localStorage.setItem('authUser', JSON.stringify(this.user))
-        console.log('[authStore] User set:', this.user)
-
-        this.isAuthenticated = true
-        localStorage.setItem('authToken', this.token)
-        // this.user = response.data.user
-
-        // await this.fetchUser()
-        localStorage.setItem('authUser', JSON.stringify(this.user))
-
-        const orderStore = useOrderStore()
-        const cartStore = useCartStore()
-        const favoritesStore = useFavoritesStore()
-        cartStore.setNewUser(true)
-        await cartStore.loadCart()
-        await cartStore.mergeAnonymousCart()
-        await Promise.all([orderStore.fetchOrders(), favoritesStore.fetchFavorites()])
+        await this.login({ email: formData.email, password: formData.password })
+        await this.sendConfirmationLink(this.email)
+        // alert('Проверьте вашу почту для подтверждения регистрации')
+        // console.log('[authStore] User set:', this.user)
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при регистрации'
         console.error('Registration error:', error)
@@ -120,39 +95,19 @@ export const useAuthStore = defineStore('authStore', {
     async login(formData) {
       try {
         this.error = null
-        console.log('[authStore] Sending login data:', formData)
+        // console.log('[authStore] Sending login data:', formData)
         const response = await api.post('/token', {
           email: formData.email,
           password: formData.password,
         })
-        console.log('[authStore] Login response:', response.data)
+        // console.log('[authStore] Login response:', response.data)
         this.token = response.data.token
-        localStorage.setItem('refreshToken', response.data.refresh_token)
+        this.refreshToken = response.data.refresh_token
+        this.saveTokenToStorage()
 
-        // Проверка и загрузка user
-        if (response.data.user) {
-          this.user = {
-            id: response.data.user.id || null,
-            firstName: response.data.user.firstName,
-            lastName: response.data.user.lastName,
-            email: response.data.user.email,
-            phone: response.data.user.phone,
-          }
-        } else {
-          await this.fetchUser()
-        }
-
-        console.log('[authStore] User set:', this.user)
+        await this.fetchUser()
+        // console.log('[authStore] User set:', this.user)
         this.isAuthenticated = true
-        localStorage.setItem('authToken', this.token)
-        localStorage.setItem('authUser', JSON.stringify(this.user))
-        const orderStore = useOrderStore()
-        const cartStore = useCartStore()
-        const favoritesStore = useFavoritesStore()
-        cartStore.setNewUser(false)
-        await cartStore.loadCart()
-        await cartStore.mergeAnonymousCart()
-        await Promise.all([orderStore.fetchOrders(), favoritesStore.fetchFavorites()])
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при входе'
         console.error('Login error:', error)
@@ -163,16 +118,16 @@ export const useAuthStore = defineStore('authStore', {
     logout() {
       this.user = null
       this.token = null
+      this.refreshToken = null
       this.isAuthenticated = false
       this.error = null
-      localStorage.removeItem('authToken')
-      localStorage.removeItem('authUser')
+      this.clearTokenStorage()
       const orderStore = useOrderStore()
       const cartStore = useCartStore()
       const favoritesStore = useFavoritesStore()
-      orderStore.orders = []
+      orderStore.clearOrders()
       cartStore.clearCart()
-      favoritesStore.favorites = []
+      favoritesStore.clearFavorites()
     },
 
     clearError() {
@@ -184,30 +139,34 @@ export const useAuthStore = defineStore('authStore', {
         if (!oldPassword || !newPassword) {
           throw new Error('Старый и новый пароли обязательны')
         }
-        console.log('[authStore] Sending password update:', { oldPassword, newPassword })
-        const response = await api.patch('/client/change-password', {
+        // console.log('[authStore] Sending password update:', { oldPassword, newPassword })
+        const response = await api.patch('api/client/change-password', {
           oldPassword,
           newPassword,
         })
-        console.log('[authStore] Password update response:', response.data)
+        // console.log('[authStore] Password update response:', response.data)
         this.error = null
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || error.message || 'Ошибка при изменении пароля'
-        console.error('Ошибка при изменении пароля:', error)
-        throw error
+        console.error('Ошибка при изменении пароля:', this.error)
+        throw this.error
       }
     },
 
     // Отправка ссылки для подтверждения email
     async sendConfirmationLink(newEmail = null) {
       try {
-        const response = await api.post('/client/send-confirmation-link', {
+        const response = await api.post('api/client/send-confirmation-link', {
           newEmail,
         })
+        // console.log('[authStore] sendConfirmationLink:', { newEmail })
+        // console.log('[authStore] sendConfirmationLink:', response)
+        // console.log('[authStore] sendConfirmationLink:', response.data)
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при отправке ссылки'
+        console.error('Ошибка при отправке ссылки:', this.error)
         throw error
       }
     },
@@ -218,10 +177,11 @@ export const useAuthStore = defineStore('authStore', {
         throw new Error('Invalid UUID')
       }
       try {
-        const response = await api.post('/client/email-confirmation', {
+        const response = await api.post('api/client/email-confirmation', {
           uuid,
         })
-
+        // console.log(response)
+        // console.log(response.data)
         if (response.data.user) {
           this.user = {
             id: response.data.user.id || null,
@@ -234,7 +194,7 @@ export const useAuthStore = defineStore('authStore', {
         } else {
           await this.fetchUser()
         }
-        console.log('[authStore] Email confirmation response:', response.data)
+        // console.log('[authStore] Email confirmation response:', response.data)
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при подтверждении email'
@@ -246,7 +206,7 @@ export const useAuthStore = defineStore('authStore', {
     // Запрос на восстановление пароля
     async restorePassword(email) {
       try {
-        const response = await api.post('/client/restore-password', {
+        const response = await api.post('api/client/restore-password', {
           email,
         })
         // alert('Ссылка для восстановления пароля отправлена на ваш email');
@@ -260,13 +220,13 @@ export const useAuthStore = defineStore('authStore', {
     // Установка нового пароля
     async setNewPassword({ uuid, password }) {
       try {
-        const response = await api.patch('/client/set-new-password', {
+        const response = await api.patch('api/client/set-new-password', {
           uuid,
           password,
         })
-        console.log('[authStore] Set new password response:', response.data)
+        // console.log('[authStore] Set new password response:', response.data)
 
-        window.location.href = '/login'
+        window.location.href = '/'
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при установке нового пароля'
@@ -291,20 +251,28 @@ export const useAuthStore = defineStore('authStore', {
     async refreshToken() {
       try {
         const refreshToken = localStorage.getItem('refreshToken')
-        if (!refreshToken) {
+        if (!refreshToken && !this.refreshToken) {
           throw new Error('Отсутствует refresh_token')
         }
         const response = await api.post('/token/refresh', {
           refresh_token: refreshToken,
         })
         this.token = response.data.token
-        localStorage.setItem('authToken', this.token)
-        localStorage.setItem('refreshToken', response.data.refresh_token)
+        this.refreshToken = response.data.refresh_token
+        this.saveTokenToStorage()
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при обновлении токена'
         throw error
       }
+    },
+    saveTokenToStorage() {
+      localStorage.setItem('authToken', this.token)
+      localStorage.setItem('refreshToken', this.refreshToken)
+    },
+    clearTokenStorage() {
+      localStorage.removeItem('authToken')
+      localStorage.removeItem('refreshToken')
     },
   },
 })

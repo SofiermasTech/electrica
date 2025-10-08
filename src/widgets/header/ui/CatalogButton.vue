@@ -1,5 +1,10 @@
 <template>
-  <button type="button" class="btn-catalog" @click="toggleMenu" :class="{ 'active-open': isOpen, 'active-page': isActive }">
+  <button
+    type="button"
+    class="btn-catalog"
+    @click="toggleMenu"
+    :class="{ 'active-open': isOpen, 'active-page': isActive }"
+  >
     <span class="btn-catalog__icon">
       <BaseIcon name="CatalogButtonIcon" />
     </span>
@@ -50,7 +55,6 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--white);
 
   @include tablet {
     gap: 4px;
@@ -64,6 +68,7 @@ export default {
   &__icon {
     width: 20px;
     height: 20px;
+      color: var(--white);
 
     svg {
       width: 20px;
@@ -74,6 +79,7 @@ export default {
   &__text {
     font-weight: 500;
     font-size: 12px;
+      color: var(--white);
 
     @include laptop-bottom {
       font-size: 10px;

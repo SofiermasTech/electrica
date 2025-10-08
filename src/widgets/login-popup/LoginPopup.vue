@@ -17,16 +17,17 @@
     </template>
     <template #popup-content>
       <div v-if="authStore.getError" class="form-error-message">{{ authStore.getError }}</div>
-      <div v-if="isLoading" class="loading">Загрузка...</div>
+      <!-- <div v-if="isLoading" class="loading">Загрузка...</div> -->
       <BaseForm
         :fields="currentFields"
         :key="currentForm"
         ref="baseForm"
         @close="closePopup"
         @submit-success="handleSubmitSuccess"
+        :is-loading="isLoading"
         :button-text="currentForm === 'login' ? 'Войти' : 'Отправить'"
       />
-      <BaseButtonForgotPass @click="openChangePassPopup" />
+      <BaseButtonForgotPass v-if="currentForm === 'login'" @click="openChangePassPopup" />
       <button class="login-popup__btn-reg" type="button" @click="toggleForm">
         {{ currentForm === 'login' ? 'Нет аккаунта?' : 'Уже есть аккаунт?' }}
       </button>
@@ -167,25 +168,26 @@ export default {
       this.popupStore.hidePopup()
     },
     async handleSubmitSuccess(formData) {
-      console.log('Form data:', formData)
+      // console.log('Form data:', formData)
       try {
         this.isLoading = true
         if (this.currentForm === 'login') {
           await this.authStore.login(formData)
           this.$emit('submit-success')
-          this.closePopup()
+          // this.closePopup()
         } else {
           await this.authStore.register(formData)
-          console.log('Registration successful')
+          // console.log('Registration successful')
 
           this.popupStore.showPopup('BaseSuccessPopup', {
             isVisible: true,
             title: 'Вы успешно зарегистрированы!',
+            subtitle: 'Проверьте вашу почту для подтверждения регистрации',
           })
         }
       } catch (error) {
         console.error('Registration failed:', error)
-        alert(this.authStore.getError)
+        // alert(this.authStore.getError)
       } finally {
         this.isLoading = false
       }
@@ -199,7 +201,7 @@ export default {
       }
     },
     openChangePassPopup() {
-      console.log('[PersonalProfile] Opening EmailChangePopup')
+      // console.log('[PersonalProfile] Opening EmailChangePopup')
       this.popupStore.showPopup('EmailChangePopup', {
         isVisible: true,
         title: 'Восстановление пароля',
@@ -223,17 +225,22 @@ export default {
     font-weight: 600;
     @include fluid-text(16, 12);
     text-align: center;
-    color: var(--blue);
+    color: var(--blue) !important;
 
     @include tablet {
-      padding-top: 16px;
+      padding-top: 8px;
     }
   }
 
   .btn-forgot-pass {
     width: 100%;
     padding-block: 24px;
+    color: var(--blue) !important;
     @include fluid-text(16, 12);
+
+    @include tablet {
+      padding-block: 20px 8px;
+    }
   }
 }
 
@@ -271,19 +278,23 @@ export default {
       }
     }
   }
+
+  .login-popup__btn-reg {
+    margin-top: 16px;
+  }
 }
 
-.loading {
-  @include fluid-text(14, 10);
-  color: var(--blue);
-  margin-top: -20px;
-  margin-bottom: 12px;
-}
+// .loading {
+//   @include fluid-text(14, 10);
+//   color: var(--blue);
+//   margin-top: -20px;
+//   margin-bottom: 12px;
+// }
 
-.form-error-message {
-  @include fluid-text(14, 10);
-  color: var(--red);
-  margin-top: -20px;
-  margin-bottom: 12px;
-}
+// .form-error-message {
+//   @include fluid-text(14, 10);
+//   color: var(--red);
+//   margin-top: -20px;
+//   margin-bottom: 12px;
+// }
 </style>

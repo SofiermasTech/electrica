@@ -5,11 +5,12 @@
       <div class="product-general__top">
         <h1 class="product-general__title">{{ product.name }}</h1>
         <div class="product-general__info">
-          <StockStatus :stock="product.stock" />
-          <p class="product-general__info-article aticle-number">Арт: {{ product.article }}</p>
+          <StockStatus :stock="true" />
+          <p class="product-general__info-article aticle-number">Арт: {{ product.partNumber }}</p>
           <div class="product-general__info-btn-favorite">
-            <FavoriteButton :product="product" />
-            <span>В избранное</span>
+            <favorite-button :product="product">
+              <span>В избранное</span>
+            </favorite-button>
           </div>
           <div class="product-general__info-brand">
             <span class="product-general__info-brand-title">Бренд</span>
@@ -24,12 +25,12 @@
         </div>
       </div>
       <div class="product-general__bottom">
-        <div class="product-general__slider">
+        <div v-if="product.images.length >= 1" class="product-general__slider">
           <!-- Слайдер миниатюр -->
           <div class="swiper swiper-thumbs">
             <div class="swiper-wrapper">
               <div v-for="(image, index) in product.images" :key="index" class="swiper-slide">
-                <img :src="image" alt="" class="slider-thumb-image" />
+                <img :src="getImageUrl(image)" alt="" class="slider-thumb-image" />
               </div>
             </div>
           </div>
@@ -37,7 +38,7 @@
           <div class="swiper swiper-main">
             <div class="swiper-wrapper">
               <div v-for="(image, index) in product.images" :key="index" class="swiper-slide">
-                <img :src="image" alt="" class="slider-main-image" />
+                <img :src="getImageUrl(image)" alt="" class="slider-main-image" />
               </div>
             </div>
             <div class="swiper-main__bottom" v-if="product.images.length > 1">
@@ -53,20 +54,50 @@
             </div>
           </div>
         </div>
+        <div v-else class="product-card__img-empty">
+          <svg
+            width="70"
+            height="68"
+            viewBox="0 0 70 68"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <g>
+              <path
+                d="M63.9558 0.56665H6.54424C3.66174 0.56665 1.32501 2.86951 1.32501 5.71024V62.2897C1.32501 65.1305 3.66174 67.4333 6.54424 67.4333H63.9558C66.8383 67.4333 69.175 65.1305 69.175 62.2897V5.71024C69.175 2.86951 66.8383 0.56665 63.9558 0.56665Z"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M22.202 26.2845C25.0845 26.2845 27.4212 23.9816 27.4212 21.1409C27.4212 18.3002 25.0845 15.9973 22.202 15.9973C19.3195 15.9973 16.9827 18.3002 16.9827 21.1409C16.9827 23.9816 19.3195 26.2845 22.202 26.2845Z"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M14.3731 54.5744L22.202 41.7154L30.0308 54.5744L43.0789 34L56.127 54.5744"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </g>
+          </svg>
+          <span class="product-card__img-empty-text">Пока нет изображения товара</span>
+        </div>
         <div class="product-general__chars">
           <h2 class="product-general__chars-title">Характеристики</h2>
           <dl class="product-general__chars-list">
             <div class="product-general__chars-list-item">
-              <dt>Хэшрейт</dt>
-              <dd>190 TH/s</dd>
+              <dt>Серия</dt>
+              <dd>{{ product.series || ' -' }}</dd>
             </div>
-            <div class="product-general__chars-list-item">
-              <dt>Добываемые монеты</dt>
-              <dd>Интегрированный</dd>
-            </div>
-            <div class="product-general__chars-list-item">
-              <dt>Хэшрейт</dt>
-              <dd>190 TH/s</dd>
+            <div
+              v-for="(item, index) in product.attributes.slice(0, 6)"
+              :key="index"
+              class="product-general__chars-list-item"
+            >
+              <dt>{{ item.name }}</dt>
+              <dd>{{ item.value || ' -' }}</dd>
             </div>
           </dl>
         </div>
@@ -127,13 +158,13 @@
             </div>
             <div id="section-product-tab2" class="about-product__panel" v-if="productTab === 't2'">
               <dl class="about-product__characteristics characteristic">
-                <div class="characteristic__item">
-                  <dt>Алгоритм</dt>
-                  <dd>SHA-256</dd>
-                </div>
-                <div class="characteristic__item">
-                  <dt>Хэшрейт</dt>
-                  <dd>about-product</dd>
+                <div
+                  v-for="(item, index) in product.attributes"
+                  :key="index"
+                  class="characteristic__item"
+                >
+                  <dt>{{ item.name }}</dt>
+                  <dd>{{ item.value || '  -' }}</dd>
                 </div>
               </dl>
             </div>
@@ -210,6 +241,7 @@ import 'swiper/css'
 import 'swiper/css/thumbs'
 import 'swiper/css/pagination'
 import 'swiper/css/navigation'
+import { IMAGE_BASE_URL } from '@/api'
 
 export default {
   components: {
@@ -229,7 +261,8 @@ export default {
   computed: {
     product() {
       const catalogStore = useCatalogStore()
-      const productId = Number(this.$route.params.id)
+      const productId = this.$route.params.id
+      // console.log(catalogStore.getProductById(productId))
       return catalogStore.getProductById(productId)
     },
     formattedPrice() {
@@ -237,7 +270,8 @@ export default {
     },
     cartItemQuantity() {
       const cartStore = useCartStore()
-      const productId = Number(this.$route.params.id)
+      const productId = this.$route.params.id
+      // console.log(cartStore.cartItems)
       const cartItem = cartStore.cartItems.find((item) => item.id === productId)
       return cartItem ? cartItem.quantity : 0
     },
@@ -256,6 +290,10 @@ export default {
     },
   },
   methods: {
+    getImageUrl(imagePath) {
+      if (!imagePath) return ''
+      return `${IMAGE_BASE_URL}${imagePath}`
+    },
     addToCart() {
       const cartStore = useCartStore()
       cartStore.addToCart(this.product, 1)
@@ -365,17 +403,10 @@ export default {
   }
 
   &__info-btn-favorite {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    @include tablet-bottom {
-      gap: 4px;
-    }
-
-    span {
-      @include fluid-text(20, 10);
-    }
+    width: fit-content;
+    // display: flex;
+    // align-items: center;
+    // gap: 8px;
   }
 
   &__info-brand {
@@ -422,8 +453,14 @@ export default {
     }
   }
 
+  .product-card__img-empty {
+    width: 100%;
+    height: 100%;
+  }
+
   &__slider {
     max-width: 100%;
+    max-height: clamp(310px, 29vw, 540px);
     height: 100%;
     // background-color: var(--blue-100);
     display: grid;
@@ -529,15 +566,17 @@ export default {
       color: var(--grey-200);
 
       &::after {
-        content: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _';
+        content: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _';
         position: absolute;
         color: var(--blue-100);
       }
     }
 
     dd {
+      flex-shrink: 0;
       margin: 0;
-      width: 35%;
+      padding-left: 4px;
+      // min-width: 25%;
       font-weight: 500;
       @include fluid-text(20, 10);
       color: var(--black);
@@ -705,7 +744,7 @@ export default {
         overflow: hidden;
 
         &::after {
-          content: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _';
+          content: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ';
           position: absolute;
           color: var(--blue-100);
         }

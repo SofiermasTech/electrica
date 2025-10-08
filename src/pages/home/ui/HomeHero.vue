@@ -2,7 +2,7 @@
   <section class="hero container">
     <div class="hero__body">
       <BaseCardTopSale :data="popularProduct" theme="hero" />
-      <PromoWidget />
+      <BannerHero />
       <RouterLink to="/about-us" class="hero__block hero__block--about">
         <div class="hero__block-content">
           <h2 class="hero__block-title">О нас</h2>
@@ -77,18 +77,19 @@
 
 <script>
 import BaseCardTopSale from '@/shared/ui/BaseCardTopSale.vue'
-import PromoWidget from '@/widgets/promo-widget/PromoWidget.vue'
+import BannerHero from '@/widgets/promo-widget/BannerHero.vue';
+// import PromoWidget from '@/widgets/promo-widget/PromoWidget.vue'
 
 export default {
   components: {
     BaseCardTopSale,
-    PromoWidget,
+    BannerHero,
   },
   data() {
     return {
       popularProduct: [
         {
-          productId: 11,
+          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
         },
       ],
     }
@@ -148,7 +149,7 @@ export default {
     position: relative;
   }
 
-  .promo-widget-slider {
+  .banner-hero {
     @media screen and (max-width: 992px) {
       grid-column: span 4;
     }

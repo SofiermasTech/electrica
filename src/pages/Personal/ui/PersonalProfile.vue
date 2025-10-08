@@ -141,9 +141,9 @@ export default {
     },
   },
   watch: {
-    hasChanges(newValue) {
-      console.log('[watch] hasChanges:', newValue)
-    },
+    // hasChanges(newValue) {
+    //   // console.log('[watch] hasChanges:', newValue)
+    // },
   },
   methods: {
     validateField(field) {
@@ -207,9 +207,9 @@ export default {
       try {
         const apiField = field === 'tel' ? 'phone' : field
         const updateData = { [apiField]: value }
-        console.log('Отправляем данные в PATCH /api/client:', updateData)
-        const response = await api.patch('/client', updateData)
-        console.log('Ответ от сервера:', response.data, response.status)
+        // console.log('Отправляем данные в PATCH /api/client:', updateData)
+        const response = await api.patch('api/client', updateData)
+        // console.log('Ответ от сервера:', response.data, response.status)
 
         this.authStore.user = {
           ...this.authStore.getUser,
@@ -218,7 +218,7 @@ export default {
         localStorage.setItem('authUser', JSON.stringify(this.authStore.user))
 
         this.errors[field] = ''
-        console.log('Поле успешно обновлено:', field)
+        // console.log('Поле успешно обновлено:', field)
       } catch (error) {
         console.error('Ошибка при обновлении поля:', field, error.message)
         console.error('Ошибка.response:', error.response)
@@ -275,10 +275,10 @@ export default {
       try {
         // Сохраняем данные пользователя, если они изменились
         if (hasUserDataChanges) {
-          console.log('[submitForm] Отправляем данные пользователя:', changedUserData)
+          // console.log('[submitForm] Отправляем данные пользователя:', changedUserData)
 
-          const response = await api.patch('/client', changedUserData)
-          console.log('[submitForm] Ответ сервера (пользователь):', response.data)
+          const response = await api.patch('api/client', changedUserData)
+          // console.log('[submitForm] Ответ сервера (пользователь):', response.data)
 
           this.authStore.user = {
             ...this.authStore.getUser,
@@ -289,10 +289,10 @@ export default {
 
         // Сохраняем пароль, если заполнены поля
         if (hasPasswordChanges) {
-          console.log('[submitForm] Отправляем данные пароля:', {
-            oldPassword: this.form.oldPassword,
-            newPassword: this.form.newPassword,
-          })
+          // console.log('[submitForm] Отправляем данные пароля:', {
+          //   oldPassword: this.form.oldPassword,
+          //   newPassword: this.form.newPassword,
+          // })
           await this.authStore.updatePassword({
             oldPassword: this.form.oldPassword,
             newPassword: this.form.newPassword,
@@ -324,7 +324,7 @@ export default {
 
         // Если ничего не изменилось, показываем уведомление
         // if (!hasUserDataChanges && !hasPasswordChanges) {
-        //   popupStore.showPopup('BaseSuccessPopup', {
+        //   this.popupStore.showPopup('BaseSuccessPopup', {
         //     isVisible: true,
         //     title: 'Нет изменений',
         //     subtitle: 'Данные не были изменены',
@@ -349,7 +349,7 @@ export default {
       }
     },
     openEmailChangePopup() {
-      console.log('[PersonalProfile] Opening EmailChangePopup')
+      // console.log('[PersonalProfile] Opening EmailChangePopup')
       this.popupStore.showPopup('EmailChangePopup', {
         isVisible: true,
         title: 'Введите новую почту',
@@ -358,7 +358,7 @@ export default {
       })
     },
     openChangePassPopup() {
-      console.log('[PersonalProfile] Opening EmailChangePopup')
+      // console.log('[PersonalProfile] Opening EmailChangePopup')
       this.popupStore.showPopup('EmailChangePopup', {
         isVisible: true,
         title: 'Восстановление пароля',
@@ -368,17 +368,17 @@ export default {
   },
   async mounted() {
     if (!this.authStore.isLoggedIn) {
-      console.log('[PersonalProfile] User not logged in, redirecting to HomePage')
+      // console.log('[PersonalProfile] User not logged in, redirecting to HomePage')
       this.$router.push({ name: 'HomePage' })
       return
     }
 
     try {
-      console.log('[PersonalProfile] Accessing user data from authStore...')
+      // console.log('[PersonalProfile] Accessing user data from authStore...')
       const user = this.authStore.getUser
-      console.log('[PersonalProfile] User data from authStore:', user)
+      // console.log('[PersonalProfile] User data from authStore:', user)
 
-      if (user && user.id && user.email) {
+      if (user && user.email) {
         this.form = {
           firstName: user.firstName || '',
           lastName: user.lastName || '',
@@ -389,7 +389,7 @@ export default {
           confirmNewPassword: '',
         }
         this.initialForm = { ...this.form }
-        console.log('[PersonalProfile] Form data:', this.form)
+        // console.log('[PersonalProfile] Form data:', this.form)
       } else {
         console.error('[PersonalProfile] Invalid user data:', user)
         this.errors.email = 'Ошибка загрузки данных пользователя'
@@ -447,7 +447,10 @@ export default {
 
     &.disabled {
       background-color: var(--blue-100);
-      color: var(--blue-300);
+
+      span {
+        color: var(--blue-300);
+      }
     }
   }
 }

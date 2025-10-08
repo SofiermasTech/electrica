@@ -13,7 +13,7 @@
         <article class="popup-card" v-for="product in filteredProducts" :key="product.id">
           <div class="popup-card__img">
             <img
-              :src="product.images[0]"
+              :src="getImageUrl(product.images[0])"
               :alt="product.brand"
               loading="lazy"
               width="68"
@@ -32,7 +32,10 @@
     </div>
   </Transition>
 </template>
+
 <script>
+import { IMAGE_BASE_URL } from '@/api'
+
 export default {
   name: 'SearchPopup',
   props: {
@@ -48,6 +51,10 @@ export default {
   methods: {
     closeSearchPopup() {
       this.$emit('close')
+    },
+    getImageUrl(imagePath) {
+      if (!imagePath) return ''
+      return `${IMAGE_BASE_URL}${imagePath}`
     },
   },
 }

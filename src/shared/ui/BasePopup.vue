@@ -123,7 +123,7 @@ export default {
     }
 
     &.reg-popup {
-      max-width: clamp(470px, 45vw, 820px);
+      max-width: clamp(470px, 52vw, 820px);
       max-height: 560px;
 
       @include mobile {

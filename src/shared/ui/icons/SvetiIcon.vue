@@ -16,7 +16,7 @@
 
 <script>
 export default {
-  name: 'CabelIcon',
+  name: 'SvetiIcon',
 }
 </script>
 

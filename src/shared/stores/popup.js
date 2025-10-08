@@ -12,24 +12,37 @@ export const usePopupStore = defineStore('popup', {
   },
   actions: {
     showPopup(name, props = {}) {
-      console.log('Showing popup:', name, props)
+      // console.log('Showing popup:', name, props)
       this.currentPopupName = name
       this.currentPopupProps = props
+      this.lockScroll()
     },
     showSecondaryPopup(name, props = {}) {
       this.secondaryPopupName = name
       this.secondaryPopupProps = props
+      this.lockScroll()
     },
     hidePopup() {
-      console.log('Hiding popup')
+      // console.log('Hiding popup')
       this.currentPopupName = null
       this.currentPopupProps = {}
       this.secondaryPopupName = null
       this.secondaryPopupProps = {}
+      this.unlockScroll()
     },
     hideSecondaryPopup() {
       this.secondaryPopupName = null
       this.secondaryPopupProps = {}
+      if (!this.currentPopupName) this.unlockScroll()
+    },
+    lockScroll() {
+      console.warn('lock')
+      document.body.style.overflow = 'hidden'
+
+    },
+
+    unlockScroll() {
+      document.body.style.overflow = ''
     },
   },
 })

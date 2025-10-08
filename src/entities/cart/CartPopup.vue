@@ -62,6 +62,7 @@ export default {
   },
   computed: {
     cartItemsWithDetails() {
+      // console.log(this.cartStore.cartItems)
       return this.cartStore.cartItems.map((item) => ({
         id: item.id,
         quantity: item.quantity,
@@ -70,6 +71,9 @@ export default {
     },
     totalPrice() {
       return this.cartItemsWithDetails.reduce((total, item) => {
+        // console.log(item.product.price)
+        // console.log(total)
+        // console.log(item.quantity)
         return total + (item.product.price || 0) * item.quantity
       }, 0)
     },
@@ -89,20 +93,15 @@ export default {
       this.cartStore.clearCart()
       this.closePopup()
     },
-    removeItem(productId) {
-      const targetCart = this.authStore.isLoggedIn
-        ? this.cartStore.cartItems
-        : this.cartStore.anonymousCart
-      const filteredCart = targetCart.filter((item) => item.id !== productId)
-      if (this.authStore.isLoggedIn) {
-        this.cartStore.cartItems = filteredCart
-      } else {
-        this.cartStore.anonymousCart = filteredCart
-        this.cartStore.cartItems = filteredCart
-      }
-      this.cartStore.persistCart()
-      if (this.cartStore.cartItemsCount === 0) {
-        this.closePopup()
+    async removeItem(productId) {
+      try {
+        await this.cartStore.removeFromCart(productId, 'remove')
+        if (this.cartStore.cartItemsCount === 0) {
+          this.closePopup()
+        }
+      } catch (error) {
+        console.error('Error removing item from cart:', error)
+        // Можно добавить уведомление для пользователя
       }
     },
   },
@@ -115,7 +114,7 @@ export default {
 .cart-popup {
   margin-left: auto;
   width: fit-content;
-  height: 100vh;
+  height: calc(100vh - 130px);
   flex-grow: 1;
   position: relative;
   z-index: 103;
@@ -185,8 +184,9 @@ export default {
   }
 
   &__content {
-    max-height: 70%;
-    overflow-y: scroll;
+    max-height: 65%;
+    // margin-right: 12px;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 8px;

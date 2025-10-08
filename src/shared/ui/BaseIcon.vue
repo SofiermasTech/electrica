@@ -17,17 +17,18 @@ import DeliveryIcon from '@/shared/ui/icons/DeliveryIcon.vue'
 import AccessiblePriceIcon from '@/shared/ui/icons/AccessiblePriceIcon.vue'
 import CloseIcon from '@/shared/ui/icons/CloseIcon.vue'
 import CatalogButtonIcon from '@/shared/ui/icons/CatalogButtonIcon.vue'
-import CabelIcon from '@/shared/ui/icons/CabelIcon.vue'
-import ElectroIcon from '@/shared/ui/icons/ElectroIcon.vue'
-import AutomaticaIcon from '@/shared/ui/icons/AutomaticaIcon.vue'
-import LightTechnicIcon from '@/shared/ui/icons/LightTechnicIcon.vue'
-import WarmFloorIcon from '@/shared/ui/icons/WarmFloorIcon.vue'
+import KabelIcon from '@/shared/ui/icons/KabelIcon.vue'
+import AvtomIcon from '@/shared/ui/icons/AvtomIcon.vue'
+import SvetiIcon from '@/shared/ui/icons/SvetiIcon.vue'
+import RozetIcon from '@/shared/ui/icons/RozetIcon.vue'
+import DefaultCategoryIcon from '@/shared/ui/icons/DefaultCategoryIcon.vue'
 import LocationIcon from '@/shared/ui/icons/LocationIcon.vue'
 import SearchIcon from '@/shared/ui/icons/SearchIcon.vue'
 import BurgerIcon from '@/shared/ui/icons/BurgerIcon.vue'
 import FilterIcon from '@/shared/ui/icons/FilterIcon.vue'
 import ShowPasswordIcon from '@/shared/ui/icons/ShowPasswordIcon.vue'
 import HidePasswordIcon from '@/shared/ui/icons/HidePasswordIcon.vue'
+import SpinnerIcon from '@/shared/ui/icons/SpinnerIcon.vue'
 
 export default {
   name: 'BaseIcon',
@@ -46,17 +47,18 @@ export default {
     AccessiblePriceIcon,
     CloseIcon,
     CatalogButtonIcon,
-    CabelIcon,
-    ElectroIcon,
-    AutomaticaIcon,
-    LightTechnicIcon,
-    WarmFloorIcon,
+    KabelIcon,
+    AvtomIcon,
+    SvetiIcon,
+    RozetIcon,
+    DefaultCategoryIcon,
     LocationIcon,
     SearchIcon,
     BurgerIcon,
     FilterIcon,
     ShowPasswordIcon,
     HidePasswordIcon,
+    SpinnerIcon,
   },
   props: {
     name: {
@@ -81,17 +83,18 @@ export default {
         AccessiblePriceIcon,
         CloseIcon,
         CatalogButtonIcon,
-        CabelIcon,
-        ElectroIcon,
-        AutomaticaIcon,
-        LightTechnicIcon,
-        WarmFloorIcon,
+        KabelIcon,
+        AvtomIcon,
+        SvetiIcon,
+        RozetIcon,
+        DefaultCategoryIcon,
         LocationIcon,
         SearchIcon,
         BurgerIcon,
         FilterIcon,
         ShowPasswordIcon,
         HidePasswordIcon,
+        SpinnerIcon,
       }
     },
   },

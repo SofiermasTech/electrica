@@ -19,9 +19,20 @@
 </template>
 
 <script>
+import { useCatalogStore } from '@/shared/stores/catalog'
+
 export default {
   name: 'BreadcrumbsList',
+  data() {
+    return {
+      catalogStore: useCatalogStore(),
+    }
+  },
   computed: {
+    categories() {
+      // const catalogStore = useCatalogStore()
+      return this.catalogStore.getCategories
+    },
     breadcrumbs() {
       const homeBreadcrumb = {
         name: 'Главная',
@@ -99,6 +110,8 @@ export default {
       if (path === '/catalog') {
         return {} // Нет параметров
       } else if (path === '/catalog/:category') {
+        console.log(params.category)
+        // const category = this.categories.find((c) => c.slug === this.category)
         return { category: params.category } // Только category
       }
       return params // Для /catalog/:category/:subcategory все параметры
@@ -111,7 +124,6 @@ export default {
 @import '@/assets/styles/utils.scss';
 
 .breadcrumb {
-
   &__list {
     list-style: none;
     display: flex;

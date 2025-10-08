@@ -32,6 +32,7 @@ export default {
   },
   data() {
     return {
+      newsStore: useNewsStore(),
       filters: [
         { value: 'all', label: 'Все' },
         { value: 'new', label: 'Новые' },
@@ -40,14 +41,13 @@ export default {
   },
   computed: {
     allNews() {
-      const newsStore = useNewsStore()
-      return newsStore.getNews
+      return this.newsStore.getNews
     },
     filter() {
-      return useNewsStore().filter
+      return this.newsStore.filter
     },
     getNewsArchive() {
-      return useNewsStore().getNewsArchive
+      return this.newsStore.getNewsArchive
     },
     filterCounts() {
       const counts = {}
@@ -66,9 +66,8 @@ export default {
     },
   },
   created() {
-    const newsStore = useNewsStore()
-    if (!newsStore.news.length) {
-      newsStore.loadNews()
+    if (!this.newsStore.news.length) {
+      this.newsStore.loadNews()
     }
   },
 }

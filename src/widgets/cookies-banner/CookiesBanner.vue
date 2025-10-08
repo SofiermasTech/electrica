@@ -105,7 +105,9 @@ export default {
     &.base-button {
       border: 1px solid var(--blue-100);
       background-color: var(--white);
-      color: var(--blue);
+      span {
+        color: var(--blue);
+      }
     }
   }
 }

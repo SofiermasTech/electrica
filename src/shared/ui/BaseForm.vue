@@ -16,15 +16,16 @@
         <p>{{ field.label }}</p>
       </template>
     </BaseInput>
-    <button
-      class="popup-form__btn-submit base-button"
+    <base-button
+      class="popup-form__btn-submit"
       type="submit"
+      :is-loading="isLoading"
       @submit.prevent
-      :disabled="!isFormValid || isSubmitting"
-      :aria-disabled="!isFormValid || isSubmitting"
+      :disabled="!isFormValid || isSubmitting || isLoading"
+      :aria-disabled="!isFormValid || isSubmitting || isLoading"
     >
-      {{ buttonText }}
-    </button>
+      <span>{{ buttonText }}</span>
+    </base-button>
   </form>
 </template>
 
@@ -39,6 +40,10 @@ export default {
     buttonText: {
       type: String,
       default: 'Отправить',
+    },
+    isLoading: {
+      type: Boolean,
+      default: false,
     },
   },
   emits: ['close', 'submit-success'],
@@ -179,9 +184,12 @@ export default {
     width: 100%;
 
     &:disabled {
-      background-color: var(--blue-100);
-      color: var(--blue-300);
+      // background-color: var(--blue-100);
       cursor: not-allowed;
+
+      span {
+        // color: var(--blue-300);
+      }
     }
   }
 }

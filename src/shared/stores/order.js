@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import api from '@/api'
 import { useAuthStore } from './auth.js'
+import { useCartStore } from './cart.js'
 
 export const useOrderStore = defineStore('order', {
   state: () => ({
@@ -17,9 +18,15 @@ export const useOrderStore = defineStore('order', {
 
   actions: {
     async createOrder(orderData) {
-      const authStore = useAuthStore()
-      if (!authStore.isLoggedIn) {
-        this.error = 'Авторизуйтесь для оформления заказа'
+      // const authStore = useAuthStore()
+      // if (!authStore.isLoggedIn) {
+      //   this.error = 'Авторизуйтесь для оформления заказа'
+      //   throw new Error(this.error)
+      // }
+
+      const cartStore = useCartStore()
+      if (!cartStore.cartItems.length) {
+        this.error = 'Корзина пуста'
         throw new Error(this.error)
       }
 
@@ -27,19 +34,17 @@ export const useOrderStore = defineStore('order', {
         this.isLoading = true
         this.error = null
 
-        // Генерируем уникальный номер заказа
-        const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 100)}`
-
         const order = {
-          userId: authStore.getUser.id,
-          orderNumber,
-          items: orderData.items, // [{ id, name, article, quantity, price }]
-          totalAmount: orderData.totalAmount,
-          orderDate: new Date().toISOString(),
+          ...orderData,
+          products: cartStore.cartItems.map((item) => ({
+            productId: item.id,
+            quantity: item.quantity,
+          })),
         }
 
-        const response = await api.post('/orders', order)
-        this.orders.push(response.data)
+        const response = await api.post('api/order',  order )
+        await cartStore.clearCart() // Очищаем корзину
+        await this.fetchOrders() // Обновляем список заказов
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при создании заказа'
@@ -58,10 +63,8 @@ export const useOrderStore = defineStore('order', {
       try {
         this.isLoading = true
         this.error = null
-        const response = await api.get('/orders', {
-          params: { userId: authStore.getUser.id },
-        })
-        this.orders = response.data
+        const response = await api.get('api/orders')
+        this.orders = Array.isArray(response.data) ? response.data : []
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при загрузке заказов'
         throw error
@@ -69,7 +72,9 @@ export const useOrderStore = defineStore('order', {
         this.isLoading = false
       }
     },
-
+    clearOrders() {
+      this.orders = []
+    },
     clearError() {
       this.error = null
     },

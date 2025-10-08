@@ -1,60 +1,87 @@
 <template>
   <div class="catalog">
     <IntroPages class="catalog__intro" :title="title" />
-    <slot name="categories" v-if="filteredProducts.length > 0">
-      <div class="catalog__categories container" v-if="showCategories">
+    <slot name="categories" v-if="products.length > 0">
+      <div class="catalog__categories container" v-if="showCategories && !isLoading">
         <p class="catalog__categories-title">{{ subtitle }}</p>
         <ul class="catalog__categories-list">
           <li
             class="catalog__categories-item"
             v-for="category in categories"
             :key="category.slug"
-            :class="{ active: activeCategory === category.slug }"
+            :class="{ active: activeCategory === category.id }"
           >
             <RouterLink
               class="base-button"
               :to="category.to"
-              :class="{ 'base-button--active': activeCategory === category.slug }"
+              :class="{ 'base-button--active': activeCategory === category.id }"
             >
               <span>{{ category.name }}</span>
             </RouterLink>
           </li>
         </ul>
       </div>
+      <v-skeleton-loader
+        class="container"
+        v-show="isLoading"
+        type="subtitle"
+        :width="'100%'"
+        :height="'100%'"
+      />
     </slot>
 
     <div class="catalog__content container">
       <CatalogFilters
-        v-if="filteredProducts.length > 0 && this.windowWidth > 1200"
+        v-if="products.length > 0 && this.windowWidth > 1200"
         class="catalog__filters"
         @apply-filters="handleApplyFilters"
         :products="products"
         :category="category"
-        :subcategory="subcategory"
+        :is-loading="isLoading"
       />
-      <div class="catalog__sort" v-if="filteredProducts.length > 0">
-        <BaseButtonFilters v-if="this.windowWidth <= 1200" @click="openFilters" />
-        <CatalogSortPanel @sort-change="handleSortChange" />
-        <CatalogSortView
-          :view-mode="viewMode"
-          @view-change="handleViewChange"
-          v-if="this.windowWidth > 600"
-        />
+      <div class="catalog__sort" v-if="products.length > 0">
+        <div class="catalog__sort-wrapper" v-if="!isLoading">
+          <BaseButtonFilters v-if="this.windowWidth <= 1200" @click="openFilters" />
+          <CatalogSortPanel @sort-change="handleSortChange" />
+          <CatalogSortView
+            :view-mode="viewMode"
+            @view-change="handleViewChange"
+            v-if="this.windowWidth > 600"
+          />
+        </div>
+        <v-skeleton-loader v-show="isLoading" type="chip@4" :width="'100%'" :height="'60px'" />
       </div>
       <div
         class="catalog__cards"
         :class="{ horizontal: viewMode === 'horizontal', vertical: viewMode === 'vertical' }"
-        v-if="filteredProducts.length > 0"
+        v-if="products.length > 0"
       >
         <ProductCard
-          v-for="product in filteredProducts"
+          v-show="!isLoading"
+          v-for="product in paginatedProducts"
           :key="product.id"
           :product-id="product.id"
           :is-horizontal="viewMode === 'horizontal'"
           @toggle-favorite="handleToggleFavorite"
         />
-        <!-- <p v-if="filteredProducts.length === 0">Нет результатов по запросу</p> -->
+        <v-skeleton-loader
+          v-for="index in perPage"
+          :key="'skeleton-' + index"
+          v-show="isLoading"
+          type="image, article"
+          :width="'100%'"
+          :height="'200px'"
+          :class="{ horizontal: viewMode === 'horizontal', vertical: viewMode === 'vertical' }"
+        />
+        <p v-if="products.length === 0">Нет результатов по запросу</p>
       </div>
+      <BasePagination
+        v-if="products.length > perPage"
+        :total-items="totalItems"
+        :per-page="perPage"
+        :current-page="currentPage"
+        @page-change="handlePageChange"
+      />
     </div>
   </div>
   <FiltersPopup
@@ -62,7 +89,6 @@
     @apply-filters="handleApplyFilters"
     :products="products"
     :category="category"
-    :subcategory="subcategory"
     @close="closePopup"
   />
 </template>
@@ -76,6 +102,9 @@ import IntroPages from '@widgets/intro-pages/IntroPages.vue'
 import BaseButtonFilters from '@/shared/ui/BaseButtonFilters.vue'
 import FiltersPopup from '@/widgets/filters-popup/FiltersPopup.vue'
 import { usePopupStore } from '@/shared/stores/popup.js'
+import { useCatalogStore } from '@/shared/stores/catalog.js'
+import BasePagination from '../ui/BasePagination.vue'
+import { VSkeletonLoader } from 'vuetify/components'
 
 export default {
   name: 'BaseCatalogPage',
@@ -87,6 +116,8 @@ export default {
     ProductCard,
     BaseButtonFilters,
     FiltersPopup,
+    BasePagination,
+    VSkeletonLoader,
   },
   props: {
     title: {
@@ -117,75 +148,40 @@ export default {
       type: String,
       default: null,
     },
-    subcategory: {
-      type: String,
-      default: null,
-    },
+    // subcategory: {
+    //   type: String,
+    //   default: null,
+    // },
   },
   emits: ['toggleFavorite'],
   data() {
     return {
       popupStore: usePopupStore(),
-      sortType: 'cheap-first',
-      appliedFilters: {
-        brands: [],
-        subcategories: [],
-        priceRange: [null, null],
-      },
+      catalogStore: useCatalogStore(),
+      sortType: 'bestsellers',
+      appliedFilters: {},
       viewMode: this.getInitialViewMode(),
       windowWidth: window.innerWidth,
       isPopupVisible: false,
+      perPage: 3,
+      totalItems: 0,
+      currentPage: 1,
+      // isLoading: false,
     }
   },
   computed: {
-    sortedProducts() {
-      const products = [...this.products]
-
-      if (!this.sortType) {
-        return products
-      }
-
-      if (this.sortType === 'cheap-first') {
-        return products.sort((a, b) => a.price - b.price)
-      }
-
-      if (this.sortType === 'expensive-first') {
-        return products.sort((a, b) => b.price - a.price)
-      }
-
-      if (this.sortType === 'in-stock') {
-        return products.sort((a, b) => (a.stock === b.stock ? 0 : a.stock ? -1 : 1))
-      }
-
-      return products
+    isLoading() {
+    return this.catalogStore.isLoading // Используем состояние из стора
+  },
+    paginatedProducts() {
+      const start = (this.currentPage - 1) * this.perPage
+      const end = start + this.perPage
+      return this.products.slice(start, end)
     },
-    filteredProducts() {
-      let products = [...this.sortedProducts]
-
-      if (this.appliedFilters.brands.length > 0) {
-        products = products.filter((product) => this.appliedFilters.brands.includes(product.brand))
-      }
-
-      if (this.appliedFilters.subcategories.length > 0) {
-        products = products.filter((product) =>
-          this.appliedFilters.subcategories.includes(product.subcategory),
-        )
-      }
-
-      if (
-        this.appliedFilters.priceRange &&
-        (this.appliedFilters.priceRange[0] !== null || this.appliedFilters.priceRange[1] !== null)
-      ) {
-        products = products.filter((product) => {
-          const price = product.price
-          const min = this.appliedFilters.priceRange[0]
-          const max = this.appliedFilters.priceRange[1]
-          return (min === null || price >= min) && (max === null || price <= max)
-        })
-      }
-
-      return products
-    },
+    // filteredProducts() {
+    //   let products = [...this.sortedProducts]
+    //   return products
+    // },
   },
   watch: {
     windowWidth(newWidth) {
@@ -197,25 +193,69 @@ export default {
       localStorage.setItem('viewMode', newValue)
     },
     $route(to, from) {
-      if (to.path !== from.path) {
-        this.appliedFilters = {
-          brands: [],
-          subcategories: [],
-          priceRange: [null, null],
-        }
+      // Сбрасываем фильтры и сортировку при смене маршрута
+      if (to.params.category !== from.params.category) {
+
+        // console.log(to.params.category)
+        // console.log(from.params.category)
+        this.appliedFilters = { brands: [], dynamicFilters: {}, priceFrom: 0, priceTo: null }
+        const currentCat = this.catalogStore.getCategories.find(
+          (c) => c.slug === to.params.category,
+        )
+        this.catalogStore.loadFilteredProducts({
+          categoryIds: currentCat ? [currentCat.id] : [],
+          page: 1,
+          limit: 3,
+        })
+        // this.currentPage = 1
+        // this.applyFiltersAndLoad(1)
       }
+      console.warn('BaseCatalog')
     },
   },
   methods: {
     handleSortChange(sortType) {
       this.sortType = sortType
+      this.applyFiltersAndLoad()
     },
-    handleApplyFilters(filters) {
-      this.appliedFilters = {
-        brands: filters.brands || [],
-        subcategories: filters.subcategories || [],
-        priceRange: filters.priceRange || [null, null],
+    async handleApplyFilters(filters) {
+      this.appliedFilters = { ...filters } // полностью заменяем фильтры
+      this.currentPage = 1
+      this.perPage = 3
+      await this.applyFiltersAndLoad()
+    },
+    async applyFiltersAndLoad(page = this.currentPage) {
+      // this.appliedFilters = { ...this.appliedFilters, ...filters }
+      // // console.log('Merged Applied Filters:', this.appliedFilters)
+      // this.isLoading = true
+      this.currentPage = page
+      const categories = this.catalogStore.getCategories
+      const currentCat = categories.find((c) => c.slug === this.category)
+
+      try {
+        await this.catalogStore.loadFilteredProducts({
+          ...this.appliedFilters,
+          searchTerm: this.$route.query.search || null,
+          categoryIds: currentCat ? [currentCat.id] : [],
+          sortBy:
+            this.sortType === 'cheap-first' || this.sortType === 'expensive-first' ? 'price' : null,
+          sortOrder: null,
+          page: this.currentPage,
+          limit: this.perPage,
+        })
+
+        this.totalItems = this.products.length
+        // console.log('Total Items:', this.totalItems)
+        // console.log('Applied Filters:', this.appliedFilters)
+      } catch (error) {
+        console.error('Error loading products:', error)
+      } finally {
+        // this.isLoading = false // Выключаем лоадер после загрузки
       }
+    },
+    async handlePageChange(page) {
+      this.currentPage = page
+      await this.applyFiltersAndLoad(page)
     },
     handleToggleFavorite(product) {
       this.$emit('toggle-favorite', product)
@@ -236,7 +276,7 @@ export default {
     },
     openFilters() {
       this.isPopupVisible = true
-      console.log('Products at popup open:', this.products)
+      // console.log('Products at popup open:', this.products)
     },
     closePopup() {
       this.isPopupVisible = false
@@ -245,6 +285,7 @@ export default {
   mounted() {
     window.addEventListener('resize', this.updateWindowWidth)
     this.updateWindowWidth()
+    this.applyFiltersAndLoad()
   },
   beforeUnmount() {
     window.removeEventListener('resize', this.updateWindowWidth)
@@ -310,12 +351,20 @@ export default {
       background-color: var(--blue-100);
       color: var(--black);
       text-decoration: none;
+
+      span {
+        color: var(--black);
+      }
     }
 
     &.active {
       .base-button {
         background-color: var(--blue);
         color: var(--white);
+
+        span {
+          color: var(--white);
+        }
       }
     }
   }
@@ -328,7 +377,8 @@ export default {
     column-gap: clamp(20px, 2vw, 36px);
     grid-template-areas:
       'filters sort'
-      'filters cards';
+      'filters cards'
+      'filters pag';
 
     @media screen and (max-width: 1200px) {
       grid-template-columns: 1fr;
@@ -345,6 +395,9 @@ export default {
   }
 
   &__sort {
+  }
+
+  &__sort-wrapper {
     max-height: 60px;
     height: fit-content;
     border: 1px solid var(--blue-100);
@@ -373,7 +426,7 @@ export default {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: clamp(160px, 18vw, 290px);
-    grid-auto-rows: clamp(160px, 18vw, 290px);
+    // grid-auto-rows: clamp(160px, 18vw, 290px);
     gap: 8px;
 
     &.vertical {
@@ -407,6 +460,13 @@ export default {
     &.horizontal {
       grid-template-columns: 1fr;
     }
+  }
+
+  .v-skeleton-loader .v-skeleton-loader__image,
+  .v-skeleton-loader .v-skeleton-loader__heading,
+  .v-skeleton-loader .v-skeleton-loader__text,
+  .v-skeleton-loader .v-skeleton-loader__chip {
+    background: var(--grey-100);
   }
 }
 </style>

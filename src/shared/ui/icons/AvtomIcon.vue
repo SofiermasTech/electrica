@@ -17,7 +17,7 @@
 
 <script>
 export default {
-  name: 'ElectroIcon',
+  name: 'AvtomIcon',
 }
 </script>
 
