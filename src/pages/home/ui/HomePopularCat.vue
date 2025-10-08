@@ -47,38 +47,38 @@ export default {
     return {
       catalogStore: useCatalogStore(),
       activeCategory: 'Кабели и провода',
-      popularCategoryIcon: [
-        {
-          id: '01998740-bf65-7363-a664-75b299a8cc1c',
-          title: 'Кабели и провода',
-          // icon: 'CabelIcon',
-          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
-        },
-        {
-          id: '01998740-d8c7-783f-975c-b16226417fc3',
-          title: 'Автоматические выключатели, УЗО, дифавтоматы',
-          // icon: 'ElectroIcon',
-          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
-        },
-        {
-          id: '01998740-f363-7cfa-ad18-4fcd7f957515',
-          title: 'Розетки, выключатели',
-          icon: 'SvetiIcon',
-          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
-        },
-        {
-          id: '01998741-0b01-73f4-b483-ccf5de1efb08',
-          title: 'Светильники, лампы',
-          icon: 'RozetIcon',
-          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
-        },
-        // {
-        //   id: 5,
-        //   title: 'Теплый пол',
-        //   icon: 'WarmFloorIcon',
-        //   productId: 10,
-        // },
-      ],
+      // popularCategoryIcon: [
+      //   {
+      //     id: '01998740-bf65-7363-a664-75b299a8cc1c',
+      //     title: 'Кабели и провода',
+      //     // icon: 'CabelIcon',
+      //     productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
+      //   },
+      //   {
+      //     id: '01998740-d8c7-783f-975c-b16226417fc3',
+      //     title: 'Автоматические выключатели, УЗО, дифавтоматы',
+      //     // icon: 'ElectroIcon',
+      //     productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
+      //   },
+      //   {
+      //     id: '01998740-f363-7cfa-ad18-4fcd7f957515',
+      //     title: 'Розетки, выключатели',
+      //     icon: 'SvetiIcon',
+      //     productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
+      //   },
+      //   {
+      //     id: '01998741-0b01-73f4-b483-ccf5de1efb08',
+      //     title: 'Светильники, лампы',
+      //     icon: 'RozetIcon',
+      //     productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
+      //   },
+      //   // {
+      //   //   id: 5,
+      //   //   title: 'Теплый пол',
+      //   //   icon: 'WarmFloorIcon',
+      //   //   productId: 10,
+      //   // },
+      // ],
     }
   },
 
