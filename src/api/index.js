@@ -1,8 +1,8 @@
 import axios from 'axios'
 import { useAuthStore } from '@/shared/stores/auth.js'
 
-const baseURL = import.meta.env.VITE_BASE_URL || 'https://api.stage.provodok.shop'
-export const IMAGE_BASE_URL = import.meta.env.VITE_URL || 'https://api.stage.provodok.shop'
+const baseURL = import.meta.env.VITE_URL
+export const IMAGE_BASE_URL = import.meta.env.VITE_URL
 
 const api = axios.create({
   baseURL,
