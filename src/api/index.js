@@ -1,11 +1,11 @@
 import axios from 'axios'
 import { useAuthStore } from '@/shared/stores/auth.js'
 
-
 let baseURL = import.meta.env.VITE_BASE_URL
 
-// Если протокол не указан — добавляем https://
-if (baseURL && !/^https?:\/\//i.test(baseURL)) {
+if (baseURL === '/api') {
+  baseURL = '/api'
+} else if (!/^https?:\/\//i.test(baseURL)) {
   baseURL = `https://${baseURL}`
 }
 
