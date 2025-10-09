@@ -14,7 +14,7 @@ export const useNewsStore = defineStore('news', {
 
       this.isLoading = true
       try {
-        const response = await api.get('api/news')
+        const response = await api.get('/api/news')
         this.news = Array.isArray(response.data) ? response.data : []
         // console.log(response.data)
         if (this.news.length === 0) {

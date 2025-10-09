@@ -14,7 +14,7 @@ export const useCatalogStore = defineStore('catalog', {
     async loadProducts() {
       this.isLoading = true
       try {
-        const response = await api.get('api/products')
+        const response = await api.get('/api/products')
         this.products = Array.isArray(response.data.products) ? response.data.products : []
         // console.log(response.data.products)
         if (this.products.length === 0) {
@@ -30,7 +30,7 @@ export const useCatalogStore = defineStore('catalog', {
     },
     async loadNewProducts() {
       try {
-        const response = await api.get('api/products', {
+        const response = await api.get('/api/products', {
           params: { sortBy: 'created_at', limit: 12 },
         })
         this.newProducts = response.data
@@ -43,7 +43,7 @@ export const useCatalogStore = defineStore('catalog', {
     async loadCategories() {
       this.isLoading = true
       try {
-        const response = await api.get('api/categories')
+        const response = await api.get('/api/categories')
         const rawCategories = Array.isArray(response.data) ? response.data : []
         // console.log('[CatalogStore] Categories loaded:', response.data)
         this.categories =
@@ -80,7 +80,7 @@ export const useCatalogStore = defineStore('catalog', {
           params = {}
       }
       try {
-        const response = await api.get('api/products', { params })
+        const response = await api.get('/api/products', { params })
         this.products = response.data.products
         // console.log(this.products)
       } catch (error) {
@@ -139,7 +139,7 @@ export const useCatalogStore = defineStore('catalog', {
 
       // console.log(params)
       try {
-        const response = await api.get('api/products', { params })
+        const response = await api.get('/api/products', { params })
         this.products = response.data.products || []
         // this.totalItems = response.data.total || this.products.length
 
