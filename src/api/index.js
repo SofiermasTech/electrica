@@ -1,10 +1,18 @@
 import axios from 'axios'
 import { useAuthStore } from '@/shared/stores/auth.js'
 
-export const IMAGE_BASE_URL = import.meta.env.VITE_BASE_URL
+
+let baseURL = import.meta.env.VITE_BASE_URL
+
+// Если протокол не указан — добавляем https://
+if (baseURL && !/^https?:\/\//i.test(baseURL)) {
+  baseURL = `https://${baseURL}`
+}
+
+export const IMAGE_BASE_URL = baseURL || 'https://api.stage.provodok.shop'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_BASE_URL,
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },

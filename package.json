@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --mode development",
-    "build": "vite build --mode production",
-    "build:stage": "vite build --mode stage",
+    "build": "vite build --mode stage",
+    "build:production": "vite build --mode production",
     "preview": "vite preview",
     "lint": "eslint . --fix",
     "format": "prettier --write src/",
