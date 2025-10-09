@@ -70,6 +70,9 @@ export default {
       this.newsStore.loadNews()
     }
   },
+  mounted() {
+    console.log('VITE_BASE_URL =', import.meta.env.VITE_BASE_URL)
+  },
 }
 </script>
 
