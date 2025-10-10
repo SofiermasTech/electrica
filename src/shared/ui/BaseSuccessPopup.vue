@@ -14,7 +14,7 @@
         <h2 class="success-popup__title">{{ title }}</h2>
         <p class="success-popup__subtitle">{{ subtitle }}</p>
       </div>
-      <base-button  class="success-popup__btn" type="button" @click="closePopup">
+      <base-button class="success-popup__btn" type="button" @click="closePopup">
         {{ buttonText }}
       </base-button>
     </template>
@@ -49,33 +49,21 @@ export default {
   },
   computed: {
     isOrderPage() {
-      return this.$route.path.startsWith('/order')
+      console.log('Current route path:', this.$route.path)
+      return this.$route.path === '/order'
     },
     buttonText() {
-      return this.isOrderPage ? 'На главную' : 'ОК'
+      return this.isOrderPage ? 'К заказам' : 'ОК'
     },
   },
   methods: {
-    // handleButtonClick() {
-    //   this.$emit('close')
-
-    //   if (this.isOrderPage) {
-    //     this.$router.push({ name: 'HomePage' })
-    //     this.cartStore.clearCart()
-    //   }
-    // },
     closePopup() {
-      // console.log('BaseSuccessPopup: Closing popup')
       this.popupStore.hidePopup()
+
       if (this.isOrderPage) {
-        // console.log('BaseSuccessPopup: Redirecting to /')
-        this.$router.push('/')
-        this.cartStore.clearCart()
+        this.$router.push({ name: 'PersonalOrders' })
       }
     },
-  },
-  mounted() {
-    // console.log('BaseSuccessPopup: Mounted with props', this.$props)
   },
 }
 </script>

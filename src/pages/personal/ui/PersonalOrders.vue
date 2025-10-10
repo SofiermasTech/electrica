@@ -16,7 +16,7 @@
       <div class="orders__content-orders">
         <BaseAccordion
           v-for="(order, index) in orders"
-          :key="order.id"
+          :key="index"
           :item="order"
           :id="index"
           :customClass="'orders__accordion'"
@@ -25,23 +25,23 @@
             <!-- <div class="orders__accordion-wrapper"> -->
             <p class="orders__accordion-title">{{ order.orderNumber }}</p>
             <p class="orders__accordion-title"></p>
-            <p class="orders__accordion-title">{{ getTotalQuantity(order.items) }}</p>
-            <p class="orders__accordion-title">{{ formatDate(order.orderDate) }}</p>
-            <p class="orders__accordion-title">{{ formatPrice(order.totalAmount) }}</p>
+            <p class="orders__accordion-title">{{ getTotalQuantity(order.products) }}</p>
+            <p class="orders__accordion-title">{{ formatDate(order.createdAt) }}</p>
+            <p class="orders__accordion-title">{{ formatPrice(199) }}</p>
             <!-- </div> -->
           </template>
           <template #content>
-            <div class="orders__accordion-wrapper" v-for="item in order.items" :key="item.id">
+            <div class="orders__accordion-wrapper" v-for="item in order.products" :key="item.id">
               <div class="orders__accordion-item-wrapper">
-                <p class="orders__accordion-item">{{ item.name.split(' ')[0] }}</p>
-                <p class="orders__accordion-text">{{ item.name }}</p>
+                <p class="orders__accordion-item">{{ item.brand}}</p>
+                <p class="orders__accordion-text">{{ item.description }}</p>
               </div>
               <p class="orders__accordion-item orders__accordion-item--article">
-                {{ item.article || '-' }}
+                {{ item.partNumber || '-' }}
               </p>
               <p class="orders__accordion-item">{{ item.quantity }}</p>
-              <p class="orders__accordion-item">{{ formatDate(order.orderDate) }}</p>
-              <p class="orders__accordion-item">{{ item.price * item.quantity }}</p>
+              <p class="orders__accordion-item">{{ formatDate(order.createdAt) }}</p>
+              <p class="orders__accordion-item">{{ 199 * item.quantity }}</p>
             </div>
           </template>
         </BaseAccordion>
@@ -55,6 +55,7 @@ import BaseAccordion from '@/shared/ui/BaseAccordion.vue'
 import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
 import { useOrderStore } from '@/shared/stores/order.js'
 import { useAuthStore } from '@/shared/stores/auth.js'
+import { useCartStore } from '@/shared/stores/cart.js'
 
 export default {
   name: 'PersonalOrders',
@@ -65,10 +66,12 @@ export default {
   data() {
     return {
       authStore: useAuthStore(),
+      cartStore: useCartStore(),
     }
   },
   computed: {
     orders() {
+      console.log(useOrderStore().getOrders)
       return useOrderStore().getOrders
     },
     hasOrders() {
@@ -110,7 +113,6 @@ export default {
       this.$router.push({ name: 'HomePage' })
       return
     }
-
     this.loadOrders()
   },
 }

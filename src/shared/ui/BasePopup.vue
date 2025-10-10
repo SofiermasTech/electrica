@@ -63,10 +63,10 @@ export default {
     closePopup() {
       this.popupStore.hidePopup()
 
-      if (this.$route.path.startsWith('/order')) {
-        this.$router.push('/')
-        this.cartStore.clearCart()
-      }
+      // if (this.$route.path.startsWith('/order')) {
+      //   this.$router.push('/')
+      //   this.cartStore.clearCart()
+      // }
     },
     handleKeydown(event) {
       if (event.key === 'Escape') {
@@ -76,9 +76,9 @@ export default {
     handleSubmitSuccess() {
       this.$emit('submit-success')
     },
-    isOrderPage() {
-      return this.$route.path.startsWith('/order')
-    },
+    // isOrderPage() {
+    //   return this.$route.path.startsWith('/order')
+    // },
   },
   mounted() {
     window.addEventListener('keydown', this.handleKeydown)

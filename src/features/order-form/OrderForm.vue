@@ -214,6 +214,8 @@ export default {
           break
         case 'inn':
           if (this.form.isLegal && !this.form.inn.trim()) this.errors.inn = 'Введите ИНН'
+          else if (this.form.isLegal && (!/^\+?\d{12,}$/.test(this.form.inn.replace(/\D/g, ''))))
+            this.errors.inn = 'ИНН не может быть больше 12 символов'
           break
         case 'isSelfDelivery':
           if (this.form.isSelfDelivery === null)
@@ -238,9 +240,9 @@ export default {
     },
     async submitForm() {
       this.validateField('firstName')
-      this.validateField('surname')
+      this.validateField('lastName')
       this.validateField('email')
-      this.validateField('tel')
+      this.validateField('phone')
       this.validateField('isLegal')
       this.validateField('inn')
       this.validateField('legalAddress')
@@ -267,7 +269,7 @@ export default {
         }
         try {
           console.log('Отправка данных:', orderData)
-          this.openSuccessPopup()
+          // this.openSuccessPopup()
           this.$emit('submit-success', orderData)
           this.resetForm()
           // this.cartStore.clearCart()
@@ -283,7 +285,6 @@ export default {
         isVisible: true,
         title: 'Заявка успешно оформлена!',
         subtitle: 'Наш менеджер свяжется с вами',
-        // redirectTo: this.$router.push('/'),
       })
     },
     resetForm() {

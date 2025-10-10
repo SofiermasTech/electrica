@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import api from '@/api'
 import { useAuthStore } from './auth.js'
 import { useCartStore } from './cart.js'
+// import { usePopupStore } from '@/shared/stores/popup.js'
 
 export const useOrderStore = defineStore('order', {
   state: () => ({
@@ -18,11 +19,7 @@ export const useOrderStore = defineStore('order', {
 
   actions: {
     async createOrder(orderData) {
-      // const authStore = useAuthStore()
-      // if (!authStore.isLoggedIn) {
-      //   this.error = 'Авторизуйтесь для оформления заказа'
-      //   throw new Error(this.error)
-      // }
+      // const popupStore = usePopupStore()
 
       const cartStore = useCartStore()
       if (!cartStore.cartItems.length) {
@@ -42,9 +39,15 @@ export const useOrderStore = defineStore('order', {
           })),
         }
 
-        const response = await api.post('api/order',  order )
-        await cartStore.clearCart() // Очищаем корзину
-        await this.fetchOrders() // Обновляем список заказов
+        const response = await api.post('api/order', order)
+        await cartStore.clearCart()
+
+        // popupStore.showPopup('BaseSuccessPopup', {
+        //   isVisible: true,
+        //   title: 'Заявка успешно оформлена!',
+        //   subtitle: 'Наш менеджер свяжется с вами',
+        //   // redirectTo: this.$router.push('/'),
+        // })
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при создании заказа'
@@ -65,6 +68,7 @@ export const useOrderStore = defineStore('order', {
         this.error = null
         const response = await api.get('api/orders')
         this.orders = Array.isArray(response.data) ? response.data : []
+        // console.log(this.orders)
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при загрузке заказов'
         throw error

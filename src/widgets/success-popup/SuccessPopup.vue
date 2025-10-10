@@ -46,28 +46,25 @@ export default {
   },
   data() {
     return {
-      cartStore: null,
+      cartStore: useCartStore(),
     }
   },
   methods: {
     closePopupSuccess() {
       this.$emit('close-popup')
 
-      if (this.$route.path.startsWith('/order')) {
-        this.$router.push('/')
-        this.cartStore.clearCart()
-      }
+      // if (this.$route.path.startsWith('/order')) {
+      //   this.$router.push({ name: 'PersonalOrders' })
+      //   // this.cartStore.clearCart()
+      // }
     },
     goToMain() {
       this.closePopupSuccess()
-      this.$router.push('/')
+      this.$router.push({ name: 'HomePage' })
     },
     isOrderPage() {
       return this.$route.path.startsWith('/order')
     },
-  },
-  created() {
-    this.cartStore = useCartStore()
   },
 }
 </script>
