@@ -12,6 +12,8 @@ server {
 
 	location / {
 		try_files $uri @index;
+		add_header 'Access-Control-Allow-Origin' '*';
+        add_header 'Access-Control-Allow-Methods' '*';
 	}
 
 	location @index {
