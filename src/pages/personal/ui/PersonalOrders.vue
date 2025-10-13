@@ -27,21 +27,21 @@
             <p class="orders__accordion-title"></p>
             <p class="orders__accordion-title">{{ getTotalQuantity(order.products) }}</p>
             <p class="orders__accordion-title">{{ formatDate(order.createdAt) }}</p>
-            <p class="orders__accordion-title">{{ formatPrice(199) }}</p>
+            <p class="orders__accordion-title">{{ formatPrice(order.products) }}</p>
             <!-- </div> -->
           </template>
           <template #content>
             <div class="orders__accordion-wrapper" v-for="item in order.products" :key="item.id">
               <div class="orders__accordion-item-wrapper">
-                <p class="orders__accordion-item">{{ item.brand}}</p>
-                <p class="orders__accordion-text">{{ item.description }}</p>
+                <p class="orders__accordion-item">{{ item.brand }}</p>
+                <p class="orders__accordion-text">{{ item.name }}</p>
               </div>
               <p class="orders__accordion-item orders__accordion-item--article">
                 {{ item.partNumber || '-' }}
               </p>
               <p class="orders__accordion-item">{{ item.quantity }}</p>
               <p class="orders__accordion-item">{{ formatDate(order.createdAt) }}</p>
-              <p class="orders__accordion-item">{{ 199 * item.quantity }}</p>
+              <p class="orders__accordion-item">{{ item.price * item.quantity }}</p>
             </div>
           </template>
         </BaseAccordion>
@@ -103,8 +103,10 @@ export default {
         year: 'numeric',
       })
     },
-    formatPrice(amount) {
-      return `${amount.toLocaleString('ru-RU')} ₽`
+    formatPrice(items) {
+      const totalSum = items.reduce((sum, item) => sum + (item.quantity * item.price), 0)
+      // console.log(totalSum)
+      return `${totalSum.toLocaleString('ru-RU')} ₽`
     },
   },
   mounted() {
@@ -249,7 +251,7 @@ export default {
     @include fluid-text(14, 10);
     color: var(--black);
 
-     @include tablet-bottom {
+    @include tablet-bottom {
       &:last-of-type {
         display: none;
       }

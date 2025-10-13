@@ -7,12 +7,14 @@
       <RouterLink class="news-card__bottom-link" :to="`/news/${news.id}`">Читать статью</RouterLink>
     </div>
     <div class="news-card__img" v-if="isFirst">
-      <img :src="news.image" alt="" loading="lazy" />
+      <img :src="imageUrl" alt="" loading="lazy" />
     </div>
   </article>
 </template>
 
 <script>
+import { IMAGE_BASE_URL } from '@/api'
+
 export default {
   name: 'NewsCard',
   props: {
@@ -23,6 +25,12 @@ export default {
     isFirst: {
       type: Boolean,
       default: false,
+    },
+  },
+  computed: {
+    imageUrl() {
+      if (!this.news.images || this.news.length === 0) return ''
+      return `${IMAGE_BASE_URL}${this.news.images[0]}`
     },
   },
   methods: {

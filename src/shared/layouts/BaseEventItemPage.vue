@@ -5,9 +5,9 @@
     <section class="event-item-page__body container">
       <div class="event-item-page__content">
         <div class="event-item-page__img">
-          <img :src="item.image" alt="" />
+          <img :src="imageUrl" alt="" />
         </div>
-        <SubscribeEmail />
+        <!-- <SubscribeEmail /> -->
       </div>
       <div class="additional">
         <div class="event-item-page__text" v-html="item.content"></div>
@@ -26,8 +26,9 @@
 <script>
 import IntroPages from '@widgets/intro-pages/IntroPages.vue'
 import SliderOtherItems from '@/shared/ui/SliderOtherItems.vue'
-import SubscribeEmail from '@/widgets/subscribe-email/SubscribeEmail.vue'
+// import SubscribeEmail from '@/widgets/subscribe-email/SubscribeEmail.vue'
 import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
+import { IMAGE_BASE_URL } from '@/api'
 // import BaseTimer from '@/shared/ui/BaseTimer.vue'
 
 export default {
@@ -35,7 +36,7 @@ export default {
   components: {
     IntroPages,
     SliderOtherItems,
-    SubscribeEmail,
+    // SubscribeEmail,
     CallbackSection,
     // BaseTimer,
   },
@@ -69,6 +70,10 @@ export default {
   computed: {
     isPromoItemPage() {
       return this.theme === 'promo'
+    },
+    imageUrl() {
+      if (!this.item.images || this.item.length === 0) return ''
+      return `${IMAGE_BASE_URL}${this.item.images[0]}`
     },
   },
   methods: {
