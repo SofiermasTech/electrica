@@ -7,23 +7,21 @@
       <form class="order-form__form" @submit.prevent="submitForm" novalidate>
         <fieldset class="order-form__fieldset">
           <legend class="order-form__title">Введите новый пароль</legend>
-          <div class="order-form__wrapper">
-            <div class="order-form__wrapper-passwords">
-              <BaseInput
-                type="password"
-                placeholder="Введите новый пароль"
-                v-model="form.newPassword"
-                :error="errors.newPassword"
-                @input="validateField('newPassword')"
-              />
-              <BaseInput
-                type="password"
-                placeholder="Повторите новый пароль"
-                v-model="form.confirmNewPassword"
-                :error="errors.confirmNewPassword"
-                @input="validateField('confirmNewPassword')"
-              />
-            </div>
+          <div class="order-form__wrapper-passwords">
+            <BaseInput
+              type="password"
+              placeholder="Введите новый пароль"
+              v-model="form.newPassword"
+              :error="errors.newPassword"
+              @input="validateField('newPassword')"
+            />
+            <BaseInput
+              type="password"
+              placeholder="Повторите новый пароль"
+              v-model="form.confirmNewPassword"
+              :error="errors.confirmNewPassword"
+              @input="validateField('confirmNewPassword')"
+            />
           </div>
         </fieldset>
         <base-button
@@ -108,7 +106,7 @@ export default {
         })
         setTimeout(() => {
           this.$router.push({ name: 'HomePage' })
-        }, 2000)
+        }, 5000)
       } catch (error) {
         console.error('[PasswordReset] Error submitting form:', error)
         this.error = error.response?.data?.message || 'Ошибка при смене пароля'
@@ -142,6 +140,12 @@ export default {
   max-width: 600px;
   margin: 50px auto;
   text-align: center;
+
+  .order-form__wrapper-passwords {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 }
 .error {
   color: red;

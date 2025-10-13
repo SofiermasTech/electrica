@@ -52,7 +52,7 @@ api.interceptors.response.use(
       message: error.response?.data?.message || error.message,
     })
 
-    if (error.response?.status === 401 && !originalConfig._retry) {
+    if (error.response?.status === 401 && !originalConfig._retry && !originalConfig.url.includes('/token/refresh')) {
       originalConfig._retry = true
       const authStore = useAuthStore()
       try {

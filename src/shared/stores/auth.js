@@ -237,7 +237,7 @@ export const useAuthStore = defineStore('authStore', {
     // Обновление данных пользователя
     async updateUser(data) {
       try {
-        const response = await api.patch('/client', data)
+        const response = await api.patch('api/client', data)
         this.user = { ...this.user, ...response.data }
         localStorage.setItem('authUser', JSON.stringify(this.user))
         return response.data
@@ -249,11 +249,9 @@ export const useAuthStore = defineStore('authStore', {
 
     // Обновление токена
     async refreshToken() {
+      const refreshToken = localStorage.getItem('refreshToken')
+      if (!refreshToken) throw new Error('Отсутствует refresh_token')
       try {
-        const refreshToken = localStorage.getItem('refreshToken')
-        if (!refreshToken && !this.refreshToken) {
-          throw new Error('Отсутствует refresh_token')
-        }
         const response = await api.post('/token/refresh', {
           refresh_token: refreshToken,
         })
