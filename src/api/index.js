@@ -27,6 +27,7 @@ api.interceptors.request.use(
       !config.url.includes('/token/refresh') &&
       !config.url.includes('/client/restore-password') &&
       !config.url.includes('/products') &&
+      !config.url.includes('/categories') &&
       !config.url.includes('/news')
     ) {
       config.headers.Authorization = `Bearer ${token}`

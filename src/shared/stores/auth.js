@@ -180,20 +180,8 @@ export const useAuthStore = defineStore('authStore', {
         const response = await api.post('api/client/email-confirmation', {
           uuid,
         })
-        // console.log(response)
-        // console.log(response.data)
-        if (response.data.user) {
-          this.user = {
-            id: response.data.user.id || null,
-            firstName: response.data.user.firstName,
-            lastName: response.data.user.lastName,
-            email: response.data.user.email,
-            phone: response.data.user.phone,
-          }
-          localStorage.setItem('authUser', JSON.stringify(this.user))
-        } else {
-          await this.fetchUser()
-        }
+        console.log('[authStore] Email confirmed:', response.data)
+        await this.fetchUser()
         // console.log('[authStore] Email confirmation response:', response.data)
         return response.data
       } catch (error) {
@@ -209,7 +197,6 @@ export const useAuthStore = defineStore('authStore', {
         const response = await api.post('api/client/restore-password', {
           email,
         })
-        // alert('Ссылка для восстановления пароля отправлена на ваш email');
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при запросе восстановления пароля'
