@@ -96,7 +96,7 @@ export default {
       this.isSubmitting = true
       this.error = ''
       const { newPassword } = this.form
-      const uuid = this.route.params.uuid
+      const uuid = this.$route.params.uuid
       try {
         console.log('[PasswordReset] Submitting new password:', { uuid, newPassword })
         await this.authStore.setNewPassword({ uuid, password: newPassword })
