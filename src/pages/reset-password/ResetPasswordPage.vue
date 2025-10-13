@@ -118,7 +118,7 @@ export default {
     },
   },
   async mounted() {
-    const uuid = this.route.params.uuid
+    const uuid = this.$route.params.uuid
     console.log('[PasswordReset] Processing uuid:', uuid)
     if (!uuid) {
       this.error = 'Неверная ссылка смены пароля'
