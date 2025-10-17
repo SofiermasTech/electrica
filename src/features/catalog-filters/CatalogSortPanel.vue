@@ -10,21 +10,21 @@
     <ul class="sort-panel__list" v-if="windowWidth > 600 || isListOpen">
       <li
         class="sort-panel__item"
-        :class="{ active: activeSort === 'bestsellers' }"
+        :class="{ active: sortType === 'bestsellers' }"
         @click="setSort('bestsellers')"
       >
         <button type="button">По популярности</button>
       </li>
       <li
         class="sort-panel__item"
-        :class="{ active: activeSort === 'cheap-first' }"
+        :class="{ active: sortType === 'cheap-first' }"
         @click="setSort('cheap-first')"
       >
         <button type="button">Сначала дешевые</button>
       </li>
       <li
         class="sort-panel__item"
-        :class="{ active: activeSort === 'expensive-first' }"
+        :class="{ active: sortType === 'expensive-first' }"
         @click="setSort('expensive-first')"
       >
         <button type="button">Сначала дорогие</button>
@@ -36,19 +36,24 @@
 import { useCatalogStore } from '@/shared/stores/catalog.js'
 
 export default {
-  emits: ['sort-change'],
+  props: {
+    sortType: {
+      type: String,
+      default: 'bestsellers',
+    },
+  },
+  emits: ['update:sortType'],
   data() {
     return {
       catalogStore: useCatalogStore(),
-      activeSort: 'bestsellers',
+      // activeSort: 'bestsellers',
       isListOpen: false,
       windowWidth: window.innerWidth,
     }
   },
   methods: {
     async setSort(sortType) {
-      this.activeSort = sortType
-      this.$emit('sort-change', sortType)
+      this.$emit('update:sortType', sortType)
       await this.catalogStore.loadSortedProducts(sortType)
 
       if (this.windowWidth < 600) {

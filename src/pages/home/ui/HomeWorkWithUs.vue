@@ -96,9 +96,9 @@
           />
         </div>
         <div class="work-with-us__logo logo-right item5">
-          <p class="work-with-us__name">Centrsvet Group</p>
+          <p class="work-with-us__name">Systeme Electric</p>
           <img
-            src="@/assets/images/logo-company/centrsvet.png"
+            src="@/assets/images/logo-company/system.png"
             alt=""
             width="153"
             height="116"

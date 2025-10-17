@@ -92,7 +92,7 @@ export default {
       if (this.filterType === 'new') {
         // console.log(this.catalogStore.getNewProducts)
         const data = this.catalogStore.getNewProducts
-        return data.products
+        return data
       } else {
         return this.products.filter((product) => product[this.filterType])
       }
@@ -116,7 +116,7 @@ export default {
     this.catalogStore = useCatalogStore()
     this.catalogStore.loadProducts()
     if (this.filterType === 'new') {
-      this.catalogStore.loadNewProducts() // Загружаем новые товары отдельно
+      this.catalogStore.loadNewProducts()
     }
   },
 }

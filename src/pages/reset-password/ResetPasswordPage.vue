@@ -141,9 +141,15 @@ export default {
   margin: 50px auto;
   text-align: center;
 
+  .order-form__fieldset {
+    max-width: 70%;
+    width: 100%;
+  }
+
   .order-form__wrapper-passwords {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 12px;
   }
 }

@@ -75,13 +75,17 @@ export default {
   props: {
     data: {
       type: [Array, Object],
-      required: true,
+      default: () => [],
     },
     theme: {
       type: String,
       default: '',
     },
     activeCategory: {
+      type: String,
+      default: '',
+    },
+    productId: {
       type: String,
       default: '',
     },
@@ -99,10 +103,19 @@ export default {
         return this.catalogStore.getProductById(category.product.id)
       }
 
-      const item = this.data.find((item) => item.productId !== undefined && item.productId !== null)
-      if (item && item.productId) {
-        // console.log(item)
-        const product = this.catalogStore.getProductById(item.productId)
+      if (this.theme === 'categories') {
+        const item = this.data.find(
+          (item) => item.productId !== undefined && item.productId !== null,
+        )
+        if (item && item.productId) {
+          // console.log(item)
+          const product = this.catalogStore.getProductById(item.productId)
+          // console.log(item.productId)
+          return product || {}
+        }
+      }
+      if (this.theme === 'hero') {
+        const product = this.catalogStore.getProductById(this.productId)
         // console.log(item.productId)
         return product || {}
       }
@@ -140,7 +153,6 @@ export default {
   }
 
   &--hero {
-    grid-column: span 3;
     padding: 0;
     background-position: 400% center;
 
@@ -153,12 +165,7 @@ export default {
       background-size: 90%;
     }
 
-    @media screen and (max-width: 992px) {
-      grid-column: span 4;
-    }
-
     @media screen and (max-width: 720px) {
-      grid-column: span 2;
       padding: 24px;
       background-image: none;
     }
@@ -201,6 +208,8 @@ export default {
     }
 
     .top-sale__block-img {
+      max-width: 40%;
+      width: 100%;
       padding-right: clamp(24px, 3vw, 60px);
       padding-block: clamp(16px, 1.5vw, 24px);
       // backdrop-filter: opacity(70%);
@@ -210,6 +219,11 @@ export default {
       @media screen and (max-width: 720px) {
         padding: 0;
         z-index: 3;
+      }
+
+      img {
+        max-height: 90%;
+        width: auto;
       }
     }
   }
@@ -235,9 +249,11 @@ export default {
   }
 
   &__wrapper {
-    max-width: 52%;
+    max-height: 100%;
+    height: 100%;
+    max-width: 55%;
     width: 100%;
-    padding: clamp(20px, 1.6vw, 32px) clamp(14px, 1.5vw, 32px) clamp(20px, 3vw, 60px);
+    padding: clamp(20px, 1.6vw, 32px) clamp(14px, 1.5vw, 32px) clamp(20px, 2.5vw, 40px);
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -299,10 +315,14 @@ export default {
 
   &__title {
     font-weight: 500;
-    @include fluid-text(48, 20);
+    @include fluid-text(44, 20);
     line-height: 110%;
     letter-spacing: -0.04em;
     color: var(--blue);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 
     @media screen and (max-width: 720px) {
       order: 2;

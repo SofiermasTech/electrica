@@ -34,7 +34,7 @@
           </div>
         </div>
       </div>
-      <div class="contacts-page__map"></div>
+      <BaseMapBlock class="contacts-page__map"/>
     </div>
   </section>
   <CallbackSection />
@@ -44,11 +44,14 @@
 import IntroPages from '@widgets/intro-pages/IntroPages.vue'
 import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
 
+import BaseMapBlock from '@/shared/ui/BaseMapBlock.vue'
+
 export default {
   name: 'SearchPage',
   components: {
     IntroPages,
     CallbackSection,
+    BaseMapBlock,
   },
 }
 </script>
@@ -120,8 +123,15 @@ export default {
     width: 100%;
     margin-bottom: clamp(20px, 4vw, 80px);
     height: clamp(285px, 40vw, 700px);
-    background-color: var(--blue);
-    border-radius: 16px;
+    border-radius: var(--br-btn);
   }
+}
+
+.ymaps3x0--main-engine-container {
+  border-radius: var(--br-btn);
+}
+
+.map-icon {
+  color: var(--white);
 }
 </style>

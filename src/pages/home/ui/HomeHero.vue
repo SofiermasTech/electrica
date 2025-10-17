@@ -1,7 +1,26 @@
 <template>
   <section class="hero container">
     <div class="hero__body">
-      <BaseCardTopSale :data="popularProduct" theme="hero" />
+      <!-- <div v-for="product in popularProduct" :key="product"> -->
+      <div class="hero__top-sale">
+        <BaseSlider
+          :slides="popularProduct"
+          :options="sliderHeroOptions"
+          @swiper-ready="onHeroSwiperReady"
+          @navigation-update="onHeroNavigationUpdate"
+        >
+          <template #default="{ item, index }">
+            <BaseCardTopSale
+              :product-id="item.productId"
+              theme="hero"
+              :key="index"
+              @toggle-favorite="$emit('toggle-favorite', $event)"
+            />
+          </template>
+        </BaseSlider>
+        <SliderArrow :swiper="heroSwiper" :is-beginning="heroIsBeginning" :is-end="heroIsEnd" />
+      </div>
+      <!-- <BaseCardTopSale :data="popularProduct" theme="hero" /> -->
       <BannerHero />
       <RouterLink to="/about-us" class="hero__block hero__block--about">
         <div class="hero__block-content">
@@ -77,13 +96,18 @@
 
 <script>
 import BaseCardTopSale from '@/shared/ui/BaseCardTopSale.vue'
-import BannerHero from '@/widgets/promo-widget/BannerHero.vue';
+import BannerHero from '@/widgets/promo-widget/BannerHero.vue'
+// import { useCatalogStore } from '@/shared/stores/catalog'
+import BaseSlider from '@/shared/ui/BaseSlider.vue'
+import SliderArrow from '@widgets/slider-arrow/SliderArrow.vue'
 // import PromoWidget from '@/widgets/promo-widget/PromoWidget.vue'
 
 export default {
   components: {
     BaseCardTopSale,
     BannerHero,
+    BaseSlider,
+    SliderArrow,
   },
   data() {
     return {
@@ -91,8 +115,35 @@ export default {
         {
           productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
         },
+        {
+          productId: '0199ec56-51ba-7465-86a6-278e450e25ec',
+        },
+        {
+          productId: '0199ed7a-67c5-7339-9be9-8a0f05117f56',
+        },
       ],
+      heroSwiper: null,
+      heroIsBeginning: true,
+      heroIsEnd: false,
+      sliderHeroOptions: {
+        spaceBetween: 10,
+        slidesPerView: 1,
+        autoplay: true,
+        loop: false,
+        pagination: false,
+      },
     }
+  },
+  methods: {
+    onHeroSwiperReady(swiper) {
+      this.heroSwiper = swiper
+      this.heroIsBeginning = swiper.isBeginning
+      this.heroIsEnd = swiper.isEnd
+    },
+    onHeroNavigationUpdate({ isBeginning, isEnd }) {
+      this.heroIsBeginning = isBeginning
+      this.heroIsEnd = isEnd
+    },
   },
 }
 </script>
@@ -135,6 +186,37 @@ export default {
       max-height: fit-content;
       display: flex;
       flex-direction: column;
+    }
+  }
+
+  &__top-sale {
+    grid-column: span 3;
+    position: relative;
+
+    @media screen and (max-width: 992px) {
+      grid-column: span 4;
+    }
+
+    @media screen and (max-width: 720px) {
+      grid-column: span 2;
+    }
+
+    .base-slider {
+      max-height: 100%;
+      height: 100%;
+      display: flex;
+
+      .swiper-slide {
+        max-height: 100%;
+        height: 100%;
+      }
+    }
+
+    .slider-arrow {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      z-index: 10;
     }
   }
 

@@ -42,7 +42,7 @@
       <div class="catalog__sort" v-if="products.length > 0">
         <div class="catalog__sort-wrapper" v-if="!isLoading">
           <BaseButtonFilters v-if="this.windowWidth <= 1200" @click="openFilters" />
-          <CatalogSortPanel @sort-change="handleSortChange" />
+          <CatalogSortPanel :sort-type="sortType" @update:sortType="handleSortChange" />
           <CatalogSortView
             :view-mode="viewMode"
             @view-change="handleViewChange"
@@ -163,7 +163,7 @@ export default {
       viewMode: this.getInitialViewMode(),
       windowWidth: window.innerWidth,
       isPopupVisible: false,
-      perPage: 3,
+      perPage: 6,
       totalItems: 0,
       currentPage: 1,
       // isLoading: false,
@@ -171,8 +171,8 @@ export default {
   },
   computed: {
     isLoading() {
-    return this.catalogStore.isLoading // Используем состояние из стора
-  },
+      return this.catalogStore.isLoading
+    },
     paginatedProducts() {
       const start = (this.currentPage - 1) * this.perPage
       const end = start + this.perPage
@@ -195,7 +195,6 @@ export default {
     $route(to, from) {
       // Сбрасываем фильтры и сортировку при смене маршрута
       if (to.params.category !== from.params.category) {
-
         // console.log(to.params.category)
         // console.log(from.params.category)
         this.appliedFilters = { brands: [], dynamicFilters: {}, priceFrom: 0, priceTo: null }
@@ -205,9 +204,10 @@ export default {
         this.catalogStore.loadFilteredProducts({
           categoryIds: currentCat ? [currentCat.id] : [],
           page: 1,
-          limit: 3,
+          limit: 6,
         })
-        // this.currentPage = 1
+        this.sortType = 'bestsellers'
+        this.currentPage = 1
         // this.applyFiltersAndLoad(1)
       }
       console.warn('BaseCatalog')
@@ -216,12 +216,13 @@ export default {
   methods: {
     handleSortChange(sortType) {
       this.sortType = sortType
+      this.currentPage = 1
       this.applyFiltersAndLoad()
     },
     async handleApplyFilters(filters) {
       this.appliedFilters = { ...filters } // полностью заменяем фильтры
       this.currentPage = 1
-      this.perPage = 3
+      this.perPage = 6
       await this.applyFiltersAndLoad()
     },
     async applyFiltersAndLoad(page = this.currentPage) {
@@ -431,6 +432,7 @@ export default {
 
     &.vertical {
       grid-template-rows: clamp(350px, 25vw, 460px);
+      grid-auto-rows: clamp(350px, 25vw, 460px);
     }
 
     @media screen and (max-width: 1200px) {

@@ -54,7 +54,6 @@ export default {
       this.favoritesStore.isFavorite(product.id)
         ? 'Товар добавлен в избранное'
         : 'Товар удалён из избранного'
-      // console.log(`Товар ${product.name} ${message}`)
     },
   },
   mounted() {

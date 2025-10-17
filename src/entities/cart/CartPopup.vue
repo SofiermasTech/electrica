@@ -6,7 +6,7 @@
         <div class="cart-popup__header">
           <p class="cart-popup__title">Товары в корзине</p>
           <button class="cart-popup__btn-clear" @click="clearCart" type="reset">
-            Очистить корзину
+            <span>Очистить корзину</span>
           </button>
         </div>
         <div class="cart-popup__content">
@@ -176,11 +176,15 @@ export default {
   &__btn-clear {
     @include fluid-text(16, 10);
     text-decoration: underline;
+    text-underline-offset: 4px;
     text-decoration-skip-ink: none;
     text-align: right;
-    color: var(--blue);
     background-color: transparent;
     border: none;
+
+    span {
+      color: var(--blue);
+    }
   }
 
   &__content {

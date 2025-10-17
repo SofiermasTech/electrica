@@ -31,12 +31,17 @@ const vuetify = createVuetify({
 
 const app = createApp(App)
 const pinia = createPinia()
+
+app.config.errorHandler = (err, instance, info) => {
+  console.error('[Global Vue error handler]', err, info)
+}
+
 app.use(pinia)
 app.use(router)
 app.use(vuetify)
 app.use(
   createYmaps({
-    apikey: '5e722f1e-5e82-4ebc-ac13-a42f915d73ef',
+    apikey: import.meta.env.VITE_MAP_KEY,
   }),
 )
 
@@ -46,49 +51,23 @@ components.forEach((component) => {
 
 async function initializeApp() {
   try {
-    // console.log('Starting app initialization')
-    // console.log('Environment mode:', 'VITE_MODE:', import.meta.env.VITE_MODE)
-    // let isMswEnabled = import.meta.env.VITE_MODE === 'production-poc'
-    // // console.log('Is MSW enabled:', isMswEnabled)
-    // if (isMswEnabled) {
-    //   try {
-    //     // console.log('Attempting to start MSW')
-    //     const { worker } = await import('@/mocks/browser')
-    //     // console.log('MSW module loaded:', worker)
-    //     await worker.start({
-    //       onUnhandledRequest: 'bypass',
-    //     })
-    //     // console.log('MSW started successfully')
-    //   } catch (mswError) {
-    //     console.error('Failed to start MSW:', mswError)
-    //   }
-    // }
-
-    // Инициализация авторизации
     const authStore = useAuthStore()
-    // console.log('Initializing auth store')
     authStore.initializeAuth()
 
-    // Инициализация магазинов
     const catalogStore = useCatalogStore()
-    // console.log('Loading catalog')
     await catalogStore.loadProducts()
     await catalogStore.loadCategories()
-    // console.log('Loading categories')
 
     const favoritesStore = useFavoritesStore()
-    // console.log('Fetching favorites')
     await favoritesStore.fetchFavorites()
 
     const cartStore = useCartStore()
-    // console.log('Loading cart')
     await cartStore.loadCart()
 
-    // Монтируем приложение
-    // console.log('Mounting app')
     app.mount('#app')
   } catch (error) {
     console.error('Failed to initialize app:', error)
   }
 }
+
 initializeApp()

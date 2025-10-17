@@ -9,7 +9,7 @@ if (baseURL === '/api') {
   baseURL = `https://${baseURL}`
 }
 
-export const IMAGE_BASE_URL = baseURL || 'https://api.stage.provodok.shop'
+export const IMAGE_BASE_URL =  'https://api.stage.provodok.shop'
 
 const api = axios.create({
   baseURL,

@@ -23,20 +23,23 @@ export default {
     BaseEventItemPage,
     NewsCard,
   },
+  data() {
+    return {
+      newsStore: useNewsStore(),
+    }
+  },
   computed: {
     allNews() {
-      return useNewsStore().getNews
+      return this.newsStore.getNews
     },
     news() {
-      const newsStore = useNewsStore()
       const newsId = this.$route.params.id
-      return newsStore.getNewsById(newsId)
+      return this.newsStore.getNewsById(newsId)
     },
   },
   created() {
-    const newsStore = useNewsStore()
-    if (!newsStore.news.length) {
-      newsStore.loadNews()
+    if (!this.newsStore.news.length) {
+      this.newsStore.loadNews()
     }
   },
 }

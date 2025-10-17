@@ -1,29 +1,26 @@
 import { defineStore } from 'pinia'
-import productsData from '@/assets/data/catalog.json'
+// import productsData from '@/assets/data/catalog.json'
 import api from '@/api' // Импорт API для запросов
 import { toSlug } from '../config/categoryNames'
 
 export const useCatalogStore = defineStore('catalog', {
   state: () => ({
     products: [],
-    categories: [], // Добавляем отдельное состояние для категорий
-    isLoading: false, // Добавляем в state для глобального лоадинга
+    categories: [],
+    isLoading: false,
     newProducts: [],
   }),
   actions: {
     async loadProducts() {
       this.isLoading = true
       try {
-        const response = await api.get('api/products')
-        this.products = Array.isArray(response.data.products) ? response.data.products : []
-        // console.log(response.data.products)
-        if (this.products.length === 0) {
-          console.warn('Server returned empty products, using mock data')
-          this.products = productsData
-        }
+        const response = await api.get('api/products', { params: { limit: 15 }})
+        console.log(response)
+        this.products = response.data.products ? response.data.products : []
+
+        console.log(this.products)
       } catch (error) {
         console.error('Ошибка загрузки продуктов:', error)
-        this.products = productsData // Fallback на мок-данные
       } finally {
         this.isLoading = false
       }
@@ -31,10 +28,14 @@ export const useCatalogStore = defineStore('catalog', {
     async loadNewProducts() {
       try {
         const response = await api.get('api/products', {
-          params: { sortBy: 'created_at', limit: 12 },
+          params: { sortBy: 'created_at', limit: 16 },
         })
-        this.newProducts = response.data
-        // console.log(this.newProducts)
+        // const serverProducts = Array.isArray(response.data) ? response.data : []
+        // this.newProducts = serverProducts.filter((product) => product !== undefined)
+        // console.log(serverProducts)
+        console.log(response.data.products)
+        this.newProducts = response.data.products
+        console.log(this.newProducts)
       } catch (error) {
         console.error('Error loading new products:', error)
         this.newProducts = []
@@ -52,13 +53,13 @@ export const useCatalogStore = defineStore('catalog', {
                 ...category,
                 slug: toSlug(category.name), // добавляем slug
               }))
-            : [...new Set(productsData.map((product) => product.category))]
+            : []
         // console.warn('Server returned empty categories, using mock data')
         // console.log(this.categories)
       } catch (error) {
         console.error('[CatalogStore] Ошибка загрузки категорий:', error)
         // Fallback на локальные категории из products
-        this.categories = [...new Set(productsData.map((product) => product.category))]
+        // this.categories = [...new Set(productsData.map((product) => product.category))]
       } finally {
         this.isLoading = false
       }
@@ -68,21 +69,21 @@ export const useCatalogStore = defineStore('catalog', {
       let params = {}
       switch (sortType) {
         case 'cheap-first':
-          params = { sortBy: 'price', sortOrder: 'ASC' }
+          params = { sortBy: 'price', sortOrder: 'ASC', limit: 15 }
           break
         case 'expensive-first':
-          params = { sortBy: 'price', sortOrder: 'DESC' }
+          params = { sortBy: 'price', sortOrder: 'DESC', limit: 15 }
           break
         case 'bestsellers':
-          params = {}
+          params = { limit: 15 }
           break
         default:
-          params = {}
+          params = { limit: 15 }
       }
       try {
         const response = await api.get('api/products', { params })
         this.products = response.data.products
-        // console.log(this.products)
+        console.log(this.products)
       } catch (error) {
         console.error('Error loading sorted products:', error)
         this.products = []
@@ -168,7 +169,7 @@ export const useCatalogStore = defineStore('catalog', {
       return state.categories
     },
     getNewProducts(state) {
-      // console.log(state.newProducts)
+      console.log(state.newProducts)
       return state.newProducts
     },
     getSubcategoriesByCategory: (state) => (category) => {

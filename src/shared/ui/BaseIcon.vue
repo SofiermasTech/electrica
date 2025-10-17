@@ -29,6 +29,8 @@ import FilterIcon from '@/shared/ui/icons/FilterIcon.vue'
 import ShowPasswordIcon from '@/shared/ui/icons/ShowPasswordIcon.vue'
 import HidePasswordIcon from '@/shared/ui/icons/HidePasswordIcon.vue'
 import SpinnerIcon from '@/shared/ui/icons/SpinnerIcon.vue'
+import MapLocationIcon from '@/shared/ui/icons/MapLocationIcon.vue'
+import ImageEmptyIcon from '@/shared/ui/icons/ImageEmptyIcon.vue'
 
 export default {
   name: 'BaseIcon',
@@ -59,6 +61,8 @@ export default {
     ShowPasswordIcon,
     HidePasswordIcon,
     SpinnerIcon,
+    MapLocationIcon,
+    ImageEmptyIcon,
   },
   props: {
     name: {
@@ -95,6 +99,8 @@ export default {
         ShowPasswordIcon,
         HidePasswordIcon,
         SpinnerIcon,
+        MapLocationIcon,
+        ImageEmptyIcon,
       }
     },
   },

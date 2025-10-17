@@ -5,7 +5,9 @@
         <!-- Поменять потом статус -->
         <!-- <StockStatus :stock="product.isBestseller" /> -->
         <StockStatus :stock="true" />
-        <p class="product-card__top-info-article article-number">Арт: {{ product.partNumber }}</p>
+        <p class="product-card__top-info-article article-number">
+          Арт: {{ product?.partNumber || '—' }}
+        </p>
       </div>
       <FavoriteButton :product="product" @click.stop />
     </div>
@@ -65,33 +67,7 @@
             loading="lazy"
           />
           <div v-else class="product-card__img-empty">
-            <svg
-              width="70"
-              height="68"
-              viewBox="0 0 70 68"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <g>
-                <path
-                  d="M63.9558 0.56665H6.54424C3.66174 0.56665 1.32501 2.86951 1.32501 5.71024V62.2897C1.32501 65.1305 3.66174 67.4333 6.54424 67.4333H63.9558C66.8383 67.4333 69.175 65.1305 69.175 62.2897V5.71024C69.175 2.86951 66.8383 0.56665 63.9558 0.56665Z"
-                  stroke="currentColor"
-                  stroke-width="2"
-                />
-                <path
-                  d="M22.202 26.2845C25.0845 26.2845 27.4212 23.9816 27.4212 21.1409C27.4212 18.3002 25.0845 15.9973 22.202 15.9973C19.3195 15.9973 16.9827 18.3002 16.9827 21.1409C16.9827 23.9816 19.3195 26.2845 22.202 26.2845Z"
-                  stroke="currentColor"
-                  stroke-width="2"
-                />
-                <path
-                  d="M14.3731 54.5744L22.202 41.7154L30.0308 54.5744L43.0789 34L56.127 54.5744"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </g>
-            </svg>
+            <BaseIcon name="ImageEmptyIcon" />
           </div>
         </div>
       </div>
@@ -176,33 +152,7 @@
             loading="lazy"
           />
           <div v-else class="product-card__img-empty">
-            <svg
-              width="70"
-              height="68"
-              viewBox="0 0 70 68"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <g>
-                <path
-                  d="M63.9558 0.56665H6.54424C3.66174 0.56665 1.32501 2.86951 1.32501 5.71024V62.2897C1.32501 65.1305 3.66174 67.4333 6.54424 67.4333H63.9558C66.8383 67.4333 69.175 65.1305 69.175 62.2897V5.71024C69.175 2.86951 66.8383 0.56665 63.9558 0.56665Z"
-                  stroke="currentColor"
-                  stroke-width="2"
-                />
-                <path
-                  d="M22.202 26.2845C25.0845 26.2845 27.4212 23.9816 27.4212 21.1409C27.4212 18.3002 25.0845 15.9973 22.202 15.9973C19.3195 15.9973 16.9827 18.3002 16.9827 21.1409C16.9827 23.9816 19.3195 26.2845 22.202 26.2845Z"
-                  stroke="currentColor"
-                  stroke-width="2"
-                />
-                <path
-                  d="M14.3731 54.5744L22.202 41.7154L30.0308 54.5744L43.0789 34L56.127 54.5744"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </g>
-            </svg>
+            <BaseIcon name="ImageEmptyIcon" />
           </div>
         </div>
       </div>
@@ -221,7 +171,9 @@
     <div class="product-card__info">
       <div class="product-card__top-info">
         <StockStatus :stock="true" />
-        <p class="product-card__top-info-article article-number">Арт: {{ product.partNumber }}</p>
+        <p class="product-card__top-info-article article-number">
+          Арт: {{ product?.partNumber || '—' }}
+        </p>
       </div>
       <div class="product-card__text">
         <h3>{{ product.brand }}</h3>
@@ -257,9 +209,7 @@
 
 <script>
 import { Swiper, SwiperSlide } from 'swiper/vue'
-// import { Pagination } from 'swiper/modules'
 import 'swiper/css'
-// import 'swiper/css/pagination'
 import { useCatalogStore } from '@/shared/stores/catalog.js'
 import { useCartStore } from '@/shared/stores/cart.js'
 import FavoriteButton from '@/entities/product/FavoriteButton.vue'
@@ -291,13 +241,9 @@ export default {
       activeSlide: 0,
       currentImage: 0,
       swiperOptions: {
-        // modules: [Pagination],
         slidesPerView: 1,
         spaceBetween: 0,
         loop: true,
-        // pagination: {
-        //   clickable: true,
-        // },
         allowTouchMove: true,
       },
     }
@@ -366,7 +312,7 @@ export default {
     updatePagination() {
       if (this.swiper) {
         this.activeSlide = this.swiper.realIndex
-        this.currentImage = this.activeSlide // Синхронизация с hover
+        this.currentImage = this.activeSlide
       }
     },
     updateCurrentImage(index) {
@@ -456,8 +402,6 @@ export default {
   }
 
   &__images {
-    // flex-grow: 1;
-    // margin-bottom: 12px;
     width: 100%;
     position: relative;
     height: clamp(144px, 14vw, 280px);
@@ -544,8 +488,6 @@ export default {
     justify-content: center;
     align-items: center;
     gap: 16px;
-    // border-top-left-radius: var(--br-block);
-    // border-top-right-radius: var(--br-block);
     border-radius: var(--br-block);
 
     svg path {
