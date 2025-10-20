@@ -21,6 +21,10 @@ RUN npm install --cache .npm --progress=false \
 CMD ["npm", "start"]
 
 FROM ${CACHE}/nginxinc/nginx-unprivileged:1.25-alpine3.18
+
+ARG VITE_MAP_KEY
+ENV VITE_MAP_KEY=${VITE_MAP_KEY}
+
 WORKDIR /app
 
 COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
