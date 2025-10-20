@@ -69,6 +69,7 @@ deploy-prod:
       --build-arg CACHE_FULL=${CACHE_FULL}
       --build-arg CI=${CI}
       --build-arg VITE_BASE_URL=${VITE_BASE_URL}
+      --build-arg VITE_MAP_KEY=${VITE_MAP_KEY}
       --destination ${CI}/${IMAGE}:${IMAGE_TAG}
       --registry-mirror ${CI_REGISTRY}
       ${EXTRA_ARG}

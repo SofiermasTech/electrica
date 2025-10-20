@@ -3,7 +3,8 @@ ARG CACHE \
 
 FROM ${CACHE_FULL}/node:22.11.0-alpine AS build
 
-ARG VITE_BASE_URL
+ARG VITE_BASE_URL \
+    VITE_MAP_KEY
 
 USER node
 
@@ -12,6 +13,7 @@ WORKDIR /build
 COPY --chown=node:node . .
 
 ENV VITE_BASE_URL=${VITE_BASE_URL}
+ENV VITE_MAP_KEY = ${VITE_MAP_KEY}
 
 RUN npm install --cache .npm --progress=false \
     && npm run build
