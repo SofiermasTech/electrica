@@ -1,9 +1,9 @@
 <template>
   <div class="map">
-    <div v-if="isMapLoading" class="map-skeleton">
+    <div v-if="isMapLoading || !isMapVisible" class="map-skeleton">
       <BaseIcon class="map-skeleton__loading-icon" name="SpinnerIcon" />
     </div>
-    <yandex-map ref="map" :settings="mapSettings" width="100%" height="100%">
+    <yandex-map v-if="isMapVisible" ref="map" :settings="mapSettings" width="100%" height="100%">
       <yandex-map-default-scheme-layer :settings="mapLayerSettings" />
       <yandex-map-default-features-layer />
       <YandexMapMarker :settings="markerSettings">
@@ -34,6 +34,7 @@ export default {
   data() {
     return {
       isMapLoading: true,
+      isMapVisible: false,
       mapSettings: {
         location: {
           center: [38.98998640740965, 45.072369130216515],
@@ -41,7 +42,7 @@ export default {
         },
       },
       markerSettings: {
-        coordinates: [38.98998640740965, 45.072369130216515],
+        coordinates: [38.99199978826901,45.07227636376952],
       },
       customization: customizationMap,
     }
@@ -54,9 +55,31 @@ export default {
     },
   },
   mounted() {
-    setTimeout(() => {
+    // setTimeout(() => {
+    //   this.isMapLoading = false
+    // }, 7000)
+
+    if (!import.meta.env.VITE_MAP_KEY) {
+      console.error('VITE_MAP_KEY отсутствует в env')
       this.isMapLoading = false
-    }, 7000)
+    } else {
+      console.log(import.meta.env.VITE_MAP_KEY)
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          this.isMapVisible = true
+
+          setTimeout(() => {
+            this.isMapLoading = false
+          }, 7000)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.1 },
+    )
+    observer.observe(this.$el)
   },
 }
 </script>

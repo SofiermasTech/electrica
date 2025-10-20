@@ -148,10 +148,6 @@ export default {
       type: String,
       default: null,
     },
-    // subcategory: {
-    //   type: String,
-    //   default: null,
-    // },
   },
   emits: ['toggleFavorite'],
   data() {
@@ -166,7 +162,6 @@ export default {
       perPage: 6,
       totalItems: 0,
       currentPage: 1,
-      // isLoading: false,
     }
   },
   computed: {
@@ -178,10 +173,6 @@ export default {
       const end = start + this.perPage
       return this.products.slice(start, end)
     },
-    // filteredProducts() {
-    //   let products = [...this.sortedProducts]
-    //   return products
-    // },
   },
   watch: {
     windowWidth(newWidth) {
@@ -193,24 +184,14 @@ export default {
       localStorage.setItem('viewMode', newValue)
     },
     $route(to, from) {
-      // Сбрасываем фильтры и сортировку при смене маршрута
       if (to.params.category !== from.params.category) {
         // console.log(to.params.category)
         // console.log(from.params.category)
         this.appliedFilters = { brands: [], dynamicFilters: {}, priceFrom: 0, priceTo: null }
-        const currentCat = this.catalogStore.getCategories.find(
-          (c) => c.slug === to.params.category,
-        )
-        this.catalogStore.loadFilteredProducts({
-          categoryIds: currentCat ? [currentCat.id] : [],
-          page: 1,
-          limit: 6,
-        })
         this.sortType = 'bestsellers'
         this.currentPage = 1
-        // this.applyFiltersAndLoad(1)
+        this.applyFiltersAndLoad()
       }
-      console.warn('BaseCatalog')
     },
   },
   methods: {
@@ -220,27 +201,37 @@ export default {
       this.applyFiltersAndLoad()
     },
     async handleApplyFilters(filters) {
-      this.appliedFilters = { ...filters } // полностью заменяем фильтры
+      this.appliedFilters = { ...filters }
       this.currentPage = 1
       this.perPage = 6
       await this.applyFiltersAndLoad()
     },
     async applyFiltersAndLoad(page = this.currentPage) {
-      // this.appliedFilters = { ...this.appliedFilters, ...filters }
-      // // console.log('Merged Applied Filters:', this.appliedFilters)
-      // this.isLoading = true
       this.currentPage = page
       const categories = this.catalogStore.getCategories
       const currentCat = categories.find((c) => c.slug === this.category)
+
+      let sortBy = null
+      let sortOrder = null
+
+      if (this.sortType === 'cheap-first') {
+        sortBy = 'price'
+        sortOrder = 'ASC'
+      } else if (this.sortType === 'expensive-first') {
+        sortBy = 'price'
+        sortOrder = 'DESC'
+      } else {
+        sortBy = null
+        sortOrder = null
+      }
 
       try {
         await this.catalogStore.loadFilteredProducts({
           ...this.appliedFilters,
           searchTerm: this.$route.query.search || null,
           categoryIds: currentCat ? [currentCat.id] : [],
-          sortBy:
-            this.sortType === 'cheap-first' || this.sortType === 'expensive-first' ? 'price' : null,
-          sortOrder: null,
+          sortBy,
+          sortOrder,
           page: this.currentPage,
           limit: this.perPage,
         })
@@ -286,7 +277,10 @@ export default {
   mounted() {
     window.addEventListener('resize', this.updateWindowWidth)
     this.updateWindowWidth()
-    this.applyFiltersAndLoad()
+
+    if (!this.$route.params.category) {
+      this.applyFiltersAndLoad()
+    }
   },
   beforeUnmount() {
     window.removeEventListener('resize', this.updateWindowWidth)

@@ -46,7 +46,6 @@ export default {
   data() {
     return {
       catalogStore: useCatalogStore(),
-      // activeSort: 'bestsellers',
       isListOpen: false,
       windowWidth: window.innerWidth,
     }
@@ -54,7 +53,6 @@ export default {
   methods: {
     async setSort(sortType) {
       this.$emit('update:sortType', sortType)
-      await this.catalogStore.loadSortedProducts(sortType)
 
       if (this.windowWidth < 600) {
         this.isListOpen = false

@@ -36,12 +36,17 @@ app.config.errorHandler = (err, instance, info) => {
   console.error('[Global Vue error handler]', err, info)
 }
 
+const apiKey = import.meta.env.VITE_MAP_KEY
+if (!apiKey) {
+  console.error('VITE_MAP_KEY не найден в переменных окружения!')
+}
+
 app.use(pinia)
 app.use(router)
 app.use(vuetify)
 app.use(
   createYmaps({
-    apikey: import.meta.env.VITE_MAP_KEY,
+    apikey: apiKey,
   }),
 )
 

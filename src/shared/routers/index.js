@@ -186,29 +186,6 @@ const routes = [
       },
     },
   },
-  // {
-  //   path: '/promo',
-  //   name: 'PromoPage',
-  //   component: PromoPage,
-  //   meta: { breadcrumb: 'Акции' },
-  // },
-  // {
-  //   path: '/promo/:id',
-  //   name: 'PromoItemPage',
-  //   component: PromoItemPage,
-  //   meta: {
-  //     breadcrumb: (route) => {
-  //       const promoStore = usePromoStore()
-  //       const promo = promoStore.getPromoById(route.params.id)
-  //       return promo ? promo.title : 'Новость'
-  //     },
-  //     parentRoute: {
-  //       path: '/promo',
-  //       name: 'PromoPage',
-  //       breadcrumb: 'Акции',
-  //     },
-  //   },
-  // },
   {
     path: '/:pathMatch(.*)*', // 404
     name: 'ErrorPage',

@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
-// import productsData from '@/assets/data/catalog.json'
-import api from '@/api' // Импорт API для запросов
-import { toSlug } from '../config/categoryNames'
+import api from '@/api'
+import { toSlug } from '@/shared/config/categoryNames.js'
 
 export const useCatalogStore = defineStore('catalog', {
   state: () => ({
@@ -14,7 +13,7 @@ export const useCatalogStore = defineStore('catalog', {
     async loadProducts() {
       this.isLoading = true
       try {
-        const response = await api.get('api/products', { params: { limit: 15 }})
+        const response = await api.get('api/products', { params: { limit: 15 } })
         console.log(response)
         this.products = response.data.products ? response.data.products : []
 
@@ -30,9 +29,6 @@ export const useCatalogStore = defineStore('catalog', {
         const response = await api.get('api/products', {
           params: { sortBy: 'created_at', limit: 16 },
         })
-        // const serverProducts = Array.isArray(response.data) ? response.data : []
-        // this.newProducts = serverProducts.filter((product) => product !== undefined)
-        // console.log(serverProducts)
         console.log(response.data.products)
         this.newProducts = response.data.products
         console.log(this.newProducts)
@@ -51,50 +47,21 @@ export const useCatalogStore = defineStore('catalog', {
           rawCategories.length > 0
             ? rawCategories.map((category) => ({
                 ...category,
-                slug: toSlug(category.name), // добавляем slug
+                slug: toSlug(category.name),
               }))
             : []
-        // console.warn('Server returned empty categories, using mock data')
         // console.log(this.categories)
       } catch (error) {
         console.error('[CatalogStore] Ошибка загрузки категорий:', error)
-        // Fallback на локальные категории из products
-        // this.categories = [...new Set(productsData.map((product) => product.category))]
       } finally {
         this.isLoading = false
       }
     },
-    async loadSortedProducts(sortType) {
+    async loadFilteredProducts({ sortBy, sortOrder, ...filters }) {
       this.isLoading = true
-      let params = {}
-      switch (sortType) {
-        case 'cheap-first':
-          params = { sortBy: 'price', sortOrder: 'ASC', limit: 15 }
-          break
-        case 'expensive-first':
-          params = { sortBy: 'price', sortOrder: 'DESC', limit: 15 }
-          break
-        case 'bestsellers':
-          params = { limit: 15 }
-          break
-        default:
-          params = { limit: 15 }
-      }
-      try {
-        const response = await api.get('api/products', { params })
-        this.products = response.data.products
-        console.log(this.products)
-      } catch (error) {
-        console.error('Error loading sorted products:', error)
-        this.products = []
-      } finally {
-        this.isLoading = false
-      }
-    },
-    async loadFilteredProducts(filters) {
-      this.isLoading = true
-      const params = {}
-      // console.log(filters)
+      const params = { ...filters }
+
+      console.log(filters)
       //  Поиск
       if (filters.searchTerm) {
         params.searchTerm = filters.searchTerm
@@ -135,14 +102,17 @@ export const useCatalogStore = defineStore('catalog', {
           }
         })
       }
-      // params.page = filters.page || 1
-      // params.limit = filters.limit || 3
+
+      if (sortBy) params.sortBy = sortBy
+      if (sortOrder) params.sortOrder = sortOrder
+
+      params.page = filters.page || 1
+      params.limit = filters.limit || 15
 
       // console.log(params)
       try {
         const response = await api.get('api/products', { params })
         this.products = response.data.products || []
-        // this.totalItems = response.data.total || this.products.length
 
         // console.log(this.products)
         // console.log(this.totalItems)
@@ -172,25 +142,9 @@ export const useCatalogStore = defineStore('catalog', {
       console.log(state.newProducts)
       return state.newProducts
     },
-    getSubcategoriesByCategory: (state) => (category) => {
-      return [
-        ...new Set(
-          state.products
-            .filter((product) => product.category === category)
-            .map((product) => product.subcategory)
-            .filter((subcategory) => subcategory),
-        ),
-      ]
-    },
     // Товары по категории
     getProductsByCategory: (state) => (category) => {
       return state.products.filter((product) => product.categoryId === category)
-    },
-    // Товары по категории и подкатегории
-    getProductsByCategoryAndSubcategory: (state) => (category, subcategory) => {
-      return state.products.filter(
-        (product) => product.categoryId === category && product.subcategory === subcategory,
-      )
     },
   },
 })
