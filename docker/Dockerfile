@@ -13,7 +13,7 @@ WORKDIR /build
 COPY --chown=node:node . .
 
 ENV VITE_BASE_URL=${VITE_BASE_URL}
-ENV VITE_MAP_KEY = ${VITE_MAP_KEY}
+ENV VITE_MAP_KEY=${VITE_MAP_KEY}
 
 RUN npm install --cache .npm --progress=false \
     && npm run build
