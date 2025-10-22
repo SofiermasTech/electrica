@@ -4,11 +4,8 @@
       <h2 class="delivery__title h2">Доставляем по&nbsp;России и&nbsp;странам СНГ</h2>
       <div class="delivery__img">
         <img
-          src="@/assets/images/delivery-map.png"
-          srcset="
-            @/assets/images/mini-map.png 600w,
-            @/assets/images/delivery-map.png 1105w
-          "
+          :src="deliveryMap"
+          :srcset="`${miniMap} 600w, ${deliveryMap} 1105w`"
           sizes="(max-width: 767px) 100vw, 1105px"
           alt="Карта доставки"
           width="1105"
@@ -20,7 +17,20 @@
   </section>
 </template>
 
-<script></script>
+<script>
+import deliveryMap from '@/assets/images/delivery-map.png'
+import miniMap from '@/assets/images/mini-map.png'
+
+export default {
+  name: 'AboutUsDelivery',
+  data() {
+    return {
+      deliveryMap,
+      miniMap,
+    }
+  },
+}
+</script>
 
 <style lang="scss">
 @import '@/assets/styles/utils.scss';
