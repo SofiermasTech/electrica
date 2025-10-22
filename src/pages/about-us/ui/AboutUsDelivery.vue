@@ -4,13 +4,13 @@
       <h2 class="delivery__title h2">Доставляем по&nbsp;России и&nbsp;странам СНГ</h2>
       <div class="delivery__img">
         <img
-          src="@/assets/images/delivery-map.svg"
+          src="@/assets/images/delivery-map.png"
           srcset="
-            @/assets/images/mini-map.png  600w,
-            @/assets/images/delivery-map.svg        1105w
+            @/assets/images/mini-map.png 600w,
+            @/assets/images/delivery-map.png 1105w
           "
           sizes="(max-width: 767px) 100vw, 1105px"
-          alt=""
+          alt="Карта доставки"
           width="1105"
           height="617"
           loading="lazy"
