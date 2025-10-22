@@ -3,12 +3,13 @@ import api from '@/api'
 import { useOrderStore } from './order'
 import { useCartStore } from './cart'
 import { useFavoritesStore } from './favorites'
+import { DEFAULT_MESSAGES } from '@/shared/config/errorsMessages.js'
 
 export const useAuthStore = defineStore('authStore', {
   state: () => ({
     user: null,
     token: null,
-    refreshToken: null,
+    refreshTokenValue: null,
     isAuthenticated: false,
     error: null,
   }),
@@ -27,7 +28,7 @@ export const useAuthStore = defineStore('authStore', {
       if (token && user) {
         try {
           this.token = token
-          this.refreshToken = refreshToken
+          this.refreshTokenValue = refreshToken
           this.user = JSON.parse(user)
           this.isAuthenticated = true
 
@@ -85,9 +86,13 @@ export const useAuthStore = defineStore('authStore', {
         // alert('Проверьте вашу почту для подтверждения регистрации')
         // console.log('[authStore] User set:', this.user)
       } catch (error) {
-        this.error = error.response?.data?.message || 'Ошибка при регистрации'
-        console.error('Registration error:', error)
-        throw error
+        const status = error.response?.status
+        const serverMessage = error.response?.data?.message
+
+        const userMessage = DEFAULT_MESSAGES[status] || serverMessage || 'Ошибка при регистрации'
+
+        this.error = userMessage
+        console.error('Registration error:', { status, serverMessage, error })
       }
     },
 
@@ -100,25 +105,34 @@ export const useAuthStore = defineStore('authStore', {
           email: formData.email,
           password: formData.password,
         })
-        // console.log('[authStore] Login response:', response.data)
+        console.log('[authStore] Login response:', response.ok)
         this.token = response.data.token
-        this.refreshToken = response.data.refresh_token
+        this.refreshTokenValue = response.data.refresh_token
         this.saveTokenToStorage()
 
         await this.fetchUser()
         // console.log('[authStore] User set:', this.user)
         this.isAuthenticated = true
+
+        return { success: true }
       } catch (error) {
-        this.error = error.response?.data?.message || 'Ошибка при входе'
-        console.error('Login error:', error)
-        throw error
+        const status = error.response?.status
+        const serverMessage = error.response?.data?.message
+
+        const userMessage =
+          DEFAULT_MESSAGES[status] || serverMessage || 'Произошла неизвестная ошибка'
+
+        this.error = userMessage
+
+        console.error('Login error:', { status, serverMessage, error })
+        return { success: false, message: userMessage }
       }
     },
 
     logout() {
       this.user = null
       this.token = null
-      this.refreshToken = null
+      this.refreshTokenValue = null
       this.isAuthenticated = false
       this.error = null
       this.clearTokenStorage()
@@ -237,13 +251,13 @@ export const useAuthStore = defineStore('authStore', {
     // Обновление токена
     async refreshToken() {
       const refreshToken = localStorage.getItem('refreshToken')
-      if (!refreshToken) throw new Error('Отсутствует refresh_token')
+      // if (!refreshToken) throw new Error('Отсутствует refresh_token')
       try {
         const response = await api.post('/token/refresh', {
           refresh_token: refreshToken,
         })
         this.token = response.data.token
-        this.refreshToken = response.data.refresh_token
+        this.refreshTokenValue = response.data.refresh_token
         this.saveTokenToStorage()
         return response.data
       } catch (error) {

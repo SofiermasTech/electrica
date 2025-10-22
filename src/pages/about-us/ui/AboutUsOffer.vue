@@ -373,6 +373,14 @@ export default {
       @include fluid-text(20, 10);
       color: var(--grey-200);
     }
+
+    .slider-arrow {
+      margin-bottom: 20px;
+
+      @include tablet-bottom {
+        margin-bottom: 12px;
+      }
+    }
   }
 
   &__slide-cards {

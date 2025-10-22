@@ -1,7 +1,7 @@
 <template>
   <div class="catalog">
     <IntroPages class="catalog__intro" :title="title" />
-    <slot name="categories" v-if="products.length > 0">
+    <slot name="categories">
       <div class="catalog__categories container" v-if="showCategories && !isLoading">
         <p class="catalog__categories-title">{{ subtitle }}</p>
         <ul class="catalog__categories-list">
@@ -32,14 +32,14 @@
 
     <div class="catalog__content container">
       <CatalogFilters
-        v-if="products.length > 0 && this.windowWidth > 1200"
+        v-if="this.windowWidth > 1200"
         class="catalog__filters"
         @apply-filters="handleApplyFilters"
         :products="products"
         :category="category"
         :is-loading="isLoading"
       />
-      <div class="catalog__sort" v-if="products.length > 0">
+      <div class="catalog__sort">
         <div class="catalog__sort-wrapper" v-if="!isLoading">
           <BaseButtonFilters v-if="this.windowWidth <= 1200" @click="openFilters" />
           <CatalogSortPanel :sort-type="sortType" @update:sortType="handleSortChange" />
@@ -190,6 +190,8 @@ export default {
         this.appliedFilters = { brands: [], dynamicFilters: {}, priceFrom: 0, priceTo: null }
         this.sortType = 'bestsellers'
         this.currentPage = 1
+        this.catalogStore.toggleFiltersReset()
+
         this.applyFiltersAndLoad()
       }
     },
@@ -309,7 +311,7 @@ export default {
     align-items: center;
     gap: 32px;
 
-    @include tablet-bottom {
+    @include tablet {
       gap: 16px;
       flex-shrink: 0;
       -ms-scroll-chaining: auto;
@@ -365,6 +367,7 @@ export default {
   }
 
   &__content {
+    margin-bottom: 32px;
     display: grid;
     grid-template-columns: clamp(266px, 21vw, 395px) 1fr;
     grid-template-rows: auto 1fr;

@@ -9,29 +9,28 @@ if (baseURL === '/api') {
   baseURL = `https://${baseURL}`
 }
 
-export const IMAGE_BASE_URL =  'https://api.stage.provodok.shop'
+export const IMAGE_BASE_URL = baseURL || 'https://api.stage.provodok.shop'
+const PUBLIC_ENDPOINTS = ['/token', '/token/refresh', '/client/restore-password']
 
 const api = axios.create({
   baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
+  validateStatus: (status) => status < 400,
 })
 
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('authToken')
-    if (
-      token &&
-      !config.url.includes('/token') &&
-      !config.url.includes('/token/refresh') &&
-      !config.url.includes('/client/restore-password') &&
-      !config.url.includes('/products') &&
-      !config.url.includes('/categories') &&
-      !config.url.includes('/news')
-    ) {
+    const isPublicEndpoint = PUBLIC_ENDPOINTS.some((path) => config.url.includes(path))
+
+    if (token && !isPublicEndpoint) {
       config.headers.Authorization = `Bearer ${token}`
-      console.log('Adding Authorization header:', config.headers.Authorization)
+
+      if (import.meta.env.MODE === 'development') {
+        console.log('Adding Authorization header:', config.headers.Authorization)
+      }
     } else {
       console.log('No authToken or skipped for:', config.url)
     }
@@ -53,7 +52,11 @@ api.interceptors.response.use(
       message: error.response?.data?.message || error.message,
     })
 
-    if (error.response?.status === 401 && !originalConfig._retry && !originalConfig.url.includes('/token/refresh')) {
+    if (
+      error.response?.status === 401 &&
+      !originalConfig._retry &&
+      !originalConfig.url.includes('/token/refresh')
+    ) {
       originalConfig._retry = true
       const authStore = useAuthStore()
       try {

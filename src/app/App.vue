@@ -40,7 +40,7 @@ export default {
 
 <style lang="scss">
 .main {
-  margin-top: clamp(100px, 10vw, 150px);
+  margin-top: clamp(100px, 10vw, 120px);
   flex-shrink: 1;
   overflow: hidden;
 

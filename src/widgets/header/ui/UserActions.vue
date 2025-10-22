@@ -100,14 +100,17 @@ export default {
       const cartStore = useCartStore()
       return cartStore.cartItemsCount
     },
+    currentPath() {
+      return this.$route.path
+    },
     isCartPage() {
-      return this.$route.path.startsWith('/cart')
+      return this.currentPath.startsWith('/cart')
     },
     isPersonalPage() {
-      return this.$route.path.endsWith('/profile') || this.$route.path.endsWith('/orders')
+      return this.currentPath.startsWith('/personal')
     },
     isFavouritesPage() {
-      return this.$route.path.endsWith('/favorites')
+      return this.currentPath.endsWith('/favorites')
     },
   },
   methods: {
@@ -260,6 +263,8 @@ export default {
       }
     }
     &.active-open {
+      background-color: var(--blue-0);
+
       @media screen and (max-width: 720px) {
         background-color: transparent;
         border: 1px solid var(--blue);
@@ -272,13 +277,13 @@ export default {
   }
   &__btn--personal,
   &__btn--favorites {
-    &.active {
+    &.router-link-active {
       background-color: var(--blue-0);
 
       @media screen and (max-width: 720px) {
         background-color: var(--blue);
         border: 1px solid var(--blue);
-        
+
         .user-actions__icon {
           color: var(--white);
         }

@@ -5,6 +5,11 @@
       <div class="delivery__img">
         <img
           src="@/assets/images/delivery-map.svg"
+          srcset="
+            @/assets/images/mini-map.png  600w,
+            @/assets/images/delivery-map.svg        1105w
+          "
+          sizes="(max-width: 767px) 100vw, 1105px"
           alt=""
           width="1105"
           height="617"

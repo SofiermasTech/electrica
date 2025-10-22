@@ -39,6 +39,7 @@
 import { useAuthStore } from '@/shared/stores/auth.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
 import BaseButtonForgotPass from '@/shared/ui/BaseButtonForgotPass.vue'
+// import { DEFAULT_MESSAGES } from '@/shared/config/errorsMessages.js'
 
 export default {
   name: 'LoginPopup',
@@ -57,6 +58,7 @@ export default {
       authStore: useAuthStore(),
       popupStore: usePopupStore(),
       isLoading: false,
+      // errorMessage: null,
       currentForm: 'login',
       loginFields: [
         { name: 'email', type: 'email', placeholder: 'E-mail', required: true },
@@ -160,6 +162,9 @@ export default {
     currentFields() {
       return this.currentForm === 'login' ? this.loginFields : this.registrationFields
     },
+    errorMessage() {
+      return this.authStore.getError
+    },
   },
   methods: {
     closePopup() {
@@ -168,16 +173,19 @@ export default {
       this.popupStore.hidePopup()
     },
     async handleSubmitSuccess(formData) {
-      // console.log('Form data:', formData)
+      this.isLoading = true
+
       try {
-        this.isLoading = true
         if (this.currentForm === 'login') {
-          await this.authStore.login(formData)
-          this.$emit('submit-success')
-          // this.closePopup()
+          const res = await this.authStore.login(formData)
+
+          if (res.success) {
+            this.$emit('submit-success')
+            this.closePopup()
+            console.log(res)
+          }
         } else {
           await this.authStore.register(formData)
-          // console.log('Registration successful')
 
           this.popupStore.showPopup('BaseSuccessPopup', {
             isVisible: true,
@@ -186,8 +194,7 @@ export default {
           })
         }
       } catch (error) {
-        console.error('Registration failed:', error)
-        // alert(this.authStore.getError)
+        console.error('Ошибка:', error)
       } finally {
         this.isLoading = false
       }
@@ -284,17 +291,10 @@ export default {
   }
 }
 
-// .loading {
-//   @include fluid-text(14, 10);
-//   color: var(--blue);
-//   margin-top: -20px;
-//   margin-bottom: 12px;
-// }
-
-// .form-error-message {
-//   @include fluid-text(14, 10);
-//   color: var(--red);
-//   margin-top: -20px;
-//   margin-bottom: 12px;
-// }
+.form-error-message {
+  @include fluid-text(14, 10);
+  color: var(--red);
+  margin-top: -20px;
+  margin-bottom: 12px;
+}
 </style>

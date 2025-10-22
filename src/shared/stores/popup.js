@@ -24,6 +24,7 @@ export const usePopupStore = defineStore('popup', {
     },
     hidePopup() {
       // console.log('Hiding popup')
+      console.trace('hidePopup called')
       this.currentPopupName = null
       this.currentPopupProps = {}
       this.secondaryPopupName = null
@@ -38,7 +39,8 @@ export const usePopupStore = defineStore('popup', {
     lockScroll() {
       console.warn('lock')
       document.body.style.overflow = 'hidden'
-
+      // const app = document.querySelector('.page-app')
+      // app.style.overflow = 'hidden'
     },
 
     unlockScroll() {

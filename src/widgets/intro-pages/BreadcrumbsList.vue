@@ -128,6 +128,10 @@ export default {
     list-style: none;
     display: flex;
     gap: 28px;
+
+    @include tablet {
+      gap: 16px;
+    }
   }
 
   &__item {
@@ -152,6 +156,11 @@ export default {
           right: -16px;
           top: 50%;
           transform: translateY(-50%);
+
+          @include tablet {
+            font-size: 12px;
+            right: -10px;
+          }
         }
       }
     }

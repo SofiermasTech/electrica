@@ -8,16 +8,16 @@ export const useCatalogStore = defineStore('catalog', {
     categories: [],
     isLoading: false,
     newProducts: [],
+    resetFilters: false,
   }),
   actions: {
     async loadProducts() {
       this.isLoading = true
       try {
         const response = await api.get('api/products', { params: { limit: 15 } })
-        console.log(response)
+        // console.log(response)
         this.products = response.data.products ? response.data.products : []
-
-        console.log(this.products)
+        // console.log(this.products)
       } catch (error) {
         console.error('Ошибка загрузки продуктов:', error)
       } finally {
@@ -29,9 +29,9 @@ export const useCatalogStore = defineStore('catalog', {
         const response = await api.get('api/products', {
           params: { sortBy: 'created_at', limit: 16 },
         })
-        console.log(response.data.products)
+        // console.log(response.data.products)
         this.newProducts = response.data.products
-        console.log(this.newProducts)
+        // console.log(this.newProducts)
       } catch (error) {
         console.error('Error loading new products:', error)
         this.newProducts = []
@@ -123,6 +123,9 @@ export const useCatalogStore = defineStore('catalog', {
       } finally {
         this.isLoading = false
       }
+    },
+    toggleFiltersReset() {
+      this.resetFilters = !this.resetFilters
     },
   },
   getters: {

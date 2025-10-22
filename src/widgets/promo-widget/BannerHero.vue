@@ -75,7 +75,7 @@ export default {
     background-image: url('@/assets/images/banner-hero.png');
     background-position: top;
     padding: 20px;
-    min-height: 270px;
+    min-height: 290px;
   }
 
   &__text {

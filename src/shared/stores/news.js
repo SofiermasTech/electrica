@@ -19,7 +19,7 @@ export const useNewsStore = defineStore('news', {
           console.warn('Server returned empty products')
         }
         this.newsMock = newsData
-        console.log(this.newsMock)
+        // console.log(this.newsMock)
       } catch (error) {
         console.error('Ошибка загрузки новостей:', error)
       } finally {

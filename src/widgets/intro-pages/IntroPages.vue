@@ -71,7 +71,7 @@ export default {
 @import '@/assets/styles/utils.scss';
 
 .intro-pages {
-  height: clamp(160px, 19vw, 290px);
+  height: clamp(160px, 20vw, 300px);
   margin-top: 12px;
   background-image: radial-gradient(
     160.58% 121.28% at 84.47% 95.14%,
@@ -81,11 +81,15 @@ export default {
   );
   border-radius: var(--br-block);
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 2fr 1.3fr;
   grid-template-areas:
     'bread img'
     'text img';
   position: relative;
+
+  @include tablet {
+    grid-template-columns: 2fr 1fr;
+  }
 
   &.promo-intro {
     @include mobile {
@@ -117,12 +121,16 @@ export default {
   }
 
   &__text {
-    padding: 8px clamp(20px, 2vw, 36px) clamp(20px, 2.5vw, 50px);
+    padding: 8px clamp(20px, 2vw, 36px) clamp(20px, 2vw, 36px);
     grid-area: text;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     gap: 16px;
+
+    @include tablet {
+      gap: 12px;
+    }
 
     @include mobile {
       padding-block: 0;
@@ -132,7 +140,7 @@ export default {
   &__title {
     max-width: 90%;
     font-weight: 500;
-    @include fluid-text(64, 24);
+    @include fluid-text(60, 20);
     line-height: 110%;
     letter-spacing: -0.04em;
     color: var(--blue);
@@ -144,7 +152,7 @@ export default {
 
   &__subtitle {
     max-width: 60%;
-    @include fluid-text(16, 12);
+    @include fluid-text(16, 10);
 
     @include mobile {
       max-width: 80%;
@@ -163,15 +171,15 @@ export default {
     }
 
     img {
-      transform: rotate(-25deg);
+      transform: rotate(-17deg);
       position: absolute;
-      right: -8%;
-      top: 10%;
-      max-width: 110%;
+      right: -5%;
+      top: 7%;
+      max-width: 130%;
       width: 105%;
 
       @include desktop {
-        top: 15%;
+        top: 10%;
       }
 
       @include mobile {

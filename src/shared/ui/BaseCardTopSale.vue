@@ -175,6 +175,8 @@ export default {
       padding: 24px 0;
       display: flex;
       flex-direction: column;
+      min-height: 470px;
+      justify-content: space-between;
 
       &::before {
         content: '';
@@ -203,7 +205,16 @@ export default {
         background-image: url('@/assets/images/hero-main-back.png');
         background-repeat: no-repeat;
         background-size: 130%;
-        background-position: center -250%;
+        background-position: center -50%;
+      }
+
+      .top-sale__block-top,
+      .top-sale__title,
+      .top-sale__block-info {
+        padding-inline: 12px;
+      }
+      .base-button {
+        margin-inline: 12px;
       }
     }
 
@@ -221,9 +232,17 @@ export default {
         z-index: 3;
       }
 
+      @media screen and (max-width: 560px) {
+        flex-grow: 1;
+      }
+
       img {
         max-height: 90%;
         width: auto;
+
+        @media screen and (max-width: 560px) {
+          max-height: 100%;
+        }
       }
     }
   }
@@ -245,6 +264,10 @@ export default {
       max-width: 450px;
       background-position: 40% 200px;
       background-size: 200%;
+    }
+
+    .top-sale__wrapper {
+      padding: 0;
     }
   }
 
@@ -341,6 +364,10 @@ export default {
     @media screen and (max-width: 720px) {
       order: 4;
       z-index: 3;
+    }
+
+    @media screen and (max-width: 560px) {
+      margin-top: 0;
     }
   }
 

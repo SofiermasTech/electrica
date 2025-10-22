@@ -130,6 +130,10 @@ export default {
   .btn-menu,
   .btn-catalog,
   .btn-search-mob {
+    span {
+      color: var(--black);
+    }
+    
     &.active-page {
       @media screen and (max-width: 720px) {
         background-color: var(--blue);

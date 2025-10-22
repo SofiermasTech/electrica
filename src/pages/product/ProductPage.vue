@@ -459,6 +459,7 @@ export default {
     }
 
     @include mobile {
+      max-height: 100%;
       display: flex;
       flex-direction: column-reverse;
     }

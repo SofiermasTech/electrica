@@ -1,5 +1,7 @@
 <template>
-  <button class="btn-forgot-pass" type="button" @click="openChangePassPopup">Забыли пароль?</button>
+  <button class="btn-forgot-pass" type="button" @click="openChangePassPopup">
+    <span>Забыли пароль?</span>
+  </button>
 </template>
 
 <script>
@@ -17,6 +19,9 @@ export default {
   font-weight: 600;
   @include fluid-text(14, 10);
   text-align: center;
-  color: var(--blue);
+
+  span {
+    color: var(--blue);
+  }
 }
 </style>

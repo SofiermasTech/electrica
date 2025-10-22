@@ -66,6 +66,7 @@ export default {
   &__overlay {
     width: 100%;
     height: 100%;
+    padding-block: 24px 90px;
     backdrop-filter: blur(10px);
     background: rgba(0, 0, 0, 0.5);
   }
@@ -74,12 +75,15 @@ export default {
     height: 100%;
     display: flex;
     align-items: center;
+    overflow-y: auto;
   }
 
   .aside-filters {
     background-color: var(--white);
     width: fit-content;
-    padding: 10px;
+    height: 100%;
+    overflow-y: auto;
+    padding: 12px;
     border-radius: 20px;
 
     @include mobile-bottom {

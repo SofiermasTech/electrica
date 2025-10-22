@@ -1,7 +1,7 @@
 <template>
   <div class="aside-filters">
     <div class="aside-filters__wrapper">
-      <div class="aside-filters__item">
+      <div class="aside-filters__item" v-show="availableBrands.length > 0">
         <div class="aside-filters__item-heading" @click="toggleFilter('brand')">
           <h3 class="aside-filters__item-title">Бренд</h3>
           <span
@@ -36,7 +36,10 @@
       </div>
       <div
         class="aside-filters__item"
-        v-show="availableAttributesValue || availableAttributesValue[attr.code]?.values.length > 0"
+        v-show="
+          availableAttributesValue.length > 0 ||
+          availableAttributesValue[attr.code]?.values.length > 0
+        "
         v-for="(attr, index) in availableAttributes"
         :key="index"
       >
@@ -233,6 +236,9 @@ export default {
         }
       },
       immediate: true,
+    },
+    'catalogStore.resetFilters'() {
+      this.resetFilters()
     },
   },
   methods: {

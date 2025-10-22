@@ -47,7 +47,7 @@ export default {
       return this.newsStore.filter
     },
     getNewsArchive() {
-      console.log(this.newsStore.getNewsArchive)
+      // console.log(this.newsStore.getNewsArchive)
       return this.newsStore.getNewsArchive
     },
     filterCounts() {
@@ -69,12 +69,12 @@ export default {
   created() {
     if (!this.newsStore.news.length) {
       this.newsStore.loadNews()
-      console.log(this.newsStore.newsMock)
+      // console.log(this.newsStore.newsMock)
     }
   },
-  mounted() {
-    console.log('VITE_BASE_URL =', import.meta.env.VITE_BASE_URL)
-  },
+  // mounted() {
+  //   console.log('VITE_BASE_URL =', import.meta.env.VITE_BASE_URL)
+  // },
 }
 </script>
 

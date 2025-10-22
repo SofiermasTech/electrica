@@ -81,7 +81,10 @@ export default {
   watch: {
     cartItemsWithDetails(newValue) {
       if (newValue.length === 0) {
-        this.closePopup()
+        // this.closePopup()
+        if (this.popupStore.activePopup === 'CartPopup') {
+          this.popupStore.hidePopup()
+        }
       }
     },
   },

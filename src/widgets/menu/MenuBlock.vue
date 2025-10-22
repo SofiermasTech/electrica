@@ -13,23 +13,23 @@
               @mouseenter="!isTablet && setActiveCategory(category.id)"
               @click.prevent="isTablet && setActiveCategory(category.id)"
             >
-              <RouterLink v-if="!isTablet" :to="`/catalog/${category.slug}`" @click="closePopup">
+              <RouterLink :to="`/catalog/${category.slug}`" @click="closePopup">
                 <p>{{ category.name }}</p>
                 <span>
                   <BaseIcon name="SelectArrowIcon" />
                 </span>
               </RouterLink>
-              <div v-if="isTablet">
+              <!-- <div v-if="isTablet">
                 <p>{{ category.name }}</p>
                 <span>
                   <BaseIcon name="SelectArrowIcon" />
                 </span>
-              </div>
+              </div> -->
             </li>
           </ul>
         </div>
-        <Transition name="submenu">
-          <!--      <div class="menu__right" v-if="currentLevel === 'subcategories' || activeCategory"> -->
+
+        <!-- <Transition name="submenu">
           <div class="menu__right" v-if="currentLevel === 'subcategories'">
             <button class="menu__btn-back" type="button" @click="goBack">
               <span>
@@ -55,7 +55,7 @@
               </li>
             </ul>
           </div>
-        </Transition>
+        </Transition> -->
       </div>
     </section>
   </Transition>
@@ -64,7 +64,7 @@
 <script>
 import { useCatalogStore } from '@/shared/stores/catalog.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
-import { categoryNames } from '@/shared/config/categoryNames.js'
+// import { categoryNames } from '@/shared/config/categoryNames.js'
 
 export default {
   name: 'MenuBlock',
@@ -94,14 +94,14 @@ export default {
       //   name: category.name,
       // }))
     },
-    subcategories() {
-      return this.activeCategory && this.currentLevel === 'subcategories'
-        ? this.catalogStore.getSubcategoriesByCategory(this.activeCategory).map((subcategory) => ({
-            slug: subcategory,
-            name: categoryNames[subcategory] || subcategory,
-          }))
-        : []
-    },
+    // subcategories() {
+    //   return this.activeCategory && this.currentLevel === 'subcategories'
+    //     ? this.catalogStore.getSubcategoriesByCategory(this.activeCategory).map((subcategory) => ({
+    //         slug: subcategory,
+    //         name: categoryNames[subcategory] || subcategory,
+    //       }))
+    //     : []
+    // },
   },
   methods: {
     closePopup() {
@@ -110,9 +110,9 @@ export default {
       this.currentLevel = 'categories'
     },
     setActiveCategory(category) {
-      if (this.isTablet) {
-        this.currentLevel = 'subcategories' // Переключаем на подкатегории для тач-устройств
-      }
+      // if (this.isTablet) {
+      //   this.currentLevel = 'subcategories' // Переключаем на подкатегории для тач-устройств
+      // }
       this.$emit('update:activeCategory', category)
     },
     goBack() {

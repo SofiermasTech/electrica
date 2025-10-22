@@ -7,14 +7,7 @@
         class="personal-sidebar__nav-item"
         active-class="personal-sidebar__nav-item--active"
       >
-        Профиль
-      </RouterLink>
-      <RouterLink
-        :to="{ name: 'PersonalFavorites' }"
-        class="personal-sidebar__nav-item"
-        active-class="personal-sidebar__nav-item--active"
-      >
-        Избранное
+        Настройки профиля
       </RouterLink>
       <RouterLink
         v-if="authStore.isLoggedIn"
@@ -22,7 +15,14 @@
         class="personal-sidebar__nav-item"
         active-class="personal-sidebar__nav-item--active"
       >
-        Заказы
+        История заказов
+      </RouterLink>
+      <RouterLink
+        :to="{ name: 'PersonalFavorites' }"
+        class="personal-sidebar__nav-item"
+        active-class="personal-sidebar__nav-item--active"
+      >
+        Избранное
       </RouterLink>
     </nav>
     <div class="personal-sidebar__log-out" v-if="authStore.isLoggedIn">
@@ -63,7 +63,7 @@ export default {
   flex-direction: column;
   justify-content: space-between;
 
-     @media screen and (max-width: 720px) {
+  @media screen and (max-width: 720px) {
     height: fit-content;
   }
 
@@ -72,7 +72,7 @@ export default {
     flex-direction: column;
     gap: 2px;
 
-       @media screen and (max-width: 720px) {
+    @media screen and (max-width: 720px) {
       flex-direction: row;
     }
   }
@@ -89,10 +89,14 @@ export default {
       padding: 20px 12px 20px 24px;
     }
 
-        @media screen and (max-width: 720px) {
+    @media screen and (max-width: 720px) {
       flex-grow: 1;
       padding: 12px 20px;
       justify-content: center;
+    }
+
+    @include mobile {
+      padding: 12px;
     }
 
     &--active {
@@ -112,7 +116,7 @@ export default {
     margin-inline: 8px;
     margin-bottom: 16px;
 
-       @media screen and (max-width: 720px) {
+    @media screen and (max-width: 720px) {
       width: calc(100% - (var(--container-padding-y) * 2));
       margin: 0;
       position: absolute;

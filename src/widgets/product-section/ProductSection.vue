@@ -5,6 +5,7 @@
         <div class="product__body-top">
           <h2 class="product__title h2">{{ title }}</h2>
           <SliderArrow
+            v-if="isDesktop"
             :swiper="productSwiper"
             :is-beginning="productIsBeginning"
             :is-end="productIsEnd"
@@ -57,6 +58,7 @@ export default {
       productSwiper: null,
       productIsBeginning: true,
       productIsEnd: false,
+      windowWidth: window.innerWidth,
       productOptions: {
         loop: false,
         slidesPerView: 4,
@@ -97,6 +99,9 @@ export default {
         return this.products.filter((product) => product[this.filterType])
       }
     },
+    isDesktop() {
+      return this.windowWidth >= 768
+    },
   },
   methods: {
     handleToggleFavorite(product) {
@@ -111,6 +116,16 @@ export default {
       this.productIsBeginning = isBeginning
       this.productIsEnd = isEnd
     },
+    updateWindowWidth() {
+      this.windowWidth = window.innerWidth
+    },
+  },
+  mounted() {
+    window.addEventListener('resize', this.updateWindowWidth)
+    this.updateWindowWidth()
+  },
+  beforeUnmount() {
+    window.removeEventListener('resize', this.updateWindowWidth)
   },
   created() {
     this.catalogStore = useCatalogStore()
