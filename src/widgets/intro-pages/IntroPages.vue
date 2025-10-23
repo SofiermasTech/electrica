@@ -14,7 +14,7 @@
         </p>
       </div>
       <div v-if="isCatalogPage" class="intro-pages__img">
-        <img src="@/assets/images/hero-1.png" alt="" />
+        <img v-if="currentCategoryImage" :src="currentCategoryImage" :alt="currentCategory?.name" />
       </div>
     </div>
   </div>
@@ -23,6 +23,11 @@
 <script>
 import BreadcrumbsList from '@widgets/intro-pages/BreadcrumbsList.vue'
 import BaseTimer from '@/shared/ui/BaseTimer.vue'
+import { useCatalogStore } from '@/shared/stores/catalog'
+import lampImg from '@/assets/images/category/categ_lamp.png'
+import rozetkiImg from '@/assets/images/category/categ_rozetki.png'
+import automatImg from '@/assets/images/category/categ_automat.png'
+import cabelsImg from '@/assets/images/category/categ_cabels.png'
 
 export default {
   name: 'IntroPages',
@@ -42,17 +47,34 @@ export default {
   },
   data() {
     return {
-      imagesIntro: [{}],
+      catalogStore: useCatalogStore(),
+      imagesIntro: [
+        {
+          categoryID: '01998741-0b01-73f4-b483-ccf5de1efb08',
+          img: lampImg,
+        },
+        {
+          categoryID: '01998740-f363-7cfa-ad18-4fcd7f957515',
+          img: rozetkiImg,
+        },
+        {
+          categoryID: '01998740-d8c7-783f-975c-b16226417fc3',
+          img: automatImg,
+        },
+        {
+          categoryID: '01998740-bf65-7363-a664-75b299a8cc1c',
+          img: cabelsImg,
+        },
+      ],
     }
   },
   computed: {
     currentRouteTitle() {
-      // Берем последний маршрут из $route.matched
       const lastRoute = this.$route.matched[this.$route.matched.length - 1]
       if (!lastRoute || !lastRoute.meta.breadcrumb) {
         return ''
       }
-      // Проверяем, является ли breadcrumb функцией, и вызываем её с текущим маршрутом
+
       return typeof lastRoute.meta.breadcrumb === 'function'
         ? lastRoute.meta.breadcrumb(this.$route)
         : lastRoute.meta.breadcrumb
@@ -62,6 +84,20 @@ export default {
     },
     isPromoItemPage() {
       return this.$route.path.startsWith('/promo') && !this.$route.path.endsWith('/promo')
+    },
+    currentCategorySlug() {
+      return this.$route.params.category || null
+    },
+    currentCategory() {
+      if (!this.currentCategorySlug) return null
+      return (
+        this.catalogStore.getCategories.find((cat) => cat.slug === this.currentCategorySlug) || null
+      )
+    },
+    currentCategoryImage() {
+      if (!this.currentCategory) return null
+      const imageObj = this.imagesIntro.find((img) => img.categoryID === this.currentCategory.id)
+      return imageObj ? imageObj.img : null
     },
   },
 }
@@ -171,7 +207,6 @@ export default {
     }
 
     img {
-      transform: rotate(-17deg);
       position: absolute;
       right: -5%;
       top: 7%;
@@ -183,9 +218,9 @@ export default {
       }
 
       @include mobile {
-        max-width: 250px;
-        height: 105%;
-        right: -12%;
+        max-width: 300px;
+        height: 100%;
+        right: 0;
       }
     }
   }

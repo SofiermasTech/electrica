@@ -111,6 +111,15 @@ export default {
       this.productSwiper = swiper
       this.productIsBeginning = swiper.isBeginning
       this.productIsEnd = swiper.isEnd
+
+      swiper.on('slideChange', () => {
+        this.productIsBeginning = swiper.isBeginning
+        this.productIsEnd = swiper.isEnd
+      })
+      swiper.on('update', () => {
+        this.productIsBeginning = swiper.isBeginning
+        this.productIsEnd = swiper.isEnd
+      })
     },
     onProductsNavigationUpdate({ isBeginning, isEnd }) {
       this.productIsBeginning = isBeginning

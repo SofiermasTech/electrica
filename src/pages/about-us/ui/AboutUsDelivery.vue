@@ -3,15 +3,11 @@
     <div class="delivery__body container">
       <h2 class="delivery__title h2">Доставляем по&nbsp;России и&nbsp;странам СНГ</h2>
       <div class="delivery__img">
-        <img
-          :src="deliveryMap"
-          :srcset="`${miniMap} 600w, ${deliveryMap} 1105w`"
-          sizes="(max-width: 767px) 100vw, 1105px"
-          alt="Карта доставки"
-          width="1105"
-          height="617"
-          loading="lazy"
-        />
+        <picture>
+          <source media="(max-width: 767px)" :srcset="miniMap" />
+
+          <img :src="deliveryMap" alt="Карта доставки" width="1105" height="617" loading="lazy" />
+        </picture>
       </div>
     </div>
   </section>

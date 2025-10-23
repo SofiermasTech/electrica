@@ -64,7 +64,6 @@ export default {
       return popularCat.slice(0, 5)
     },
   },
-
   methods: {
     selectCategory(title) {
       this.activeCategory = title
