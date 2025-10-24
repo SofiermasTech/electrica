@@ -271,7 +271,7 @@ export default {
     },
     addToCart() {
       const cartStore = useCartStore()
-      cartStore.addToCart(this.product, 1)
+      cartStore.addToCart(this.product.id, 1)
     },
     handleToggleFavorite(product) {
       this.$emit('toggle-favorite', product)

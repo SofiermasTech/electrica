@@ -8,7 +8,7 @@ export const useFavoritesStore = defineStore('favorites', {
   }),
   getters: {
     isFavorite: (state) => (productId) => {
-      console.log(state.favorites)
+      // console.log(state.favorites)
       return (
         Array.isArray(state.favorites) &&
         state.favorites.some((product) => product.product_id === productId)

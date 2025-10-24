@@ -24,7 +24,7 @@ export const usePopupStore = defineStore('popup', {
     },
     hidePopup() {
       // console.log('Hiding popup')
-      console.trace('hidePopup called')
+      // console.trace('hidePopup called')
       this.currentPopupName = null
       this.currentPopupProps = {}
       this.secondaryPopupName = null

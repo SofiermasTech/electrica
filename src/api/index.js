@@ -28,9 +28,9 @@ api.interceptors.request.use(
     if (token && !isPublicEndpoint) {
       config.headers.Authorization = `Bearer ${token}`
 
-      if (import.meta.env.MODE === 'development') {
-        console.log('Adding Authorization header:', config.headers.Authorization)
-      }
+      // if (import.meta.env.MODE === 'development') {
+      //   console.log('Adding Authorization header:', config.headers.Authorization)
+      // }
     } else {
       console.log('No authToken or skipped for:', config.url)
     }
