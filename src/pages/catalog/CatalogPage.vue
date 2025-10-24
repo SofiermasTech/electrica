@@ -3,6 +3,7 @@
     :title="activeCategoryName"
     subtitle="Категории:"
     :products="products"
+    v-model:totalItems="totalItemsValue"
     :categories="categories"
     :activeCategory="activeCategory"
     :category="category"
@@ -34,6 +35,7 @@ export default {
   data() {
     return {
       catalogStore: useCatalogStore(),
+      totalItemsValue: 0,
     }
   },
   computed: {
@@ -50,12 +52,8 @@ export default {
       return category.id || null
     },
     activeCategoryName() {
-       if (this.category) {
-        // const categories = this.catalogStore.getCategories
-        // console.log(this.categories)
-        // console.log(this.category)
+      if (this.category) {
         const category = this.categories.find((c) => c.slug === this.category)
-        // console.log(category.name)
         return category.name || 'Выбранная категория'
       }
       return 'Каталог'
@@ -64,10 +62,8 @@ export default {
       const catalogStore = useCatalogStore()
       if (this.category) {
         const category = this.categories.find((c) => c.slug === this.category)
-        console.log(catalogStore.getProductsByCategory(category.id))
         return catalogStore.getProductsByCategory(category.id)
       }
-      // console.log(catalogStore.getProducts)
       return catalogStore.getProducts
     },
   },
@@ -75,15 +71,25 @@ export default {
     viewMode(newValue) {
       localStorage.setItem('viewMode', newValue)
     },
+    category: {
+      immediate: true,
+      async handler(newSlug) {
+        if (!newSlug) return
+
+        const category = this.categories.find((c) => c.slug === newSlug)
+        if (!category) return
+
+        // ждём ответ сервера
+        const total = await this.catalogStore.getCategoryTotal(category.id)
+        this.totalItemsValue = total
+        console.log('Total items:', total)
+      },
+    },
   },
   methods: {
     handleToggleFavorite(product) {
       this.$emit('toggle-favorite', product)
     },
-  },
-  mounted() {
-    this.catalogStore = useCatalogStore()
-    this.catalogStore.loadProducts()
   },
 }
 </script>

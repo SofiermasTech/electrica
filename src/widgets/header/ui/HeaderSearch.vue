@@ -42,8 +42,8 @@ export default {
   data() {
     return {
       searchQuery: '',
-      catalogStore: null,
-      popupStore: null,
+      catalogStore: useCatalogStore(),
+      popupStore: usePopupStore(),
       windowWidth: window.innerWidth,
       // isOpen: false,
     }
@@ -107,11 +107,11 @@ export default {
   beforeUnmount() {
     window.removeEventListener('resize', this.updateWindowWidth)
   },
-  created() {
-    this.catalogStore = useCatalogStore()
-    this.catalogStore.loadProducts()
-    this.popupStore = usePopupStore()
-  },
+  // created() {
+  //   this.catalogStore = useCatalogStore()
+  //   this.catalogStore.loadProducts()
+  //   this.popupStore = usePopupStore()
+  // },
 }
 </script>
 

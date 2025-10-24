@@ -58,7 +58,7 @@
       >
         <ProductCard
           v-show="!isLoading"
-          v-for="product in paginatedProducts"
+          v-for="product in products"
           :key="product.id"
           :product-id="product.id"
           :is-horizontal="viewMode === 'horizontal'"
@@ -76,7 +76,7 @@
         <p v-if="products.length === 0">Нет результатов по запросу</p>
       </div>
       <BasePagination
-        v-if="products.length > perPage"
+        v-if="showPagination"
         :total-items="totalItems"
         :per-page="perPage"
         :current-page="currentPage"
@@ -132,6 +132,10 @@ export default {
       type: Array,
       required: true,
     },
+    totalItems: {
+      type: Number,
+      required: true,
+    },
     categories: {
       type: Array,
       default: () => [],
@@ -149,7 +153,7 @@ export default {
       default: null,
     },
   },
-  emits: ['toggleFavorite'],
+  emits: ['toggleFavorite', 'update:totalItems'],
   data() {
     return {
       popupStore: usePopupStore(),
@@ -160,7 +164,7 @@ export default {
       windowWidth: window.innerWidth,
       isPopupVisible: false,
       perPage: 6,
-      totalItems: 0,
+      offset: 0,
       currentPage: 1,
     }
   },
@@ -168,10 +172,9 @@ export default {
     isLoading() {
       return this.catalogStore.isLoading
     },
-    paginatedProducts() {
-      const start = (this.currentPage - 1) * this.perPage
-      const end = start + this.perPage
-      return this.products.slice(start, end)
+    showPagination() {
+      // console.log(this.totalItems)
+      return this.totalItems > this.perPage
     },
   },
   watch: {
@@ -227,6 +230,8 @@ export default {
         sortOrder = null
       }
 
+      this.offset = (this.currentPage - 1) * this.perPage
+
       try {
         await this.catalogStore.loadFilteredProducts({
           ...this.appliedFilters,
@@ -234,13 +239,33 @@ export default {
           categoryIds: currentCat ? [currentCat.id] : [],
           sortBy,
           sortOrder,
-          page: this.currentPage,
+          offset: this.offset,
           limit: this.perPage,
         })
+        // console.log('Total Items:', this.products.length)
 
-        this.totalItems = this.products.length
+        // const total = await this.catalogStore.getCategoryTotal(currentCat.id, this.appliedFilters)
+        // this.$emit('update:totalItems', total)
+        // const newTotal = this.products.length
+        // this.catalogStore.categoryTotals = newTotal
+
+        // // 🔹 Эмитим в родителя
+        // this.$emit('update:totalItems', newTotal)
         // console.log('Total Items:', this.totalItems)
         // console.log('Applied Filters:', this.appliedFilters)
+
+        let total
+
+        if (currentCat) {
+          // одна категория (каталог)
+          total = await this.catalogStore.getCategoryTotal(currentCat.id, this.appliedFilters)
+        } else {
+          // несколько категорий (поиск)
+          const categoryIds = this.categories.map((c) => c.id)
+          total = await this.catalogStore.getCategoriesTotal(categoryIds, this.appliedFilters)
+        }
+
+        this.$emit('update:totalItems', total)
       } catch (error) {
         console.error('Error loading products:', error)
       } finally {

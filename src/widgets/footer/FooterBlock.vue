@@ -1,6 +1,6 @@
 <template>
   <footer class="footer">
-    <div class="footer__top-line">
+    <!-- <div class="footer__top-line">
       <Vue3Marquee
         v-if="isMobile"
         :clone="true"
@@ -19,24 +19,24 @@
           <span></span>
         </li>
       </ul>
-    </div>
+    </div> -->
     <div class="footer__center">
       <div class="container">
         <div class="footer__content">
           <div class="footer__content-left">
             <div class="footer__office">
-              <p class="footer__office-text">Офис продаж</p>
+              <p class="footer__office-text">Время консультаций<br />и обработки заказов</p>
               <address class="footer__office-address">
-                <p>Краснодар, ул. Солнечная, д. 4/Б, пом. 14/1</p>
-                <time datetime="T10:00-18:00">Пн-Пт: 10:00 - 18:00</time>
-                <time datetime="T10:00-16:00">Сб-Вс: 10:00 - 16:00</time>
+                <!-- <p>Краснодар, ул. Солнечная, д. 4/Б, пом. 14/1</p> -->
+                <time datetime="T09:00-18:00">Ежедневно: 09:00 - 18:00</time>
+                <!-- <time datetime="T10:00-16:00">Сб-Вс: 10:00 - 16:00</time> -->
               </address>
             </div>
             <div class="footer__contacts">
-              <a class="footer__contact-tel" href="tel:+78612125445">+7 (861) 212-54-45</a>
-              <a class="footer__contact-mail" href="mailto:sales@ingsystemyuga.ru"
-                >sales@ingsystemyuga.ru</a
-              >
+              <a class="footer__contact-tel" href="tel:+79604822873">+7 (960) 482-28-73</a>
+              <a class="footer__contact-mail" href="mailto:provodokstore@mail.ru">
+                provodokstore@mail.ru
+              </a>
             </div>
           </div>
           <div class="footer__content-right">
@@ -82,7 +82,7 @@
     <div class="footer__bottom">
       <div class="container">
         <div class="footer__bottom-content">
-          <p class="footer__copyright-text">Copyright © ЮГ КАБЕЛЬ</p>
+          <p class="footer__copyright-text">Copyright © provodok</p>
           <a class="footer__copyright-link" href="/privacy.html" target="_blank">
             Политика конфиденциальности
           </a>
@@ -103,11 +103,11 @@
   </footer>
 </template>
 <script>
-import { Vue3Marquee } from 'vue3-marquee'
+// import { Vue3Marquee } from 'vue3-marquee'
 
 export default {
   components: {
-    Vue3Marquee,
+    // Vue3Marquee,
   },
   data() {
     return {

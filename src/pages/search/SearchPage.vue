@@ -3,6 +3,7 @@
     :title="filteredSearchProducts.length > 0 ? 'Результат поиска' : 'Нет результатов по запросу'"
     subtitle="Найдено в категориях:"
     :products="searchProducts"
+    v-model:totalItems="totalItemsValue"
     :categories="categories"
     :activeCategory="activeCategory"
     :category="category"
@@ -32,9 +33,10 @@ export default {
     return {
       catalogStore: useCatalogStore(),
       activeCategory: null,
-      appliedFilters: {},
+      totalItemsValue: 0,
     }
   },
+
   computed: {
     searchQuery() {
       return decodeURIComponent(this.$route.query.query || '')
@@ -48,12 +50,10 @@ export default {
     },
     categories() {
       let products = this.searchProducts
-      // console.log(this.searchProducts)
       const categoryIds = [...new Set(products.map((product) => product.categoryId))]
       const allCategories = this.catalogStore.getCategories || []
       const matchedCategories = allCategories.filter((cat) => categoryIds.includes(cat.id))
-      // console.log(categoryIds)
-      // console.log(matchedCategories)
+
       return matchedCategories.map((category) => ({
         ...category,
         to: `/search/${category.slug}?query=${encodeURIComponent(this.searchQuery)}`,
@@ -61,9 +61,6 @@ export default {
     },
     filteredSearchProducts() {
       let products = [...this.searchProducts]
-      // console.log(products)
-      // console.log(this.activeCategory)
-      // console.log(this.category)
       if (this.activeCategory) {
         products = products.filter((product) => product.categoryId === this.activeCategory)
       }
@@ -71,20 +68,35 @@ export default {
       return products
     },
   },
+  watch: {
+    async searchQuery() {
+      await this.updateSearchTotals()
+    },
+  },
   methods: {
     handleToggleFavorite(product) {
       this.$emit('toggle-favorite', product)
     },
-    handleApplyFilters(filters) {
-    this.appliedFilters = { ...filters }
-  },
+     async updateSearchTotals() {
+      const categoryIds = this.categories.map((c) => c.id)
 
+      if (categoryIds.length === 0) {
+        this.totalItemsValue = 0
+        return
+      }
+
+      const total = await this.catalogStore.getCategoriesTotal(categoryIds)
+      this.totalItemsValue = total
+    },
   },
   async created() {
-    await this.catalogStore.loadProducts()
     if (this.category) {
       this.activeCategory = this.category
     }
+
+    this.$nextTick(async () => {
+      await this.updateSearchTotals()
+    })
   },
 }
 </script>

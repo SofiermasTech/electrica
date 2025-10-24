@@ -27,8 +27,7 @@
           <h2 class="hero__block-title">О нас</h2>
           <div class="hero__block-bottom">
             <div class="hero__block-text">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-              incididunt ut
+              Ваш надежный поставщик электротоваров — современное оборудование для дома и бизнеса
             </div>
             <div class="hero__block-arrow">
               <BaseIcon name="ArrowUpRightIcon" />
@@ -44,8 +43,8 @@
           <h2 class="hero__block-title">Доставка и оплата</h2>
           <div class="hero__block-bottom">
             <div class="hero__block-text">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-              incididunt ut
+              Быстрая доставка по всей России, удобные способы оплаты и грамотная консультация на
+              каждом этапе заказа
             </div>
             <div class="hero__block-arrow">
               <BaseIcon name="ArrowUpRightIcon" />
@@ -61,8 +60,8 @@
           <h2 class="hero__block-title">Контакты</h2>
           <div class="hero__block-bottom">
             <div class="hero__block-text">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-              incididunt ut
+              Свяжитесь с нами для консультации, оформления заказа или индивидуального подбора
+              электрики под ваши задачи
             </div>
             <div class="hero__block-arrow">
               <BaseIcon name="ArrowUpRightIcon" />
@@ -78,8 +77,8 @@
           <h2 class="hero__block-title">FAQ</h2>
           <div class="hero__block-bottom">
             <div class="hero__block-text">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-              incididunt ut
+              Ответы на самые частые вопросы по выбору, оплате и доставке электротоваров — просто и
+              понятно
             </div>
             <div class="hero__block-arrow">
               <BaseIcon name="ArrowUpRightIcon" />

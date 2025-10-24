@@ -6,13 +6,12 @@
     </div>
     <!-- <div class="about-us__body"> -->
     <article class="about-us__content">
-      <h3 class="about-us__title">Онлайн-магазин с&nbsp;полным спектром инженерных услуг</h3>
+      <h3 class="about-us__title">Интернет магазин электротехнической продукции</h3>
       <h4 class="about-us__subtitle">Миссия</h4>
       <p class="about-us__text">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-        Labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitation ullamco
-        Laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
-        reprehenderit in voluptate velit esse cillum dolore eu
+        Обеспечение удобства в приобретении качественных электротоваров бытового и промышленного
+        применения, оптом и в розницу. Подбор оборудования и профессиональная консультация,
+        обеспечение поддержки на каждом этапе сделки.
       </p>
       <RouterLink to="/about-us" class="about-us__link base-button"
         ><span>Больше о нас</span></RouterLink

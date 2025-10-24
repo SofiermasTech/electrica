@@ -4,19 +4,16 @@
     <div class="contacts-page__content container">
       <div class="contacts-page__info">
         <div class="contacts-page__text">
-          <div class="contacts-page__text-item">
+          <!-- <div class="contacts-page__text-item">
             <p>Основной адрес</p>
             <address>Краснодар, ул. Солнечная, д. 4/Б, пом. 14/1</address>
           </div>
           <div class="contacts-page__text-item">
             <p>Склад</p>
             <address>Краснодар, ул. Солнечная, д. 4/Б, пом. 14/1</address>
-          </div>
+          </div> -->
           <div class="contacts-page__text-item">
-            <p>Время работы</p>
-            <span>
-              Ежедневно с <time datetime="9:00">9:00</time> по <time datetime="18:00">18:00</time>
-            </span>
+            <p>Время консультаций и обработки заказов</p>
             <span>
               Ежедневно с <time datetime="9:00">9:00</time> по <time datetime="18:00">18:00</time>
             </span>
@@ -25,16 +22,15 @@
         <div class="contacts-page__text">
           <div class="contacts-page__text-item">
             <p>Телефон для связи</p>
-            <a href="tel:+78612125445">+7 (861) 212-54-45</a>
-            <a href="tel:+78612125445">+7 (861) 212-54-45</a>
+            <a href="tel:+79604822873">+7 (960) 482-28-73</a>
           </div>
           <div class="contacts-page__text-item">
             <p>Отдел продаж</p>
-            <a href="mailto:sales@ingsystemyuga.ru">sales@ingsystemyuga.ru</a>
+            <a href="mailto:provodokstore@mail.ru">provodokstore@mail.ru</a>
           </div>
         </div>
       </div>
-      <BaseMapBlock class="contacts-page__map"/>
+      <BaseMapBlock class="contacts-page__map" />
     </div>
   </section>
   <CallbackSection />

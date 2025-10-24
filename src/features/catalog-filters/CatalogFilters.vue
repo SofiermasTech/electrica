@@ -218,14 +218,17 @@ export default {
       // console.log(result)
       return result
     },
+    // maxPrice() {
+    //   const products =
+    //     this.products && this.products.length > 0 ? this.products : this.catalogStore.getProducts
+    //   if (!products || !Array.isArray(products) || products.length === 0) {
+    //     return null
+    //   }
+    //   const max = Math.max(...products.map((product) => product.price))
+    //   return isFinite(max) ? max : null
+    // },
     maxPrice() {
-      const products =
-        this.products && this.products.length > 0 ? this.products : this.catalogStore.getProducts
-      if (!products || !Array.isArray(products) || products.length === 0) {
-        return null
-      }
-      const max = Math.max(...products.map((product) => product.price))
-      return isFinite(max) ? max : null
+      return this.catalogStore.currentMaxPrice
     },
   },
   watch: {
@@ -299,7 +302,6 @@ export default {
         })
       }
 
-      // this.selectedSubcategories = []
       this.priceFrom = null
       this.priceTo = null
       this.$emit('apply-filters', {
@@ -308,7 +310,7 @@ export default {
         priceTo: null,
         dynamicFilters: {},
       })
-      this.catalogStore.loadProducts()
+      // this.catalogStore.loadProducts()
     },
     closePopup() {
       this.$emit('close')

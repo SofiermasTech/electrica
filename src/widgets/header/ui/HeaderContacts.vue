@@ -18,8 +18,8 @@
     <Transition>
       <div class="contacts__email" v-if="this.popupStore.currentPopupName === 'ContactEmail'">
         <span class="contacts__email-title">Электронная почта</span>
-        <a class="contacts__email-link" href="mailto:sales@ingsystemyuga.ru"
-          >sales@ingsystemyuga.ru</a
+        <a class="contacts__email-link" href="mailto:provodokstore@mail.ru"
+          >provodokstore@mail.ru</a
         >
       </div>
     </Transition>

@@ -6,9 +6,11 @@ export const useCatalogStore = defineStore('catalog', {
   state: () => ({
     products: [],
     categories: [],
+    maxPrice: null,
     isLoading: false,
     newProducts: [],
     resetFilters: false,
+    categoryTotals: 0,
   }),
   actions: {
     async loadProducts() {
@@ -42,7 +44,7 @@ export const useCatalogStore = defineStore('catalog', {
       try {
         const response = await api.get('api/categories')
         const rawCategories = Array.isArray(response.data) ? response.data : []
-        // console.log('[CatalogStore] Categories loaded:', response.data)
+
         this.categories =
           rawCategories.length > 0
             ? rawCategories.map((category) => ({
@@ -57,28 +59,65 @@ export const useCatalogStore = defineStore('catalog', {
         this.isLoading = false
       }
     },
+    async getCategoryTotal(categoryId, filters = {}) {
+      try {
+        const params = {
+          'categoryIds[]': categoryId,
+          ...filters,
+        }
+
+        const response = await api.get('/api/products/total', { params })
+
+        const maxPriceData = await this.getMaxPrice(categoryId)
+        this.maxPrice = maxPriceData || ''
+
+        return response.data.total || 0
+      } catch (error) {
+        console.error('Ошибка при получении общего количества товаров:', error)
+        return 0
+      }
+    },
+    async getCategoriesTotal(categoryIds = [], filters = {}) {
+      try {
+        const params = {
+          ...filters,
+        }
+
+        if (Array.isArray(categoryIds) && categoryIds.length > 0) {
+          categoryIds.forEach((id) => {
+            params['categoryIds[]'] = params['categoryIds[]'] || []
+            params['categoryIds[]'].push(id)
+          })
+        }
+
+        const response = await api.get('/api/products/total', { params })
+
+        return response.data.total || 0
+      } catch (error) {
+        console.error('Ошибка при получении общего количества товаров категорий:', error)
+        return 0
+      }
+    },
+    async getMaxPrice(categoryId) {
+      const response = await api.get('/api/products/max-price', {
+        params: {
+          'categoryIds[]': categoryId,
+        },
+      })
+      return response.data.maxPrice
+    },
     async loadFilteredProducts({ sortBy, sortOrder, ...filters }) {
       this.isLoading = true
       const params = { ...filters }
 
-      console.log(filters)
-      //  Поиск
       if (filters.searchTerm) {
         params.searchTerm = filters.searchTerm
       }
 
-      // Категории
-      if (filters.categoryIds && filters.categoryIds.length > 0) {
-        params['categoryIds[]'] = filters.categoryIds
-      }
-      // console.log(filters.categoryIds)
-      // Бренды
       if (filters.brands && filters.brands.length > 0) {
         params.brands = filters.brands
-        // console.log(filters.brands)
       }
 
-      // Диапазон цен
       if (typeof filters.priceFrom === 'number' && filters.priceFrom >= 0) {
         params['priceFrom'] = filters.priceFrom
       }
@@ -91,7 +130,6 @@ export const useCatalogStore = defineStore('catalog', {
         Object.entries(filters.dynamicFilters).forEach(([key, value]) => {
           if (Array.isArray(value)) {
             value.forEach((v) => {
-              // теперь добавляем каждое значение отдельно
               if (!params[`dynamicFilters[${key}][]`]) {
                 params[`dynamicFilters[${key}][]`] = []
               }
@@ -106,20 +144,15 @@ export const useCatalogStore = defineStore('catalog', {
       if (sortBy) params.sortBy = sortBy
       if (sortOrder) params.sortOrder = sortOrder
 
-      params.page = filters.page || 1
+      params.offset = filters.offset || 0
       params.limit = filters.limit || 15
 
-      // console.log(params)
       try {
         const response = await api.get('api/products', { params })
         this.products = response.data.products || []
-
-        // console.log(this.products)
-        // console.log(this.totalItems)
       } catch (error) {
         console.error('Error loading filtered products:', error)
         this.products = []
-        // this.totalItems = 0
       } finally {
         this.isLoading = false
       }
@@ -129,23 +162,13 @@ export const useCatalogStore = defineStore('catalog', {
     },
   },
   getters: {
-    getProducts(state) {
-      // console.log(state.products)
-      return state.products
-    },
+    getProducts: (state) => state.products,
     getProductById: (state) => (id) => {
       return state.products.find((product) => product.id === id)
     },
-    // Уникальные категории
-    getCategories(state) {
-      // console.log(state.categories)
-      return state.categories
-    },
-    getNewProducts(state) {
-      console.log(state.newProducts)
-      return state.newProducts
-    },
-    // Товары по категории
+    getCategories: (state) => state.categories,
+    currentMaxPrice: (state) => state.maxPrice,
+    getNewProducts: (state) => state.newProducts,
     getProductsByCategory: (state) => (category) => {
       return state.products.filter((product) => product.categoryId === category)
     },
