@@ -1,7 +1,7 @@
 <template>
   <div class="main-about-us">
     <AboutUsHero />
-    <TeamBlock />
+    <!-- <TeamBlock /> -->
     <AboutUsOffer />
     <div class="main-about-us__line">
       <div class="main-about-us__line-inner container"></div>
@@ -16,7 +16,7 @@
 
 <script>
 import AboutUsHero from '@/pages/about-us/ui/AboutUsHero.vue'
-import TeamBlock from '@/pages/about-us/ui/TeamBlock.vue'
+// import TeamBlock from '@/pages/about-us/ui/TeamBlock.vue'
 import AboutUsOffer from '@/pages/about-us/ui/AboutUsOffer.vue'
 import AboutUsDelivery from '@/pages/about-us/ui/AboutUsDelivery.vue'
 import AboutUsReviews from '@/pages/about-us/ui/AboutUsReviews.vue'
@@ -26,7 +26,7 @@ export default {
   name: 'AboutUsPage',
   components: {
     AboutUsHero,
-    TeamBlock,
+    // TeamBlock,
     AboutUsOffer,
     AboutUsDelivery,
     AboutUsReviews,

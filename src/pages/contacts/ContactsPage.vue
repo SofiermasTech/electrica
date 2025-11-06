@@ -15,7 +15,7 @@
           <div class="contacts-page__text-item">
             <p>Время консультаций и обработки заказов</p>
             <span>
-              Ежедневно с <time datetime="9:00">9:00</time> по <time datetime="18:00">18:00</time>
+              Пн-Пт с <time datetime="9:00">9:00</time> по <time datetime="18:00">18:00</time>
             </span>
           </div>
         </div>
@@ -30,7 +30,7 @@
           </div>
         </div>
       </div>
-      <BaseMapBlock class="contacts-page__map" />
+      <!-- <BaseMapBlock class="contacts-page__map" /> -->
     </div>
   </section>
   <CallbackSection />
@@ -40,14 +40,14 @@
 import IntroPages from '@widgets/intro-pages/IntroPages.vue'
 import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
 
-import BaseMapBlock from '@/shared/ui/BaseMapBlock.vue'
+// import BaseMapBlock from '@/shared/ui/BaseMapBlock.vue'
 
 export default {
   name: 'SearchPage',
   components: {
     IntroPages,
     CallbackSection,
-    BaseMapBlock,
+    // BaseMapBlock,
   },
 }
 </script>
@@ -62,6 +62,7 @@ export default {
   gap: clamp(30px, 3.5vw, 70px);
 
   &__content {
+    margin-bottom: var(--section-offset);
     display: flex;
     flex-direction: column;
     gap: clamp(50px, 5vw, 100px);

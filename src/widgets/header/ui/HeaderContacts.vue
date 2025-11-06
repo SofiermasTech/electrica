@@ -2,7 +2,7 @@
   <div class="contacts" :class="{ open: this.popupStore.currentPopupName !== null }">
     <div class="contacts__tel">
       <div class="contacts__tel-number" @click="toggleEmail">
-        <p>+7 (861) 212-54-45</p>
+        <p>+7 (960) 482-28-73</p>
         <span
           class="contacts__tel-arrow"
           :class="{ open: this.popupStore.currentPopupName === 'ContactEmail' }"

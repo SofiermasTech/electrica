@@ -23,7 +23,7 @@ import ConfirmationPage from '@/pages/confirmation/ConfirmationPage.vue'
 import ResetPasswordPage from '@/pages/reset-password/ResetPasswordPage.vue'
 import ErrorPage from '@/pages/error/ErrorPage.vue'
 // import { toSlug } from '@/shared/config/categoryNames.js'
-import { categoryNames } from '@/shared/config/categoryNames.js'
+// import { categoryNames } from '@/shared/config/categoryNames.js'
 
 const routes = [
   {
@@ -59,29 +59,29 @@ const routes = [
       },
     },
   },
-  {
-    path: '/catalog/:category/:subcategory',
-    name: 'CatalogSubcategory',
-    component: CatalogPage,
-    props: true,
-    meta: {
-      breadcrumb: (route) => {
-        return categoryNames[route.params.subcategory] || route.params.subcategory || 'Подкатегория'
-      },
-      parentRoute: {
-        path: '/catalog/:category',
-        name: 'CatalogCategory',
-        breadcrumb: (route) => {
-          return categoryNames[route.params.category] || route.params.category || 'Категория'
-        },
-        parentRoute: {
-          path: '/catalog',
-          name: 'CatalogPage',
-          breadcrumb: 'Каталог',
-        },
-      },
-    },
-  },
+  // {
+  //   path: '/catalog/:category/:subcategory',
+  //   name: 'CatalogSubcategory',
+  //   component: CatalogPage,
+  //   props: true,
+  //   meta: {
+  //     breadcrumb: (route) => {
+  //       return categoryNames[route.params.subcategory] || route.params.subcategory || 'Подкатегория'
+  //     },
+  //     parentRoute: {
+  //       path: '/catalog/:category',
+  //       name: 'CatalogCategory',
+  //       breadcrumb: (route) => {
+  //         return categoryNames[route.params.category] || route.params.category || 'Категория'
+  //       },
+  //       parentRoute: {
+  //         path: '/catalog',
+  //         name: 'CatalogPage',
+  //         breadcrumb: 'Каталог',
+  //       },
+  //     },
+  //   },
+  // },
   {
     path: '/product/:id',
     name: 'ProductPage',

@@ -1,15 +1,3 @@
-export const categoryNames = {
-  // 'Кабели и провода': 'cables-and-wires',
-  'cables-and-wires': 'Кабели и провода',
-  'light-bulbs': 'Лампочки',
-  chandelier: 'Люстры',
-  cables: 'Кабели',
-  'electrical-panels': 'Электрощиты',
-  automation: 'Автоматика',
-  'warm-floor': 'Теплый пол',
-}
-
-// utils/routeTranslation.js
 export function toSlug(name) {
   return name
     .toLowerCase()

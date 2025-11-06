@@ -42,36 +42,19 @@
           <div class="footer__content-right">
             <nav class="footer__nav">
               <div class="footer__nav-wrapper">
-                <p class="footer__nav-title">Заголовок</p>
+                <p class="footer__nav-title">Каталог товаров</p>
                 <ul class="footer__nav-list">
-                  <li class="footer__nav-item"><a href="">Ссылка 1 Ссылка 1</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 2</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 3</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 4</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 5</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 6</a></li>
+                  <li v-for="cat in categories" :key="cat" class="footer__nav-item">
+                    <RouterLink :to="`/catalog/${cat.slug}`">{{ cat.name }}</RouterLink>
+                  </li>
                 </ul>
               </div>
               <div class="footer__nav-wrapper">
-                <p class="footer__nav-title">Заголовок</p>
+                <p class="footer__nav-title">Основные разделы</p>
                 <ul class="footer__nav-list">
-                  <li class="footer__nav-item"><a href="">Ссылка 1 Ссылка 1</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 2</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 3</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 4</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 5</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 6</a></li>
-                </ul>
-              </div>
-              <div class="footer__nav-wrapper">
-                <p class="footer__nav-title">Заголовок</p>
-                <ul class="footer__nav-list">
-                  <li class="footer__nav-item"><a href="">Ссылка 1 Ссылка 1</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 2</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 3</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 4</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 5</a></li>
-                  <li class="footer__nav-item"><a href="">Ссылка 6</a></li>
+                  <li class="footer__nav-item" v-for="link in navLinks" :key="link.key">
+                    <RouterLink :to="link.path">{{ link.name }}</RouterLink>
+                  </li>
                 </ul>
               </div>
             </nav>
@@ -102,7 +85,10 @@
     </div>
   </footer>
 </template>
+
 <script>
+import { useCatalogStore } from '@/shared/stores/catalog.js'
+import { navLinks } from '@/shared/config/navLinks.js'
 // import { Vue3Marquee } from 'vue3-marquee'
 
 export default {
@@ -111,6 +97,7 @@ export default {
   },
   data() {
     return {
+      catalogStore: useCatalogStore(),
       isMobile: window.innerWidth <= 730,
       items: [
         { text: '7 лет на рынке' },
@@ -119,6 +106,15 @@ export default {
         { text: 'Гарантия и собственный сервисный центр' },
       ],
     }
+  },
+  computed: {
+    categories() {
+      console.log(this.catalogStore.getCategories)
+      return this.catalogStore.getCategories
+    },
+    navLinks() {
+      return navLinks
+    },
   },
   methods: {
     handleResize() {
@@ -344,6 +340,7 @@ export default {
   &__nav-list {
     display: flex;
     flex-direction: column;
+    flex-wrap: wrap;
     gap: 15px;
   }
 
