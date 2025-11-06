@@ -30,7 +30,19 @@
       @focus="handleFocus"
       @blur="handleBlur"
     />
-    <input
+    <div v-if="type === 'checkbox'" class="checkbox-wrapper">
+      <input
+        class="base-input base-input--checkbox"
+        type="checkbox"
+        :required="required"
+        :name="name"
+        :checked="modelValue"
+        @change="($emit('update:modelValue', $event.target.checked), $emit('change', $event))"
+      />
+      <span class="custom-checkbox"></span>
+      <slot name="label"></slot>
+    </div>
+    <!-- <input
       v-if="type === 'checkbox'"
       class="base-input base-input--checkbox"
       type="checkbox"
@@ -39,7 +51,7 @@
       :checked="modelValue"
       @change="($emit('update:modelValue', $event.target.checked), $emit('change', $event))"
       :class="{ error: error }"
-    />
+    /> -->
     <textarea
       v-if="type === 'textarea'"
       class="base-input base-input--textarea"
@@ -49,7 +61,7 @@
       @input="$emit('update:modelValue', $event.target.value)"
       :class="{ error: error }"
     ></textarea>
-    <slot v-if="type === 'checkbox' || type === 'radio'" name="label"></slot>
+    <slot v-if="type === 'radio'" name="label"></slot>
     <span v-if="error" class="base-input__error">{{ error }}</span>
     <!-- Кнопка редактирования/сохранения -->
     <button
@@ -358,6 +370,63 @@ export default {
         height: 16px;
       }
     }
+  }
+}
+
+.checkbox-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+
+  .base-input--checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .custom-checkbox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--blue-300);
+    border-radius: 4px;
+    background-color: transparent;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      mask: url('@/assets/images/btn-edit-check.svg') no-repeat center;
+      -webkit-mask: url('@/assets/images/btn-edit-check.svg') no-repeat center;
+      background-color: var(--white);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+  }
+
+  input:checked + .custom-checkbox::after {
+    opacity: 1;
+  }
+
+  input:checked + .custom-checkbox {
+    border-color: var(--blue);
+    background-color: var(--blue);
+  }
+
+  &:hover .custom-checkbox {
+    border-color: var(--blue);
+  }
+
+  p {
+    margin: 0;
+    color: var(--grey-200);
+    @include fluid-text(16, 12);
   }
 }
 </style>

@@ -58,8 +58,8 @@
         </div>
       </fieldset>
       <fieldset class="order-form__fieldset">
-        <legend class="order-form__title">Способ доставки</legend>
-        <div class="order-form__wrapper order-form__wrapper--delivery">
+        <legend class="order-form__title">Адрес доставки</legend>
+        <!-- <div class="order-form__wrapper order-form__wrapper--delivery">
           <base-input
             type="radio"
             name="delivery"
@@ -86,8 +86,8 @@
           <span v-if="errors.isSelfDelivery" class="base-input__error">{{
             errors.isSelfDelivery
           }}</span>
-        </div>
-        <div class="order-form__wrapper" v-if="form.isSelfDelivery === 'delivery'">
+        </div> -->
+        <div class="order-form__wrapper">
           <BaseInput
             type="text"
             placeholder="Город доставки"
@@ -151,7 +151,7 @@ export default {
         isLegal: false,
         inn: '',
         comments: '',
-        isSelfDelivery: null,
+        // isSelfDelivery: null,
         city: '',
         address: '',
         consent: false,
@@ -163,7 +163,7 @@ export default {
         phone: '',
         isLegal: '',
         inn: '',
-        isSelfDelivery: '',
+        // isSelfDelivery: '',
         comments: '',
         consent: '',
         city: '',
@@ -217,20 +217,20 @@ export default {
           else if (this.form.isLegal && (!/^\+?\d{12,}$/.test(this.form.inn.replace(/\D/g, ''))))
             this.errors.inn = 'ИНН не может быть больше 12 символов'
           break
-        case 'isSelfDelivery':
-          if (this.form.isSelfDelivery === null)
-            this.errors.isSelfDelivery = 'Выберите способ доставки'
-          break
+        // case 'isSelfDelivery':
+        //   if (this.form.isSelfDelivery === null)
+        //     this.errors.isSelfDelivery = 'Выберите способ доставки'
+        //   break
         case 'city':
-          if (this.form.deliveryMethod === 'delivery' && !this.form.city.trim())
+          if (!this.form.city.trim())
             this.errors.city = 'Введите город доставки'
-          else if (this.form.deliveryMethod === 'delivery' && this.form.city.length < 2)
+          else if (this.form.city.length < 2)
             this.errors.city = 'Город должен содержать минимум 2 символа'
           break
         case 'address':
-          if (this.form.deliveryMethod === 'delivery' && !this.form.address.trim())
+          if (!this.form.address.trim())
             this.errors.address = 'Введите адрес доставки'
-          else if (this.form.deliveryMethod === 'delivery' && this.form.address.length < 5)
+          else if (this.form.address.length < 5)
             this.errors.address = 'Адрес должен содержать минимум 5 символов'
           break
         case 'consent':
@@ -246,7 +246,7 @@ export default {
       this.validateField('isLegal')
       this.validateField('inn')
       this.validateField('legalAddress')
-      this.validateField('isSelfDelivery')
+      // this.validateField('isSelfDelivery')
       this.validateField('consent')
       this.validateField('comments')
       this.validateField('city')
@@ -263,9 +263,9 @@ export default {
           phone: this.form.phone,
           inn: this.form.isLegal ? this.form.inn : null,
           comments: this.form.comments || null,
-          isSelfDelivery: this.form.isSelfDelivery === 'self',
-          city: this.form.isSelfDelivery === 'self' ? null : this.form.city,
-          address: this.form.isSelfDelivery === 'self' ? null : this.form.address,
+          // isSelfDelivery: this.form.isSelfDelivery === 'self',
+          city: this.form.city,
+          address: this.form.address,
         }
         try {
           console.log('Отправка данных:', orderData)
@@ -297,7 +297,7 @@ export default {
         inn: '',
         city: '',
         address: '',
-        isSelfDelivery: '',
+        // isSelfDelivery: '',
         comments: '',
         consent: '',
       }
@@ -310,7 +310,7 @@ export default {
         inn: '',
         city: '',
         address: '',
-        isSelfDelivery: null,
+        // isSelfDelivery: null,
         comments: '',
         consent: false,
       }

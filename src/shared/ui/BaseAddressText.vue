@@ -1,12 +1,12 @@
 <template>
   <address class="header-address">
-    <p class="header-address__wrap">
+    <!-- <p class="header-address__wrap">
       <span class="header-address__icon">
         <BaseIcon name="LocationIcon" />
       </span>
       <span>Краснодар, ул. Солнечная, д. 4/Б, пом. 14/1</span>
-    </p>
-    <time datetime="T10:00-18:00">Ежедневно с 9:00 по 18:00</time>
+    </p> -->
+    <time datetime="T10:00-18:00">Пн-Пт: с 9:00 по 18:00</time>
   </address>
 </template>
 

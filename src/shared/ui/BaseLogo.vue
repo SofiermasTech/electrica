@@ -1,7 +1,7 @@
 <template>
   <RouterLink to="/" class="logo">
     <div class="logo__wrapper">
-      <img class="logo__img" src="@/assets/images/logo-app.svg" alt="" width="147" height="56" />
+      <img class="logo__img" src="@/assets/images/logo-app.svg" alt="" width="138" height="23" />
     </div>
   </RouterLink>
 </template>
@@ -36,7 +36,7 @@
     justify-content: center;
   }
   &__img {
-    width: 70%;
+    width: 80%;
     object-fit: contain;
     object-position: center;
 

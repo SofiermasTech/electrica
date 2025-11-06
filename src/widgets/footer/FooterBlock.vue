@@ -28,7 +28,7 @@
               <p class="footer__office-text">Время консультаций<br />и обработки заказов</p>
               <address class="footer__office-address">
                 <!-- <p>Краснодар, ул. Солнечная, д. 4/Б, пом. 14/1</p> -->
-                <time datetime="T09:00-18:00">Ежедневно: 09:00 - 18:00</time>
+                <time datetime="T09:00-18:00">Пн-Пт: с 09:00 - 18:00</time>
                 <!-- <time datetime="T10:00-16:00">Сб-Вс: 10:00 - 16:00</time> -->
               </address>
             </div>
