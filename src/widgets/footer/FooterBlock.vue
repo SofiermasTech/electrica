@@ -28,14 +28,14 @@
               <p class="footer__office-text">Время консультаций<br />и обработки заказов</p>
               <address class="footer__office-address">
                 <!-- <p>Краснодар, ул. Солнечная, д. 4/Б, пом. 14/1</p> -->
-                <time datetime="T09:00-18:00">Пн-Пт: с 09:00 - 18:00</time>
+                <time :datetime="`${contactDataTime}`">{{ contactHours }}</time>
                 <!-- <time datetime="T10:00-16:00">Сб-Вс: 10:00 - 16:00</time> -->
               </address>
             </div>
             <div class="footer__contacts">
-              <a class="footer__contact-tel" href="tel:+79604822873">+7 (960) 482-28-73</a>
-              <a class="footer__contact-mail" href="mailto:provodokstore@mail.ru">
-                provodokstore@mail.ru
+              <a class="footer__contact-tel" :href="`tel:${contactNumber}`">{{ contactNumber }}</a>
+              <a class="footer__contact-mail" :href="`mailto:${contactEmail}`">
+                {{ contactEmail }}
               </a>
             </div>
           </div>
@@ -66,9 +66,9 @@
       <div class="container">
         <div class="footer__bottom-content">
           <p class="footer__copyright-text">Copyright © provodok</p>
-          <a class="footer__copyright-link" href="/privacy.html" target="_blank">
+          <RouterLink class="footer__copyright-link" to="/privacy">
             Политика конфиденциальности
-          </a>
+          </RouterLink>
           <div class="footer__leadstudio">
             <p class="footer__leadstudio-text">Разработка</p>
             <a href="https://lead-studio.pro/" target="_blank">
@@ -89,6 +89,12 @@
 <script>
 import { useCatalogStore } from '@/shared/stores/catalog.js'
 import { navLinks } from '@/shared/config/navLinks.js'
+import {
+  contactNumber,
+  contactEmail,
+  contactHours,
+  contactDataTime,
+} from '@/shared/config/contactsData.js'
 // import { Vue3Marquee } from 'vue3-marquee'
 
 export default {
@@ -98,6 +104,10 @@ export default {
   data() {
     return {
       catalogStore: useCatalogStore(),
+      contactNumber,
+      contactEmail,
+      contactHours,
+      contactDataTime,
       isMobile: window.innerWidth <= 730,
       items: [
         { text: '7 лет на рынке' },
@@ -109,7 +119,7 @@ export default {
   },
   computed: {
     categories() {
-      console.log(this.catalogStore.getCategories)
+      // console.log(this.catalogStore.getCategories)
       return this.catalogStore.getCategories
     },
     navLinks() {
@@ -306,7 +316,7 @@ export default {
   &__content-right {
     padding: clamp(20px, 1.5vw, 32px);
     border-radius: clamp(14px, 1vw, 20px);
-    padding-right: 14%;
+    padding-right: 10%;
 
     @include mobile {
       padding-right: 20px;
@@ -316,8 +326,8 @@ export default {
   &__nav {
     margin-bottom: 30px;
     display: flex;
-    justify-content: space-between;
-    gap: clamp(20px, 2vw, 40px);
+    justify-content: flex-start;
+    gap: clamp(24px, 5vw, 100px);
 
     @include mobile {
       margin-bottom: 0;
@@ -325,6 +335,7 @@ export default {
   }
 
   &__nav-wrapper {
+    max-width: 260px;
     display: flex;
     flex-direction: column;
     gap: 16px;

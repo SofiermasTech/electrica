@@ -22,6 +22,8 @@ import NewsItemPage from '@/pages/news/NewsItemPage.vue'
 import ConfirmationPage from '@/pages/confirmation/ConfirmationPage.vue'
 import ResetPasswordPage from '@/pages/reset-password/ResetPasswordPage.vue'
 import ErrorPage from '@/pages/error/ErrorPage.vue'
+import PrivacyPage from '@/pages/privacy/PrivacyPage.vue'
+import PrivacyCookiesPage from '@/pages/privacy/PrivacyCookiesPage.vue'
 // import { toSlug } from '@/shared/config/categoryNames.js'
 // import { categoryNames } from '@/shared/config/categoryNames.js'
 
@@ -134,7 +136,7 @@ const routes = [
       {
         path: '', // /personal (дефолтный маршрут)
         name: 'PersonalDefault',
-        redirect: { name: 'PersonalProfile' }, // Перенаправляем на профиль
+        redirect: { name: 'PersonalProfile' },
       },
     ],
   },
@@ -193,6 +195,8 @@ const routes = [
   },
   { path: '/email-confirmation/:uuid', name: 'ConfirmationPage', component: ConfirmationPage },
   { path: '/reset-password/:uuid', name: 'ResetPasswordPage', component: ResetPasswordPage },
+  { path: '/privacy', name: 'PrivacyPage', component: PrivacyPage },
+  { path: '/cookies-policy', name: 'PrivacyCookiesPage', component: PrivacyCookiesPage },
 ]
 
 const router = createRouter({
@@ -206,9 +210,9 @@ const router = createRouter({
   },
 })
 
-router.beforeEach((to, from, next) => {
-  console.log('ROUTE:', from.fullPath, '→', to.fullPath)
-  next()
-})
+// router.beforeEach((to, from, next) => {
+//   console.log('ROUTE:', from.fullPath, '→', to.fullPath)
+//   next()
+// })
 
 export default router

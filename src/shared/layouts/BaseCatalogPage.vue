@@ -1,6 +1,6 @@
 <template>
   <div class="catalog">
-    <IntroPages class="catalog__intro" :title="title" />
+    <IntroPages class="catalog__intro" :title="title" :subtitleCat="subtitleCat" />
     <slot name="categories">
       <div class="catalog__categories container" v-if="showCategories && !isLoading">
         <p class="catalog__categories-title">{{ subtitle }}</p>
@@ -123,6 +123,10 @@ export default {
     title: {
       type: String,
       required: true,
+    },
+    subtitleCat: {
+      type: String,
+      default: '',
     },
     subtitle: {
       type: String,

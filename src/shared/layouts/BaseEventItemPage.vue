@@ -93,6 +93,15 @@ export default {
 
 .event-item-page {
   position: relative;
+
+  .intro-pages {
+    height: clamp(200px, 20vw, 400px);
+  }
+
+  .intro-pages__text {
+    margin-right: -10%;
+  }
+
   &__body {
     margin-top: clamp(30px, 3.5vw, 70px);
     display: grid;

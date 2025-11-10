@@ -31,9 +31,10 @@ api.interceptors.request.use(
       // if (import.meta.env.MODE === 'development') {
       //   console.log('Adding Authorization header:', config.headers.Authorization)
       // }
-    } else {
-      console.log('No authToken or skipped for:', config.url)
     }
+    // else {
+    //   console.log('No authToken or skipped for:', config.url)
+    // }
     return config
   },
   (error) => {

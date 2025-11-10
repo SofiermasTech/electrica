@@ -20,7 +20,7 @@
             </ul>
           </nav>
           <div class="menu-nav__phone">
-            <a class="menu-nav__phone-link" href="tel:+78612125445">+7 (861) 212-54-45</a>
+            <a class="menu-nav__phone-link" :href="`tel:${contactNumber}`">{{ contactNumber }}</a>
           </div>
         </div>
       </div>
@@ -34,6 +34,7 @@ import BaseButtonClosePopup from '@/shared/ui/BaseButtonClosePopup.vue'
 import BaseLogo from '@/shared/ui/BaseLogo.vue'
 import { navMobLinks } from '@/shared/config/navMobLinks.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
+import { contactNumber, contactEmail } from '@/shared/config/contactsData.js'
 
 export default {
   name: 'MenuNavMobile',
@@ -51,6 +52,8 @@ export default {
   data() {
     return {
       popupStore: usePopupStore(),
+      contactNumber,
+      contactEmail,
     }
   },
   computed: {

@@ -19,10 +19,10 @@ export const useCartStore = defineStore('cart', {
     setNewUser(isNew) {
       this.isNewUser = isNew
     },
-
     async loadCart() {
-      const authStore = useAuthStore()
-      if (authStore.isLoggedIn) {
+      const token = localStorage.getItem('authToken')
+
+      if (token) {
         this.cartItems = []
         if (!this.isNewUser) {
           await this.fetchCart()
@@ -58,8 +58,9 @@ export const useCartStore = defineStore('cart', {
     },
 
     async fetchCart() {
-      const authStore = useAuthStore()
-      if (!authStore.isLoggedIn) return
+      const token = localStorage.getItem('authToken')
+      if (!token) return
+
       try {
         const response = await api.get('api/cart')
         // console.log('Cart response:', response.data)
@@ -149,14 +150,9 @@ export const useCartStore = defineStore('cart', {
       }
     },
     async mergeAnonymousCart() {
-      const authStore = useAuthStore()
-      if (!authStore.isLoggedIn || !this.anonymousCart.length) {
-        // console.log('mergeAnonymousCart skipped:', {
-        //   isLoggedIn: authStore.isLoggedIn,
-        //   anonymousCart: this.anonymousCart,
-        // })
-        return
-      }
+      const token = localStorage.getItem('authToken')
+      if (!token || !this.anonymousCart.length) return
+
       // console.log('Merging anonymousCart:', this.anonymousCart, 'with cartItems:', this.cartItems)
       for (const anonItem of this.anonymousCart) {
         await this.addToCart(anonItem.id, anonItem.quantity)

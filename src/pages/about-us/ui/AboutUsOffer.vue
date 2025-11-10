@@ -46,22 +46,22 @@
             <div class="we-offer__progress-line-dot">
               <div class="we-offer__dot-item" data-index="0">
                 <span></span>
-                <p>Партнеры и поставщики</p>
+                <p>Доставка</p>
               </div>
-              <div class="we-offer__dot-wrapper">
-                <div class="we-offer__dot-item" data-index="1">
-                  <span></span>
-                  <p>Доставка</p>
-                </div>
-                <div class="we-offer__dot-item" data-index="2">
-                  <span></span>
-                  <p>Оборудование</p>
-                </div>
+              <!-- <div class="we-offer__dot-wrapper"> -->
+              <div class="we-offer__dot-item" data-index="1">
+                <span></span>
+                <p>Гарантия</p>
               </div>
-              <div class="we-offer__dot-item" data-index="3">
+              <div class="we-offer__dot-item" data-index="2">
+                <span></span>
+                <p>Консультация и поддержка</p>
+              </div>
+              <!-- </div> -->
+              <!-- <div class="we-offer__dot-item" data-index="3">
                 <span></span>
                 <p>Сервис</p>
-              </div>
+              </div> -->
             </div>
             <div class="we-offer__progress">
               <div
@@ -106,122 +106,92 @@ export default {
       },
       slides: [
         {
-          title: 'Партнеры и поставщики',
-          text: 'Вы можете оформить заказ на нашем сайте, добавив товары в корзину и следуя инструкциям по оформлению. Также вы можете связаться с нами по телефону или электронной почте для консультации и оформления заказа.',
+          title: 'Доставка',
+          text: 'Мы предлагаем удобные варианты доставки, чтобы каждый клиент выбрал оптимальный способ получения товара. Заботимся о своевременности и надежности каждой отправки с полным контролем на всех этапах',
           cards: [
             {
-              title: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed',
+              title: 'Доставка транспортной компанией',
               image: '/images/about-us/offer-1-1.png',
-              width: 250,
-              height: 250,
+              width: 247,
+              height: 247,
             },
             {
-              title: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed',
+              title: 'Доставка курьером или наемным транспортом',
               image: '/images/about-us/offer-1-2.png',
               width: 250,
               height: 249,
             },
             {
-              title: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed',
+              title: 'Доставка почтой России',
               image: '/images/about-us/offer-1-3.png',
-              width: 257,
-              height: 277,
+              width: 261,
+              height: 265,
             },
             {
-              title: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed',
+              title: 'Доставка по городу',
               image: '/images/about-us/offer-1-4.png',
-              width: 242,
-              height: 250,
+              width: 256,
+              height: 256,
             },
           ],
         },
         {
-          title: 'Доставка и оплата',
-          text: 'Мы предлагаем удобные способы доставки и оплаты. Выберите подходящий вариант при оформлении заказа и следите за статусом доставки в личном кабинете.',
+          title: 'Гарантия',
+          text: 'Гарантия предоставляется в рамках условий производителя, с точным сроком и требованиями, описанными в паспорте или гарантийном талоне. Обслуживание осуществляется в авторизованных сервисных центрах.',
           cards: [
             {
-              title: 'Доставка 1',
-              image: '/images/about-us/offer-1-1.png',
-              width: 250,
-              height: 250,
+              title: 'Гарантийный срок определяется производителем',
+              image: '/images/about-us/offer-2-1.png',
+              width: 208,
+              height: 209,
             },
             {
-              title: 'Доставка 2',
-              image: '/images/about-us/offer-1-2.png',
-              width: 250,
-              height: 249,
+              title: 'Гарантийные условия – в паспорте или талоне',
+              image: '/images/about-us/offer-2-2.png',
+              width: 211,
+              height: 228,
             },
             {
-              title: 'Доставка 3',
-              image: '/images/about-us/offer-1-3.png',
-              width: 257,
-              height: 277,
+              title: 'Индивидуальные условия по каждому виду товара',
+              image: '/images/about-us/offer-2-3.png',
+              width: 218,
+              height: 222,
             },
             {
-              title: 'Доставка 4',
-              image: '/images/about-us/offer-1-4.png',
-              width: 242,
-              height: 250,
+              title: 'Соблюдение условий эксплуатации — обязательное требование',
+              image: '/images/about-us/offer-2-4.png',
+              width: 226,
+              height: 240,
             },
           ],
         },
         {
-          title: 'Гарантия и сервис',
-          text: 'Мы предоставляем гарантию на все товары и услуги. Наши специалисты всегда готовы помочь с ремонтом или заменой.',
+          title: 'Консультация и поддержка',
+          text: 'Мы предлагаем удобные каналы связи для быстрой и качественной поддержки: телефон, мессенджеры Telegram и WhatsApp, электронная почта и будущий онлайн-чат на сайте.',
           cards: [
             {
-              title: 'Гарантия 1',
-              image: '/images/about-us/offer-1-1.png',
-              width: 250,
-              height: 250,
+              title: 'Телефон для звонков',
+              image: '/images/about-us/offer-3-1.png',
+              width: 237,
+              height: 238,
             },
             {
-              title: 'Гарантия 2',
-              image: '/images/about-us/offer-1-2.png',
-              width: 250,
-              height: 249,
+              title: 'Связь в мессенджерах',
+              image: '/images/about-us/offer-3-2.png',
+              width: 259,
+              height: 259,
             },
             {
-              title: 'Гарантия 3',
-              image: '/images/about-us/offer-1-3.png',
+              title: 'Электронная почта',
+              image: '/images/about-us/offer-3-3.png',
               width: 257,
               height: 277,
             },
             {
-              title: 'Гарантия 4',
-              image: '/images/about-us/offer-1-4.png',
-              width: 242,
-              height: 250,
-            },
-          ],
-        },
-        {
-          title: 'Консультации и поддержка',
-          text: 'Наша команда готова ответить на ваши вопросы 24/7. Обращайтесь к нам для получения профессиональной помощи.',
-          cards: [
-            {
-              title: 'Поддержка 1',
-              image: '/images/about-us/offer-1-1.png',
-              width: 250,
-              height: 250,
-            },
-            {
-              title: 'Поддержка 2',
-              image: '/images/about-us/offer-1-2.png',
-              width: 250,
-              height: 249,
-            },
-            {
-              title: 'Поддержка 3',
-              image: '/images/about-us/offer-1-3.png',
-              width: 257,
-              height: 277,
-            },
-            {
-              title: 'Поддержка 4',
-              image: '/images/about-us/offer-1-4.png',
-              width: 242,
-              height: 250,
+              title: 'Онлайн-чат (скоро)',
+              image: '/images/about-us/offer-3-4.png',
+              width: 259,
+              height: 263,
             },
           ],
         },
@@ -418,7 +388,7 @@ export default {
     }
 
     img {
-      margin-bottom: -20%;
+      margin-bottom: -15%;
       max-width: clamp(100px, 12vw, 250px);
     }
   }
@@ -429,11 +399,18 @@ export default {
 
   &__progress-line-dot {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    // display: grid;
+    // grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    justify-content: space-between;
     position: absolute;
     left: 0;
     top: -4px;
+
+    @include mobile {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 
   &__dot-wrapper {
@@ -454,8 +431,28 @@ export default {
     position: relative;
     z-index: 3;
 
+    &:nth-child(2) {
+      margin-left: 11%;
+
+      @include mobile {
+        justify-self: center;
+        margin-left: 0;
+      }
+    }
+
     &:last-child {
       justify-self: flex-end;
+
+      @include mobile {
+        width: fit-content;
+        align-items: flex-end;
+      }
+
+      p {
+        @include mobile {
+         text-align: right;
+        }
+      }
 
       span {
         align-self: flex-end;

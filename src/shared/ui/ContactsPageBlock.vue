@@ -1,18 +1,21 @@
 <template>
   <article class="contacts-block">
     <BaseButtonCall />
-    <a href="tel:+78612125445" class="contacts-block__item">+7 (861) 212-54-45</a>
-    <a href="mailto:sales@ingsystemyuga.ru" class="contacts-block__item">sales@ingsystemyuga.ru</a>
+    <a :href="`tel:${contactNumber}`" class="contacts-block__item">{{ contactNumber }}</a>
+    <a :href="`mailto:${contactEmail}`" class="contacts-block__item">{{ contactEmail }}</a>
   </article>
 </template>
 
 <script>
+import { contactNumber, contactEmail } from '@/shared/config/contactsData.js'
+
 export default {
   name: 'ContactsPageBlock',
-  methods: {
-    // openPopup() {
-    //   this.$emit('open-popup')
-    // },
+  data() {
+    return {
+      contactNumber,
+      contactEmail,
+    }
   },
 }
 </script>

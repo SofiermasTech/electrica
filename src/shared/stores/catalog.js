@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import api from '@/api'
-import { toSlug } from '@/shared/config/categoryNames.js'
+import { toSlug, categorySubtitle } from '@/shared/config/categoryNames.js'
 
 export const useCatalogStore = defineStore('catalog', {
   state: () => ({
@@ -47,10 +47,15 @@ export const useCatalogStore = defineStore('catalog', {
 
         this.categories =
           rawCategories.length > 0
-            ? rawCategories.map((category) => ({
-                ...category,
-                slug: toSlug(category.name),
-              }))
+            ? rawCategories.map((category) => {
+                const foundSubtitle = categorySubtitle.find((item) => item.name === category.name)
+
+                return {
+                  ...category,
+                  slug: toSlug(category.name),
+                  subtitle: foundSubtitle ? foundSubtitle.subtitle : '',
+                }
+              })
             : []
         // console.log(this.categories)
       } catch (error) {

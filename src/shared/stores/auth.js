@@ -21,7 +21,7 @@ export const useAuthStore = defineStore('authStore', {
   },
 
   actions: {
-    initializeAuth() {
+    async initializeAuth() {
       const token = localStorage.getItem('authToken')
       const refreshToken = localStorage.getItem('refreshToken')
       const user = localStorage.getItem('authUser')
@@ -32,9 +32,7 @@ export const useAuthStore = defineStore('authStore', {
           this.user = JSON.parse(user)
           this.isAuthenticated = true
 
-          this.fetchUser().catch((error) => {
-            console.error('Failed to fetch user during initialization:', error)
-          })
+          await this.fetchUser()
         } catch (error) {
           console.error('Error parsing authUser from localStorage:', error)
           this.logout()
@@ -60,9 +58,13 @@ export const useAuthStore = defineStore('authStore', {
         const cartStore = useCartStore()
         const favoritesStore = useFavoritesStore()
         cartStore.setNewUser(false)
-        await cartStore.loadCart()
-        await cartStore.mergeAnonymousCart()
-        await Promise.all([orderStore.fetchOrders(), favoritesStore.fetchFavorites()])
+        
+        await Promise.all([
+          cartStore.loadCart(),
+          cartStore.mergeAnonymousCart(),
+          orderStore.fetchOrders(),
+          favoritesStore.fetchFavorites(),
+        ])
       } catch (error) {
         console.error('Ошибка загрузки пользователя:', error)
         throw error
@@ -83,8 +85,6 @@ export const useAuthStore = defineStore('authStore', {
         console.log('[authStore] Registration response:', response.data)
         await this.login({ email: formData.email, password: formData.password })
         await this.sendConfirmationLink(this.email)
-        // alert('Проверьте вашу почту для подтверждения регистрации')
-        // console.log('[authStore] User set:', this.user)
       } catch (error) {
         const status = error.response?.status
         const serverMessage = error.response?.data?.message

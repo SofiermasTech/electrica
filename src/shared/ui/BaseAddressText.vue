@@ -6,9 +6,23 @@
       </span>
       <span>Краснодар, ул. Солнечная, д. 4/Б, пом. 14/1</span>
     </p> -->
-    <time datetime="T10:00-18:00">Пн-Пт: с 9:00 до 18:00</time>
+    <time :datetime="`${contactDataTime}`">{{ contactHours }}</time>
   </address>
 </template>
+
+<script>
+import { contactHours, contactDataTime } from '@/shared/config/contactsData.js'
+
+export default {
+  name: 'BaseAddressText',
+  data() {
+    return {
+      contactHours,
+      contactDataTime
+    }
+  },
+}
+</script>
 
 <style lang="scss">
 @import '@/assets/styles/utils.scss';

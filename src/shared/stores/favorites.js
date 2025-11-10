@@ -20,11 +20,18 @@ export const useFavoritesStore = defineStore('favorites', {
   },
   actions: {
     async fetchFavorites() {
-      const authStore = useAuthStore()
-      if (!authStore.isLoggedIn) {
+      // const authStore = useAuthStore()
+      // if (!authStore.isLoggedIn) {
+      //   this.favorites = []
+      //   return
+      // }
+
+      const token = localStorage.getItem('authToken')
+      if (!token) {
         this.favorites = []
         return
       }
+
       try {
         const response = await api.get('api/favourite-product')
         // console.log('Favorites response:', response)
@@ -73,7 +80,7 @@ export const useFavoritesStore = defineStore('favorites', {
         await this.addToFavorites(productId)
       }
     },
-     clearFavorites() {
+    clearFavorites() {
       this.favorites = []
     },
   },

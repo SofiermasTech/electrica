@@ -2,7 +2,7 @@
   <div class="contacts" :class="{ open: this.popupStore.currentPopupName !== null }">
     <div class="contacts__tel">
       <div class="contacts__tel-number" @click="toggleEmail">
-        <p>+7 (960) 482-28-73</p>
+        <p>{{ contactNumber }}</p>
         <span
           class="contacts__tel-arrow"
           :class="{ open: this.popupStore.currentPopupName === 'ContactEmail' }"
@@ -18,9 +18,7 @@
     <Transition>
       <div class="contacts__email" v-if="this.popupStore.currentPopupName === 'ContactEmail'">
         <span class="contacts__email-title">Электронная почта</span>
-        <a class="contacts__email-link" href="mailto:provodokstore@mail.ru"
-          >provodokstore@mail.ru</a
-        >
+        <a class="contacts__email-link" :href="`mailto:${contactEmail}`">{{ contactEmail }}</a>
       </div>
     </Transition>
     <Transition>
@@ -36,30 +34,7 @@
         </template>
         <template v-else>
           <p class="contacts__callback-form-title">Заказать звонок</p>
-          <BaseForm
-            :fields="[
-              { name: 'name', type: 'text', placeholder: 'Имя', required: true },
-              {
-                name: 'phone',
-                type: 'tel',
-                placeholder: 'Телефон',
-                required: true,
-                rules: [
-                  {
-                    validator: (v) => /^\+?\d{10,}$/.test(v),
-                    message: 'Номер должен содержать минимум 10 цифр',
-                  },
-                ],
-              },
-              {
-                name: 'checkbox',
-                type: 'checkbox',
-                required: true,
-                label: 'Я согласен/на на обработку персональных данных',
-              },
-            ]"
-            @submit-success="handleSubmitSuccess"
-          />
+          <BaseForm :fields="fields" @submit-success="handleSubmit" />
         </template>
       </div>
     </Transition>
@@ -68,6 +43,8 @@
 
 <script>
 import { usePopupStore } from '@/shared/stores/popup.js'
+import { contactNumber, contactEmail } from '@/shared/config/contactsData.js'
+import api from '@/api'
 
 export default {
   name: 'HeaderContacts',
@@ -75,12 +52,50 @@ export default {
     isMobOpen: {
       type: Boolean,
       default: false,
-    }
+    },
   },
   data() {
     return {
       popupStore: usePopupStore(),
+      contactEmail,
+      contactNumber,
       windowWidth: window.innerWidth,
+      fields: [
+        {
+          name: 'name',
+          type: 'text',
+          placeholder: 'Имя',
+          required: true,
+          rules: [
+            {
+              validator: (value) => value.length >= 2,
+              message: 'Имя должно содержать минимум 2 символа',
+            },
+            {
+              validator: (value) => /^[a-zA-Zа-яА-Я]+$/.test(value),
+              message: 'Имя может содержать только буквы',
+            },
+          ],
+        },
+        {
+          name: 'phone',
+          type: 'tel',
+          placeholder: 'Телефон',
+          required: true,
+          rules: [
+            {
+              validator: (v) => /^\+?\d{10,}$/.test(v),
+              message: 'Номер должен содержать минимум 10 цифр',
+            },
+          ],
+        },
+        {
+          name: 'checkbox',
+          type: 'checkbox',
+          required: true,
+          label: 'Я согласен/на на обработку персональных данных',
+        },
+      ],
     }
   },
   computed: {},
@@ -103,8 +118,22 @@ export default {
         this.popupStore.showPopup('CallbackPopup', { isVisible: true })
       }
     },
-    handleSubmitSuccess() {
-      this.popupStore.showPopup('ContactForm', { submitSuccess: true })
+    async handleSubmit(formData) {
+      try {
+        this.isLoading = true
+
+        const payload = {
+          name: formData.name,
+          phone: formData.phone,
+        }
+
+        await api.post('/api/contact-form', payload)
+        this.popupStore.showPopup('ContactForm', { submitSuccess: true })
+      } catch (error) {
+        console.error('Ошибка при отправке формы:', error)
+      } finally {
+        this.isLoading = false
+      }
     },
     updateWindowWidth() {
       this.windowWidth = window.innerWidth
@@ -235,9 +264,9 @@ export default {
       gap: 4px;
     }
 
-     @media screen and (max-width: 720px) {
+    @media screen and (max-width: 720px) {
       margin-right: auto;
-     }
+    }
   }
 
   &__email-title {

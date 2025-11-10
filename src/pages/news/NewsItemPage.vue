@@ -47,6 +47,8 @@ export default {
 
 <style lang="scss">
 .news-page {
+
+  
   &__content {
     margin-top: 60px;
     display: flex;

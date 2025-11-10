@@ -37,7 +37,7 @@ export const usePopupStore = defineStore('popup', {
       if (!this.currentPopupName) this.unlockScroll()
     },
     lockScroll() {
-      console.warn('lock')
+      // console.warn('lock')
       document.body.style.overflow = 'hidden'
       // const app = document.querySelector('.page-app')
       // app.style.overflow = 'hidden'

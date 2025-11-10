@@ -4,8 +4,7 @@
       <div class="cookies-banner__content">
         <div class="cookies-banner__text">
           <p>
-            Мы используем cookies, чтобы сделать сайт удобнее. Нажимая на кнопку “Принять”, вы
-            соглашаетесь с этим
+           Наш сайт использует куки для улучшения работы. Продолжая пользоваться сайтом, <RouterLink to="/cookies-policy">вы соглашаетесь с их использованием.</RouterLink>
           </p>
         </div>
         <div class="cookies-banner__btns">
@@ -22,6 +21,7 @@
 </template>
 
 <script>
+
 export default {
   name: 'CookiesBanner',
   data() {
@@ -58,7 +58,7 @@ export default {
 @import '@/assets/styles/utils.scss';
 
 .cookies-banner {
-  width: 100vw;
+  width: 94vw;
   position: fixed;
   bottom: 24px;
   left: 50%;
@@ -87,6 +87,10 @@ export default {
       margin: 0;
       font-weight: 500;
       @include fluid-text(16, 10);
+    }
+
+    a {
+      color: inherit;
     }
   }
 

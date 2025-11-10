@@ -15,18 +15,18 @@
           <div class="contacts-page__text-item">
             <p>Время консультаций и обработки заказов</p>
             <span>
-              Пн-Пт с <time datetime="9:00">9:00</time> по <time datetime="18:00">18:00</time>
+              <time :datetime="`${contactDataTime}`">{{ contactHours }}</time>
             </span>
           </div>
         </div>
         <div class="contacts-page__text">
           <div class="contacts-page__text-item">
             <p>Телефон для связи</p>
-            <a href="tel:+79604822873">+7 (960) 482-28-73</a>
+            <a :href="`tel:${contactNumber}`">{{ contactNumber }}</a>
           </div>
           <div class="contacts-page__text-item">
             <p>Отдел продаж</p>
-            <a href="mailto:provodokstore@mail.ru">provodokstore@mail.ru</a>
+            <a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a>
           </div>
         </div>
       </div>
@@ -39,15 +39,28 @@
 <script>
 import IntroPages from '@widgets/intro-pages/IntroPages.vue'
 import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
-
+import {
+  contactNumber,
+  contactEmail,
+  contactHours,
+  contactDataTime,
+} from '@/shared/config/contactsData.js'
 // import BaseMapBlock from '@/shared/ui/BaseMapBlock.vue'
 
 export default {
-  name: 'SearchPage',
+  name: 'ContactsPage',
   components: {
     IntroPages,
     CallbackSection,
     // BaseMapBlock,
+  },
+  data() {
+    return {
+      contactNumber,
+      contactEmail,
+      contactHours,
+      contactDataTime,
+    }
   },
 }
 </script>

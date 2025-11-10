@@ -57,7 +57,7 @@ components.forEach((component) => {
 async function initializeApp() {
   try {
     const authStore = useAuthStore()
-    authStore.initializeAuth()
+    await authStore.initializeAuth()
 
     const catalogStore = useCatalogStore()
     await catalogStore.loadProducts()

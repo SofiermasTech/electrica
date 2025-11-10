@@ -1,6 +1,7 @@
 <template>
   <BaseCatalogPage
     :title="activeCategoryName"
+    :subtitleCat="activeCategorySubtitle"
     subtitle="Категории:"
     :products="products"
     v-model:totalItems="totalItemsValue"
@@ -57,6 +58,13 @@ export default {
         return category.name || 'Выбранная категория'
       }
       return 'Каталог'
+    },
+    activeCategorySubtitle() {
+      if (this.category) {
+        const category = this.categories.find((c) => c.slug === this.category)
+        return category.subtitle || 'Выбранная категория'
+      }
+      return ''
     },
     products() {
       const catalogStore = useCatalogStore()

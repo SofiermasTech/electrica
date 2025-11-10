@@ -144,7 +144,7 @@
               </dl>
             </div>
             <div id="section-product-tab3" class="about-product__panel" v-if="productTab === 't3'">
-              <p>Что-то о доставке</p>
+              <InfoDelivery />
             </div>
           </div>
         </div>
@@ -167,8 +167,8 @@
             </span>
             <h3 class="about-product__other-title h3-title">Гарантия качества</h3>
             <p class="about-product__other-text">
-              Узнайте о наших простых и безопасных способах оплаты, а также о вариантах доставки,
-              которые мы предлагаем.
+              Мы обеспечиваем безупречное качество товаров, чтобы вы всегда оставались довольны
+              покупкой
             </p>
           </div>
           <div class="about-product__other-block">
@@ -177,8 +177,8 @@
             </span>
             <h3 class="about-product__other-title h3-title">Быстрая доставка</h3>
             <p class="about-product__other-text">
-              Узнайте о наших простых и безопасных способах оплаты, а также о вариантах доставки,
-              которые мы предлагаем.
+              Ваш заказ будет доставлен максимально оперативно, чтобы вы могли воспользоваться
+              покупкой в кратчайшие сроки
             </p>
           </div>
           <div class="about-product__other-block">
@@ -187,8 +187,8 @@
             </span>
             <h3 class="about-product__other-title h3-title">Доступные цены</h3>
             <p class="about-product__other-text">
-              Узнайте о наших простых и безопасных способах оплаты, а также о вариантах доставки,
-              которые мы предлагаем.
+              Мы предлагаем конкурентоспособные цены, которые делают покупку выгодной и доступной
+              для каждого
             </p>
           </div>
         </div>
@@ -217,6 +217,7 @@ import 'swiper/css/thumbs'
 import 'swiper/css/pagination'
 import 'swiper/css/navigation'
 import { IMAGE_BASE_URL } from '@/api'
+import InfoDelivery from './ui/InfoDelivery.vue'
 
 export default {
   components: {
@@ -224,6 +225,7 @@ export default {
     FavoriteButton,
     ProductSection,
     CallbackSection,
+    InfoDelivery,
   },
   data() {
     return {
@@ -656,7 +658,7 @@ export default {
   }
 
   &__description {
-    max-width: 580px;
+    max-width: 90%;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -665,7 +667,7 @@ export default {
     @include tablet-bottom {
       min-height: 400px;
       height: 100%;
-      max-width: 380px;
+      // max-width: 380px;
     }
   }
 

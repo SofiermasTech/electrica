@@ -9,8 +9,7 @@
       <div class="intro-pages__text">
         <h2 class="intro-pages__title">{{ title || currentRouteTitle }}</h2>
         <p v-if="isCatalogPage" class="intro-pages__subtitle">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt
-          ut
+          {{ subtitleCat || '' }}
         </p>
       </div>
       <div v-if="isCatalogPage" class="intro-pages__img">
@@ -37,6 +36,10 @@ export default {
   },
   props: {
     title: {
+      type: String,
+      default: '',
+    },
+    subtitleCat: {
       type: String,
       default: '',
     },

@@ -22,31 +22,7 @@
             Нужен совет?<br />
             Оставляйте заявку, мы поможем!
           </h2>
-          <BaseForm
-            :fields="[
-              { name: 'name', type: 'text', placeholder: 'Имя', required: true },
-              { name: 'email', type: 'email', placeholder: 'E-mail', required: true },
-              {
-                name: 'phone',
-                type: 'tel',
-                placeholder: 'Телефон',
-                required: true,
-                rules: [
-                  {
-                    validator: (v) => /^\+?\d{10,}$/.test(v),
-                    message: 'Номер должен содержать минимум 10 цифр',
-                  },
-                ],
-              },
-              {
-                name: 'checkbox',
-                type: 'checkbox',
-                required: true,
-                label: 'Я согласен/на на обработку персональных данных',
-              },
-            ]"
-            @submit-success="handleSubmitSuccess"
-          />
+          <BaseForm :fields="formFields" @submit-success="handleSubmit" :is-loading="isLoading" />
         </div>
         <div class="callback-page__img">
           <img src="@/assets/images/callback-section-1.png" alt="" loading="lazy" />
@@ -57,16 +33,82 @@
 </template>
 
 <script>
+import api from '@/api'
+
 export default {
   name: 'CallbackSection',
   data() {
     return {
       submitSuccess: false,
+      isLoading: false,
+      formFields: [
+        {
+          name: 'name',
+          type: 'text',
+          placeholder: 'Имя',
+          required: true,
+          rules: [
+            {
+              validator: (value) => value.length >= 2,
+              message: 'Имя должно содержать минимум 2 символа',
+            },
+            {
+              validator: (value) => /^[a-zA-Zа-яА-Я]+$/.test(value),
+              message: 'Имя может содержать только буквы',
+            },
+          ],
+        },
+        {
+          name: 'email',
+          type: 'email',
+          placeholder: 'E-mail',
+          required: true,
+          rules: [
+            {
+              validator: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+              message: 'Email введен в неверном формате',
+            },
+          ],
+        },
+        {
+          name: 'phone',
+          type: 'tel',
+          placeholder: 'Телефон',
+          required: true,
+          rules: [
+            {
+              validator: (v) => /^\+?\d{10,}$/.test(v),
+              message: 'Номер должен содержать минимум 10 цифр',
+            },
+          ],
+        },
+        {
+          name: 'checkbox',
+          type: 'checkbox',
+          required: true,
+          label: 'Я согласен/на на обработку персональных данных',
+        },
+      ],
     }
   },
   methods: {
-    handleSubmitSuccess() {
-      this.submitSuccess = true
+    async handleSubmit(formData) {
+      try {
+        this.isLoading = true
+
+        const payload = {
+          name: formData.name,
+          phone: formData.phone,
+          email: formData.email,
+        }
+
+        await api.post('/api/contact-form', payload)
+        this.submitSuccess = true
+      } catch (error) {
+        console.error('Ошибка при отправке формы:', error)
+      } finally {
+        this.isLoading = false
+      }
     },
   },
 }
@@ -81,7 +123,7 @@ export default {
   position: relative;
 
   &__body {
-    min-height: min(45vh, 300px);
+    min-height: min(45vh, 460px);
     height: 100%;
     display: flex;
     justify-content: space-between;
@@ -112,7 +154,7 @@ export default {
     .popup-form__btn-submit {
       grid-column: span 2;
 
-       @include mobile-bottom {
+      @include mobile-bottom {
         grid-column: span 1;
       }
     }
