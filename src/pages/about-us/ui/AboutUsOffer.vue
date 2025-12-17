@@ -436,7 +436,7 @@ export default {
 
       @include mobile {
         justify-self: center;
-        margin-left: 0;
+        margin-left: 16px;
       }
     }
 

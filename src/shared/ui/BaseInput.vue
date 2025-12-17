@@ -299,7 +299,7 @@ export default {
     color: var(--red);
     font-size: 9px;
 
-    @include tablet {
+    @include laptop-bottom {
       font-size: 7px;
       bottom: -10px;
     }
@@ -374,6 +374,7 @@ export default {
 }
 
 .checkbox-wrapper {
+  margin-top: 4px;
   position: relative;
   display: inline-flex;
   align-items: center;

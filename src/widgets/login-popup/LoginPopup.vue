@@ -132,8 +132,8 @@ export default {
               message: 'Пароль должен содержать минимум 8 символов',
             },
             {
-              validator: (value) => /[A-ZА-Я]/.test(value) && /[0-9]/.test(value),
-              message: 'Пароль должен содержать хотя бы одну заглавную букву и одну цифру',
+              validator: (value) => /[A-ZА-Я]/.test(value) && /[0-9]/.test(value) && /[^A-ZА-Яa-zа-я0-9]/.test(value),
+              message: 'Пароль должен содержать заглавную букву, символ и цифру',
             },
           ],
         },
@@ -297,4 +297,10 @@ export default {
   margin-top: -20px;
   margin-bottom: 12px;
 }
+
+// input[type='password'] {
+//   .base-input__error {
+//     position: static;
+//   }
+// }
 </style>

@@ -185,7 +185,7 @@ export default {
     color: var(--blue);
 
     @include mobile {
-      max-width: 100%;
+      max-width: 94%;
     }
   }
 
