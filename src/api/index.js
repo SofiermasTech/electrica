@@ -9,7 +9,7 @@ if (baseURL === '/api') {
   baseURL = `https://${baseURL}`
 }
 
-export const IMAGE_BASE_URL = baseURL || 'https://api.stage.provodok.shop'
+export const IMAGE_BASE_URL = baseURL || 'https://api.provodok.shop'
 const PUBLIC_ENDPOINTS = ['/token', '/token/refresh', '/client/restore-password']
 
 const api = axios.create({

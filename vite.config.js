@@ -23,7 +23,7 @@ export default defineConfig({
     },
     proxy: {
       '/api': {
-        target: 'https://api.stage.provodok.shop',
+        target: 'https://api.provodok.shop',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
