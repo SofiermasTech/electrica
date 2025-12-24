@@ -31,10 +31,10 @@ deploy-staging:
   needs:
     - build
   variables:
-    DYNAMIC_ENVIRONMENT_URL: app.stage.${DOMAIN}
+    DYNAMIC_ENVIRONMENT_URL: stage.${DOMAIN}
   environment:
     name: staging
-    url: https://app.stage.${DOMAIN}/
+    url: https://stage.${DOMAIN}/
   extends:
     - .deploy
     - .deploy-runner
@@ -44,10 +44,10 @@ deploy-prod:
   needs:
     - build
   variables:
-    DYNAMIC_ENVIRONMENT_URL: app.${DOMAIN}
+    DYNAMIC_ENVIRONMENT_URL: ${DOMAIN}
   environment:
     name: production
-    url: https://app.${DOMAIN}/
+    url: https://${DOMAIN}/
   extends:
     - .deploy
     - .deploy-runner
