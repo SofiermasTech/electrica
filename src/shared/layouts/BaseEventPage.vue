@@ -24,8 +24,8 @@
         ></slot>
       </div>
     </section>
-    <section class="event-page__archive container">
-      <h2 class="event-page__archive-title h2">{{ archiveTitle }}</h2>
+    <section class="event-page__archive container" style="padding-bottom: 12px;">
+      <!-- <h2 class="event-page__archive-title h2">{{ archiveTitle }}</h2>
       <div class="event-page__archive-content">
         <slot
           name="archive-card"
@@ -33,7 +33,7 @@
           :item="item"
           :is-first="false"
         ></slot>
-      </div>
+      </div> -->
     </section>
   </div>
   <CallbackSection />

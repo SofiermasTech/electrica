@@ -2,7 +2,7 @@
   <section class="about-us container">
     <!-- <h2 class="visually-hidden"></h2> -->
     <div class="about-us__img">
-      <img src="@/assets/images/home-about-us.png" alt="" width="755" height="786" loading="lazy" />
+      <img src="@/assets/images/home-about-us.webp" alt="" width="755" height="786" loading="lazy" />
     </div>
     <!-- <div class="about-us__body"> -->
     <article class="about-us__content">

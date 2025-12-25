@@ -156,7 +156,8 @@
                 <BaseIcon name="DocumentIcon" />
               </span>
               <h4 class="about-product__doc-item-title">Сертификат соответствия</h4>
-              <p class="about-product__doc-item-subtitle">PDF&emsp;556 кб</p>
+              <p class="about-product__doc-item-subtitle">По запросу</p>
+              <!-- <p class="about-product__doc-item-subtitle">PDF&emsp;556 кб</p> -->
             </div>
           </div>
         </div>

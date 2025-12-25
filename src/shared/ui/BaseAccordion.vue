@@ -49,14 +49,16 @@ export default {
   width: 100%;
   border: 1px solid var(--blue-200);
   border-radius: var(--br-block);
-  padding: clamp(16px, 2vw, 36px) clamp(12px, 1.5vw, 28px);
+  // padding: clamp(16px, 2vw, 36px) clamp(12px, 1.5vw, 28px);
+  padding: 0 clamp(12px, 1.5vw, 28px);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  transition: 0.5s;
+  // gap: 20px;
 
-  @include tablet {
-    gap: 14px;
-  }
+  // @include tablet {
+  //   gap: 14px;
+  // }
 
   &.opened {
     background-color: var(--blue-0);
@@ -64,6 +66,7 @@ export default {
   }
 
   &__heading {
+    padding: clamp(16px, 2vw, 36px) 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -81,6 +84,7 @@ export default {
 
   &__content {
     margin-right: 5%;
+    padding: 0 0 clamp(16px, 2vw, 36px);
   }
 }
 .base-button-heading {

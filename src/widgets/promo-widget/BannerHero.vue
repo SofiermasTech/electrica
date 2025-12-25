@@ -48,7 +48,7 @@ export default {
   justify-content: space-between;
   gap: 24px;
   position: relative;
-  background-image: url('@/assets/images/banner-hero.png');
+  background-image: url('@/assets/images/banner-hero.webp');
   background-size: cover;
 
   @include laptop-bottom {

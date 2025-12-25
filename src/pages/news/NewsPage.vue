@@ -13,9 +13,9 @@
     <template #card-item="{ item, isFirst }">
       <NewsCard :news="item" :is-first="isFirst" />
     </template>
-    <template #archive-card="{ item }">
+    <!-- <template #archive-card="{ item }">
       <NewsCard :news="item" :is-first="false" />
-    </template>
+    </template> -->
   </BaseEventPage>
 </template>
 

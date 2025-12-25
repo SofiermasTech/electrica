@@ -33,7 +33,7 @@ export default {
   max-height: 1080px;
   padding-top: 50px;
   padding-bottom: clamp(40px, 12vh, 120px);
-  background-image: url('@/assets/images/about-us-back.jpg');
+  background-image: url('@/assets/images/about-us-back.webp');
   background-position: top;
   background-size: cover;
 

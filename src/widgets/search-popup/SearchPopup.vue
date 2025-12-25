@@ -9,7 +9,7 @@
           >Показать все</RouterLink
         >
       </div>
-      <div class="search-popup__result">
+      <div class="search-popup__result" :class="{ empty: filteredProducts.length === 0 }">
         <article class="popup-card" v-for="product in filteredProducts" :key="product.id">
           <div class="popup-card__img">
             <img
@@ -117,6 +117,25 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 8px;
+
+    &.empty {
+      max-height: 90%;
+      scrollbar-width: none;
+      scrollbar-color: transparent transparent;
+
+      &::-webkit-scrollbar {
+        width: 0;
+      }
+
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background-color: transparent;
+        border-radius: 20px;
+      }
+    }
   }
 
   .popup-card {
