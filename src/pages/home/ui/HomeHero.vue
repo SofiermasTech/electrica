@@ -38,7 +38,7 @@
           <img src="@/assets/images/hero-block-1.png" alt="" width="273" height="276" />
         </div>
       </RouterLink>
-      <a href="#" class="hero__block hero__block--delivery">
+      <a href="/about-us#we-offer" class="hero__block hero__block--delivery">
         <div class="hero__block-content">
           <h2 class="hero__block-title">Доставка и оплата</h2>
           <div class="hero__block-bottom">

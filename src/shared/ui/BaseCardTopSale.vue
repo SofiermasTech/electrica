@@ -7,34 +7,37 @@
         </span>
         <p class="top-sale__top-text">ТОП-продаж</p>
       </div>
-      <h2 class="top-sale__title">{{ currentProduct.name }}</h2>
+      <h2 class="top-sale__title">{{ currentProduct?.name || 'Товар еще не добавлен' }}</h2>
       <div class="top-sale__block-info">
         <div class="top-sale__info-item">
           <span>Бренд</span>
-          <p>{{ currentProduct.brand }}</p>
+          <p>{{ currentProduct?.brand || '' }}</p>
         </div>
         <div class="top-sale__info-item">
           <span>Серия</span>
-          <p>{{ currentProduct.series }}</p>
+          <p>{{ currentProduct?.series || '' }}</p>
         </div>
         <div class="top-sale__info-item">
           <span>Цена</span>
-          <p>{{ currentProduct.price }} ₽</p>
+          <p v-if="currentProduct?.id">{{ currentProduct?.price || '' }} ₽</p>
         </div>
       </div>
-      <RouterLink :to="`/product/${currentProduct.id}`" class="top-sale__link base-button"
+      <RouterLink
+        v-if="currentProduct?.id"
+        :to="`/product/${currentProduct.id}`"
+        class="top-sale__link base-button"
         >На страницу товара</RouterLink
       >
     </div>
-    <div class="top-sale__block-img">
+    <div class="top-sale__block-img" :class="{ 'svg-empty': !currentProduct.id }">
       <img
-        v-if="currentProduct.images.length >= 1"
+        v-if="currentProduct?.images?.length >= 1"
         :src="imageUrl"
-        :alt="currentProduct.name"
+        :alt="currentProduct?.name || 'Товар без изображения'"
         width="535"
         height="424"
       />
-      <svg
+      <!-- <svg
         v-else
         width="70"
         height="68"
@@ -61,7 +64,7 @@
             stroke-linejoin="round"
           />
         </g>
-      </svg>
+      </svg> -->
     </div>
   </div>
 </template>
@@ -97,33 +100,36 @@ export default {
   },
   computed: {
     currentProduct() {
+      let productId = null
+
+      // Ветка activeCategory
       if (this.activeCategory) {
         const category = this.data.find((item) => item.name === this.activeCategory)
-        // console.log(this.data)
-        return this.catalogStore.getProductById(category.product.id)
+        productId = category?.product?.id ?? null
+      }
+      // Ветка categories
+      else if (this.theme === 'categories') {
+        const item = this.data.find((item) => item.productId != null)
+        productId = item?.productId ?? null
+      }
+      // Ветка hero
+      else if (this.theme === 'hero') {
+        productId = this.productId ?? null
       }
 
-      if (this.theme === 'categories') {
-        const item = this.data.find(
-          (item) => item.productId !== undefined && item.productId !== null,
-        )
-        if (item && item.productId) {
-          // console.log(item)
-          const product = this.catalogStore.getProductById(item.productId)
-          // console.log(item.productId)
-          return product || {}
-        }
+      // Самое важное: всегда возвращаем объект
+      if (!productId) {
+        return {}
       }
-      if (this.theme === 'hero') {
-        const product = this.catalogStore.getProductById(this.productId)
-        // console.log(item.productId)
-        return product || {}
-      }
-      return {}
+
+      const product = this.catalogStore.getProductById(productId)
+
+      // Если продукт не найден — тоже пустой объект
+      return product || {}
     },
     imageUrl() {
       if (!this.currentProduct.images || this.currentProduct.images.length === 0) return ''
-      return `${IMAGE_BASE_URL}${this.currentProduct.images[0]}`
+      return `${IMAGE_BASE_URL}${this.currentProduct?.images[0]}`
     },
   },
 }
@@ -421,6 +427,23 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
+
+    // &.svg-empty {
+    //   position: absolute;
+    //   top: 50%;
+    //   left: 50%;
+    //   transform: translate(-50%, -50%);
+    //   max-width: 200px;
+    //   max-height: 200px;
+    //   height: 100%;
+    //   width: 100%;
+    //  color: var(--blue-100);
+
+    //   svg {
+    //     width: 100%;
+    //     height: 100%;
+    //   }
+    // }
 
     img {
       max-height: 100%;

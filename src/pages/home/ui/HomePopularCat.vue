@@ -46,21 +46,31 @@ export default {
   data() {
     return {
       catalogStore: useCatalogStore(),
-      activeCategory: 'Кабели и провода',
+      activeCategory: 'Автоматические выключатели, УЗО, дифавтоматы',
     }
   },
 
   computed: {
     popularCategory() {
       const category = this.catalogStore.getCategories
-      const popularCat = category.map((item) => ({
-        id: item.id,
-        name: item.name,
-        product: this.catalogStore.getProductById(item.bestProductId),
-        icon:
-          item.slug.slice(0, 1).toUpperCase() + item.slug.slice(1, 5) + 'Icon' ||
-          'DefaultCategoryIcon',
-      }))
+      const knownIcons = ['AvtomIcon', 'SvetiIcon', 'RozetIcon', 'KabelIcon']
+
+      const popularCat = category.map((item) => {
+        // Формируем предполагаемое имя иконки по slug
+        const generatedIconName =
+          item.slug.slice(0, 1).toUpperCase() + item.slug.slice(1, 5) + 'Icon'
+
+        // Проверяем, существует ли такая иконка в нашем локальном списке
+        const isKnown = knownIcons.includes(generatedIconName)
+
+        return {
+          id: item.id,
+          name: item.name,
+          product: this.catalogStore.getProductById(item.bestProductId),
+          icon: isKnown ? generatedIconName : 'DefaultCategoryIcon',
+        }
+      })
+
       return popularCat.slice(0, 5)
     },
   },
@@ -127,11 +137,11 @@ export default {
       position: absolute;
       right: 0;
       top: 50px;
-      max-height: 250px;
+      max-height: 200px;
       max-width: 185px;
 
       img {
-        max-height: 250px;
+        max-height: 200px;
       }
     }
 

@@ -111,6 +111,10 @@ export default {
   }
 
   &__content {
+
+  .news-card__img img {
+    max-height: 220px;
+  }
   }
 
   .promo-card {

@@ -1,5 +1,5 @@
 <template>
-  <section class="we-offer">
+  <section class="we-offer" id="we-offer">
     <div class="we-offer__body container">
       <h2 class="we-offer__title h2">Что мы<br />предлагаем</h2>
       <div class="we-offer__slider">
