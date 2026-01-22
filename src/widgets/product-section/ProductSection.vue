@@ -13,15 +13,30 @@
         </div>
         <div class="product__body-content">
           <BaseSlider
+            v-if="hasProducts && !isLoading"
             :slides="filteredProducts"
             :options="productOptions"
             @swiper-ready="onProductsSwiperReady"
             @navigation-update="onProductsNavigationUpdate"
           >
             <template #default="{ item }">
-              <ProductCard :product-id="item.id" @toggle-favorite="handleToggleFavorite" />
+              <ProductCard
+                :product-id="item.id"
+                :product="item"
+                @toggle-favorite="handleToggleFavorite"
+              />
             </template>
           </BaseSlider>
+          <div v-else class="product__body-content-empty">
+            <v-skeleton-loader
+              v-for="index in filteredProducts.slice(0, 4)"
+              :key="'skeleton-' + index"
+              type="image, article"
+              :width="'100%'"
+              :height="'100%'"
+              class="product-section-skeleton"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -54,7 +69,7 @@ export default {
   },
   data() {
     return {
-      catalogStore: null,
+      catalogStore: useCatalogStore(),
       productSwiper: null,
       productIsBeginning: true,
       productIsEnd: false,
@@ -87,17 +102,29 @@ export default {
     }
   },
   computed: {
-    products() {
-      return this.catalogStore.getProducts
+    // products() {
+    //   return this.catalogStore.getProducts
+    // },
+    // isLoadingNewProducts() {
+    //   return this.filterType === 'new' && this.catalogStore.isNewProductsLoading
+    // },
+    isLoading() {
+      return this.catalogStore.isSectionLoading(this.filterType)
     },
     filteredProducts() {
       if (this.filterType === 'new') {
         // console.log(this.catalogStore.getNewProducts)
-        const data = this.catalogStore.getNewProducts
-        return data
+        // const data = this.catalogStore.getNewProducts
+        console.log(this.catalogStore.sectionProducts('new'))
+        return this.catalogStore.sectionProducts('new')
+
+        // return data
       } else {
-        return this.products.filter((product) => product[this.filterType])
+        return this.catalogStore.sectionProducts(this.filterType)
       }
+    },
+    hasProducts() {
+      return this.filteredProducts && this.filteredProducts.length > 0
     },
     isDesktop() {
       return this.windowWidth >= 768
@@ -137,11 +164,8 @@ export default {
     window.removeEventListener('resize', this.updateWindowWidth)
   },
   created() {
-    this.catalogStore = useCatalogStore()
-    this.catalogStore.loadProducts()
-    if (this.filterType === 'new') {
-      this.catalogStore.loadNewProducts()
-    }
+    // this.catalogStore = useCatalogStore()
+    this.catalogStore.loadSectionProducts(this.filterType)
   },
 }
 </script>
@@ -184,6 +208,29 @@ export default {
       @media screen and (max-width: 995px) {
         max-width: max(420px, 80%);
         // width: 280px;
+      }
+    }
+  }
+
+  &__body-content-empty {
+    display: flex;
+    gap: 16px;
+
+    .product-section-skeleton {
+      border: 1px solid var(--blue-100);
+      padding-bottom: 40px;
+
+      .v-skeleton-loader__image {
+        background-color: var(--blue-100);
+        border: 1px solid var(--blue-100);
+        height: 180px;
+      }
+      .v-skeleton-loader__heading {
+        background-color: var(--blue-100);
+      }
+
+      .v-skeleton-loader__text {
+        background-color: var(--blue-100);
       }
     }
   }

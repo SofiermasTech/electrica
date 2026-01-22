@@ -9,6 +9,7 @@ export const useCatalogStore = defineStore('catalog', {
     maxPrice: null,
     isLoading: false,
     newProducts: [],
+    isNewProductsLoading: false,
     resetFilters: false,
     categoryTotals: 0,
   }),
@@ -19,7 +20,7 @@ export const useCatalogStore = defineStore('catalog', {
         const response = await api.get('api/products', { params: { limit: 15 } })
         // console.log(response)
         this.products = response.data.products ? response.data.products : []
-        // console.log(this.products)
+        console.log(this.products)
       } catch (error) {
         console.error('Ошибка загрузки продуктов:', error)
       } finally {
@@ -27,16 +28,26 @@ export const useCatalogStore = defineStore('catalog', {
       }
     },
     async loadNewProducts() {
+      this.isNewProductsLoading = true
       try {
         const response = await api.get('api/products', {
           params: { sortBy: 'created_at', limit: 16 },
         })
-        // console.log(response.data.products)
+        console.log(response.data.products)
         this.newProducts = response.data.products
-        // console.log(this.newProducts)
+        console.log(this.newProducts)
       } catch (error) {
         console.error('Error loading new products:', error)
         this.newProducts = []
+      } finally {
+        this.isNewProductsLoading = false
+      }
+    },
+    async loadSectionProducts(filterType) {
+      if (filterType === 'new') {
+        await this.loadNewProducts()
+      } else {
+        await this.loadProducts()
       }
     },
     async loadCategories() {
@@ -57,7 +68,7 @@ export const useCatalogStore = defineStore('catalog', {
                 }
               })
             : []
-        // console.log(this.categories)
+        console.log(this.categories)
       } catch (error) {
         console.error('[CatalogStore] Ошибка загрузки категорий:', error)
       } finally {
@@ -174,8 +185,17 @@ export const useCatalogStore = defineStore('catalog', {
     getCategories: (state) => state.categories,
     currentMaxPrice: (state) => state.maxPrice,
     getNewProducts: (state) => state.newProducts,
+    // isNewProductsLoading: (state) => state.isNewProductsLoading,
     getProductsByCategory: (state) => (category) => {
       return state.products.filter((product) => product.categoryId === category)
+    },
+    sectionProducts: (state) => (filterType) => {
+      if (filterType === 'new') return state.newProducts
+      return state.products.filter((p) => p[filterType])
+    },
+    isSectionLoading: (state) => (filterType) => {
+      if (filterType === 'new') return state.isNewProductsLoading
+      return state.isLoading
     },
   },
 })

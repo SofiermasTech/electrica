@@ -24,7 +24,7 @@
         :aria-valuemax="product.images?.length"
       >
         <swiper-slide
-          v-for="(image, index) in product.images"
+          v-for="(image, index) in product?.images"
           :key="index"
           class="product-card__img"
         >
@@ -92,7 +92,7 @@
       <base-button v-if="!isInCart" class="product-card__btn-card" @click.stop="addToCart">
         <span>Добавить в корзину</span>
       </base-button>
-      <ProductQuantity v-else :product-id="productId" :initial-quantity="cartItemQuantity" />
+      <ProductQuantity v-else :product-id="this.product.id" :initial-quantity="cartItemQuantity" />
     </div>
   </article>
   <article v-else class="product-card card-horizontal" @click="goToProduct">
@@ -200,7 +200,7 @@
         <base-button v-if="!isInCart" class="product-card__btn-card" @click.stop="addToCart">
           <span>Добавить в корзину</span>
         </base-button>
-        <ProductQuantity v-else :product-id="productId" :initial-quantity="cartItemQuantity" />
+        <ProductQuantity v-else :product-id="this.product.id" :initial-quantity="cartItemQuantity" />
         <FavoriteButton :product="product" @click.stop />
       </div>
     </div>
@@ -210,7 +210,7 @@
 <script>
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import 'swiper/css'
-import { useCatalogStore } from '@/shared/stores/catalog.js'
+// import { useCatalogStore } from '@/shared/stores/catalog.js'
 import { useCartStore } from '@/shared/stores/cart.js'
 import FavoriteButton from '@/entities/product/FavoriteButton.vue'
 import ProductQuantity from '@widgets/product-quantity/ProductQuantity.vue'
@@ -227,6 +227,10 @@ export default {
   props: {
     productId: {
       type: String,
+      default: '',
+    },
+    product: {
+      type: Object,
       required: true,
     },
     isHorizontal: {
@@ -234,6 +238,7 @@ export default {
       default: false,
     },
   },
+  emits: ['toggleFavorite'],
   data() {
     return {
       isMobile: window.innerWidth <= 1024,
@@ -249,23 +254,26 @@ export default {
     }
   },
   computed: {
-    product() {
-      const catalogStore = useCatalogStore()
-      // console.log(catalogStore.getProductById(this.productId))
-      return catalogStore.getProductById(this.productId)
-    },
+    // product() {
+    //   const catalogStore = useCatalogStore()
+    //   console.log(this.productId)
+
+    //   const product = catalogStore.getProductById(this.productId)
+    //   console.log(product)
+    //   return product || null
+    // },
     formattedPrice() {
       return this.product.price.toLocaleString('ru-RU')
     },
     isInCart() {
       const cartStore = useCartStore()
       // console.log(cartStore.cartItems)
-      return cartStore.cartItems.some((item) => item.id === this.productId)
+      return cartStore.cartItems.some((item) => item.id === this.product.id)
     },
     cartItemQuantity() {
       const cartStore = useCartStore()
       // console.log(cartStore.cartItems)
-      const cartItem = cartStore.cartItems.find((item) => item.id === this.productId)
+      const cartItem = cartStore.cartItems.find((item) => item.id === this.product.id)
       // console.log(cartItem.quantity)
       return cartItem ? cartItem.quantity : 0
     },
@@ -345,7 +353,7 @@ export default {
     },
     goToProduct() {
       // console.log(this.productId)
-      this.$router.push({ name: 'ProductPage', params: { id: this.productId } })
+      this.$router.push({ name: 'ProductPage', params: { id: this.product.id } })
     },
   },
   created() {
@@ -446,6 +454,7 @@ export default {
   &__img {
     max-height: clamp(194px, 15vw, 280px);
     height: 100%;
+    background-color: var(--white);
     display: flex;
     align-items: center;
     position: absolute;

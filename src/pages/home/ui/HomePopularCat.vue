@@ -46,7 +46,7 @@ export default {
   data() {
     return {
       catalogStore: useCatalogStore(),
-      activeCategory: 'Автоматические выключатели, УЗО, дифавтоматы',
+      activeCategory: null,
     }
   },
 
@@ -55,29 +55,42 @@ export default {
       const category = this.catalogStore.getCategories
       const knownIcons = ['AvtomIcon', 'SvetiIcon', 'RozetIcon', 'KabelIcon']
 
-      const popularCat = category.map((item) => {
-        // Формируем предполагаемое имя иконки по slug
-        const generatedIconName =
-          item.slug.slice(0, 1).toUpperCase() + item.slug.slice(1, 5) + 'Icon'
+      const popularCat = category
+        .map((item) => {
+          // Формируем предполагаемое имя иконки по slug
+          const generatedIconName =
+            item.slug.slice(0, 1).toUpperCase() + item.slug.slice(1, 5) + 'Icon'
 
-        // Проверяем, существует ли такая иконка в нашем локальном списке
-        const isKnown = knownIcons.includes(generatedIconName)
+          // Проверяем, существует ли такая иконка в нашем локальном списке
+          const isKnown = knownIcons.includes(generatedIconName)
 
-        return {
-          id: item.id,
-          name: item.name,
-          product: this.catalogStore.getProductById(item.bestProductId),
-          icon: isKnown ? generatedIconName : 'DefaultCategoryIcon',
-        }
-      })
-
-      return popularCat.slice(0, 5)
+          return {
+            id: item.id,
+            name: item.name,
+            product: this.catalogStore.getProductById(item.bestProductId),
+            icon: isKnown ? generatedIconName : 'DefaultCategoryIcon',
+          }
+        })
+        .reverse()
+        .slice(0, 5)
+      console.log(popularCat)
+      return popularCat
     },
+    // popularCategoryFirst() {
+    //   console.log(this.popularCategory[0].name)
+    //   return this.popularCategory[0].name
+    // },
   },
   methods: {
+    popularCategoryFirst() {
+      this.activeCategory = this.popularCategory[0].name
+    },
     selectCategory(title) {
       this.activeCategory = title
     },
+  },
+  created() {
+    this.popularCategoryFirst()
   },
 }
 </script>

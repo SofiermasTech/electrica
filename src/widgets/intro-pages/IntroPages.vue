@@ -23,10 +23,7 @@
 import BreadcrumbsList from '@widgets/intro-pages/BreadcrumbsList.vue'
 import BaseTimer from '@/shared/ui/BaseTimer.vue'
 import { useCatalogStore } from '@/shared/stores/catalog'
-import lampImg from '@/assets/images/category/categ_lamp.png'
-import rozetkiImg from '@/assets/images/category/categ_rozetki.png'
-import automatImg from '@/assets/images/category/categ_automat.png'
-import cabelsImg from '@/assets/images/category/categ_cabels.png'
+import { imagesIntro } from '@/shared/config/categoryNames.js'
 
 export default {
   name: 'IntroPages',
@@ -51,24 +48,7 @@ export default {
   data() {
     return {
       catalogStore: useCatalogStore(),
-      imagesIntro: [
-        {
-          categoryID: '01998741-0b01-73f4-b483-ccf5de1efb08',
-          img: lampImg,
-        },
-        {
-          categoryID: '01998740-f363-7cfa-ad18-4fcd7f957515',
-          img: rozetkiImg,
-        },
-        {
-          categoryID: '01998740-d8c7-783f-975c-b16226417fc3',
-          img: automatImg,
-        },
-        {
-          categoryID: '01998740-bf65-7363-a664-75b299a8cc1c',
-          img: cabelsImg,
-        },
-      ],
+      imagesIntro: imagesIntro,
     }
   },
   computed: {

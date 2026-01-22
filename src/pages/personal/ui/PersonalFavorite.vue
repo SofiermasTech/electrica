@@ -10,6 +10,7 @@
         v-for="product in favorites"
         :key="product.product_id"
         :product-id="product.product_id"
+        :product="product"
         @toggle-favorite="handleToggleFavorite"
       />
     </div>
@@ -41,9 +42,7 @@ export default {
   },
   methods: {
     handleToggleFavorite(product) {
-      this.favoritesStore.isFavorite(product.id)
-        ? 'добавлен в избранное'
-        : 'удалён из избранного'
+      this.favoritesStore.isFavorite(product.id) ? 'добавлен в избранное' : 'удалён из избранного'
       // console.log(`Товар ${product.name} ${message}`)
     },
   },

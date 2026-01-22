@@ -61,6 +61,7 @@
           v-for="product in products"
           :key="product.id"
           :product-id="product.id"
+          :product="product"
           :is-horizontal="viewMode === 'horizontal'"
           @toggle-favorite="handleToggleFavorite"
         />

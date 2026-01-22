@@ -92,6 +92,10 @@ export default {
       type: String,
       default: '',
     },
+    image: {
+      type: String,
+      default: '',
+    },
   },
   data() {
     return {
@@ -102,6 +106,7 @@ export default {
     currentProduct() {
       let productId = null
 
+      // console.log(data)
       // Ветка activeCategory
       if (this.activeCategory) {
         const category = this.data.find((item) => item.name === this.activeCategory)
@@ -115,21 +120,27 @@ export default {
       // Ветка hero
       else if (this.theme === 'hero') {
         productId = this.productId ?? null
+        // imgProduct = this.image
       }
 
-      // Самое важное: всегда возвращаем объект
       if (!productId) {
         return {}
       }
 
       const product = this.catalogStore.getProductById(productId)
 
-      // Если продукт не найден — тоже пустой объект
       return product || {}
     },
     imageUrl() {
-      if (!this.currentProduct.images || this.currentProduct.images.length === 0) return ''
-      return `${IMAGE_BASE_URL}${this.currentProduct?.images[0]}`
+      if (this.image) {
+        return this.image
+      }
+
+      if (this.currentProduct?.images?.length > 0) {
+        return `${IMAGE_BASE_URL}${this.currentProduct.images[0]}`
+      }
+
+      return ''
     },
   },
 }

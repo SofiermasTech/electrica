@@ -81,6 +81,7 @@ export default {
         options.navigation.nextEl = `.slider-arrow__item--right-${this.uniqueId}`
         options.navigation.prevEl = `.slider-arrow__item--left-${this.uniqueId}`
       }
+      console.log(this.slides)
       return options
     },
   },

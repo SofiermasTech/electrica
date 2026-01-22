@@ -12,6 +12,7 @@
           <template #default="{ item, index }">
             <BaseCardTopSale
               :product-id="item.productId"
+              :image="item.img"
               theme="hero"
               :key="index"
               @toggle-favorite="$emit('toggle-favorite', $event)"
@@ -35,7 +36,7 @@
           </div>
         </div>
         <div class="hero__block-bottom-img">
-          <img src="@/assets/images/hero-block-1.png" alt="" width="273" height="276" />
+          <img src="@/assets/images/hero-block-1.png" alt="" width="348" height="270" />
         </div>
       </RouterLink>
       <a href="/about-us#we-offer" class="hero__block hero__block--delivery">
@@ -52,7 +53,7 @@
           </div>
         </div>
         <div class="hero__block-bottom-img">
-          <img src="@/assets/images/hero-block-1.png" alt="" width="273" height="276" />
+          <img src="@/assets/images/hero-block-2.png" alt="" width="273" height="246" />
         </div>
       </a>
       <RouterLink to="/contacts" class="hero__block hero__block--contacts">
@@ -69,7 +70,7 @@
           </div>
         </div>
         <div class="hero__block-bottom-img">
-          <img src="@/assets/images/hero-block-1.png" alt="" width="273" height="276" />
+          <img src="@/assets/images/hero-block-3.png" alt="" width="328" height="235" />
         </div>
       </RouterLink>
       <RouterLink to="/faq" class="hero__block hero__block--faq">
@@ -86,7 +87,7 @@
           </div>
         </div>
         <div class="hero__block-bottom-img">
-          <img src="@/assets/images/hero-block-1.png" alt="" width="273" height="276" />
+          <img src="@/assets/images/hero-block-4.png" alt="" width="365" height="298" />
         </div>
       </RouterLink>
     </div>
@@ -96,10 +97,10 @@
 <script>
 import BaseCardTopSale from '@/shared/ui/BaseCardTopSale.vue'
 import BannerHero from '@/widgets/promo-widget/BannerHero.vue'
-// import { useCatalogStore } from '@/shared/stores/catalog'
 import BaseSlider from '@/shared/ui/BaseSlider.vue'
 import SliderArrow from '@widgets/slider-arrow/SliderArrow.vue'
-// import PromoWidget from '@/widgets/promo-widget/PromoWidget.vue'
+import kc1 from '@/assets/images/kc-1.png'
+import kc2 from '@/assets/images/kc-2.png'
 
 export default {
   components: {
@@ -115,10 +116,12 @@ export default {
           productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
         },
         {
-          productId: '0199ec56-51ba-7465-86a6-278e450e25ec',
+          productId: '019bb623-bfc1-71a3-9f36-a0370de60d2f',
+          img: kc2,
         },
         {
-          productId: '0199ed7a-67c5-7339-9be9-8a0f05117f56',
+          productId: '019bb61d-25db-729a-b8c1-3b6731fe49ca',
+          img: kc1,
         },
       ],
       heroSwiper: null,
