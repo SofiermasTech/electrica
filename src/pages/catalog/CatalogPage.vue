@@ -90,7 +90,7 @@ export default {
         // ждём ответ сервера
         const total = await this.catalogStore.getCategoryTotal(category.id)
         this.totalItemsValue = total
-        console.log('Total items:', total)
+        // console.log('Total items:', total)
       },
     },
   },

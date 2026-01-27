@@ -115,7 +115,7 @@ export default {
       if (this.filterType === 'new') {
         // console.log(this.catalogStore.getNewProducts)
         // const data = this.catalogStore.getNewProducts
-        console.log(this.catalogStore.sectionProducts('new'))
+        // console.log(this.catalogStore.sectionProducts('new'))
         return this.catalogStore.sectionProducts('new')
 
         // return data

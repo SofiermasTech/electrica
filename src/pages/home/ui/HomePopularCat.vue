@@ -73,13 +73,9 @@ export default {
         })
         .reverse()
         .slice(0, 5)
-      console.log(popularCat)
+      // console.log(popularCat)
       return popularCat
     },
-    // popularCategoryFirst() {
-    //   console.log(this.popularCategory[0].name)
-    //   return this.popularCategory[0].name
-    // },
   },
   methods: {
     popularCategoryFirst() {
@@ -106,8 +102,6 @@ export default {
 
   &__content {
     width: 100%;
-    // height: 52vh;
-    // height: 550px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;

@@ -168,7 +168,7 @@ export default {
       viewMode: this.getInitialViewMode(),
       windowWidth: window.innerWidth,
       isPopupVisible: false,
-      perPage: 6,
+      perPage: 12,
       offset: 0,
       currentPage: 1,
     }
@@ -213,7 +213,7 @@ export default {
     async handleApplyFilters(filters) {
       this.appliedFilters = { ...filters }
       this.currentPage = 1
-      this.perPage = 6
+      this.perPage = 12
       await this.applyFiltersAndLoad()
     },
     async applyFiltersAndLoad(page = this.currentPage) {

@@ -105,6 +105,16 @@
             loading="lazy"
           />
         </div>
+        <!-- <div class="work-with-us__logo logo-right item6">
+          <p class="work-with-us__name">Ruwel</p>
+          <img
+            src="@/assets/images/logo-company/ruwel.png"
+            alt=""
+            width="153"
+            height="116"
+            loading="lazy"
+          />
+        </div> -->
       </div>
     </div>
   </section>
@@ -209,7 +219,6 @@
   @include tablet {
     left: max(calc(160px * 5), 100%);
   }
-
 }
 
 .logo-right {
@@ -270,5 +279,4 @@
     }
   }
 }
-
 </style>

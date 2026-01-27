@@ -254,14 +254,6 @@ export default {
     }
   },
   computed: {
-    // product() {
-    //   const catalogStore = useCatalogStore()
-    //   console.log(this.productId)
-
-    //   const product = catalogStore.getProductById(this.productId)
-    //   console.log(product)
-    //   return product || null
-    // },
     formattedPrice() {
       return this.product.price.toLocaleString('ru-RU')
     },

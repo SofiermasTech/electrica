@@ -92,7 +92,7 @@ export default {
     },
     perPage: {
       type: Number,
-      default: 6,
+      default: 12,
     },
     currentPage: {
       type: Number,

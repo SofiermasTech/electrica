@@ -1,12 +1,12 @@
 <template>
   <section class="product-page container">
     <BreadcrumbsList class="product-page__breadcrumbs" />
-    <section class="product-general">
+    <section v-if="!isLoading" class="product-general">
       <div class="product-general__top">
-        <h1 class="product-general__title">{{ product.name }}</h1>
+        <h1 class="product-general__title">{{ product?.name }}</h1>
         <div class="product-general__info">
           <StockStatus :stock="true" />
-          <p class="product-general__info-article aticle-number">Арт: {{ product.partNumber }}</p>
+          <p class="product-general__info-article aticle-number">Арт: {{ product?.partNumber }}</p>
           <div class="product-general__info-btn-favorite">
             <favorite-button :product="product">
               <span>В избранное</span>
@@ -21,12 +21,12 @@
               width="91"
               height="24"
             /> -->
-            <p class="product-general__info-brand-name">{{ product.brand }}</p>
+            <p class="product-general__info-brand-name">{{ product?.brand }}</p>
           </div>
         </div>
       </div>
       <div class="product-general__bottom">
-        <div v-if="product.images.length >= 1" class="product-general__slider">
+        <div v-if="product?.images.length >= 1" class="product-general__slider">
           <!-- Слайдер миниатюр -->
           <div class="swiper swiper-thumbs">
             <div class="swiper-wrapper">
@@ -64,10 +64,10 @@
           <dl class="product-general__chars-list">
             <div class="product-general__chars-list-item">
               <dt>Серия</dt>
-              <dd>{{ product.series || ' -' }}</dd>
+              <dd>{{ product?.series || ' -' }}</dd>
             </div>
             <div
-              v-for="(item, index) in product.attributes.slice(0, 6)"
+              v-for="(item, index) in product?.attributes.slice(0, 6)"
               :key="index"
               class="product-general__chars-list-item"
             >
@@ -129,12 +129,12 @@
 
           <div class="about-product__panels">
             <div id="section-product-tab1" class="about-product__panel" v-if="productTab === 't1'">
-              <p>{{ product.description }}</p>
+              <p>{{ product?.description }}</p>
             </div>
             <div id="section-product-tab2" class="about-product__panel" v-if="productTab === 't2'">
               <dl class="about-product__characteristics characteristic">
                 <div
-                  v-for="(item, index) in product.attributes"
+                  v-for="(item, index) in product?.attributes"
                   :key="index"
                   class="characteristic__item"
                 >
@@ -230,21 +230,18 @@ export default {
   },
   data() {
     return {
+      catalogStore: useCatalogStore(),
       recProductsTitle: 'Рекомендуем',
+      isLoading: false,
+      product: null,
       productTab: 't1',
       mainSwiper: null,
       thumbsSwiper: null,
     }
   },
   computed: {
-    product() {
-      const catalogStore = useCatalogStore()
-      const productId = this.$route.params.id
-      // console.log(catalogStore.getProductById(productId))
-      return catalogStore.getProductById(productId)
-    },
     formattedPrice() {
-      return this.product.price.toLocaleString('ru-RU')
+      return this.product?.price.toLocaleString('ru-RU')
     },
     cartItemQuantity() {
       const cartStore = useCartStore()
@@ -255,19 +252,55 @@ export default {
     },
   },
   watch: {
-    product(newProduct) {
-      if (newProduct && newProduct.images) {
+    '$route.params.id': {
+      immediate: true,
+      handler() {
+        this.loadProduct()
+      },
+    },
+    product: {
+      handler(newProduct) {
+        if (!newProduct || !newProduct.images?.length) {
+          this.destroySwipers()
+          return
+        }
+
+        // if (newProduct && newProduct.images) {
         // Уничтожаем старые экземпляры, если они существуют
         if (this.mainSwiper) this.mainSwiper.destroy()
         if (this.thumbsSwiper) this.thumbsSwiper.destroy()
-        this.mainSwiper = null
-        this.thumbsSwiper = null
-        // Переинициализируем слайдеры
-        this.initializeSwiper()
-      }
+        this.$nextTick(() => {
+          this.mainSwiper = null
+          this.thumbsSwiper = null
+          // Переинициализируем слайдеры
+          this.initializeSwiper()
+        })
+        // }
+      },
     },
   },
   methods: {
+    async loadProduct() {
+      const productId = this.$route.params.id
+      if (!productId) return
+
+      // console.log(productId)
+      // console.log(catalogStore.getProductById(productId))
+      this.isLoading = true
+      this.product = null
+
+      try {
+        if (this.catalogStore.getProductById(productId)) {
+          this.product = this.catalogStore.getProductById(productId)
+        } else {
+          this.product = await this.catalogStore.fetchProductById(productId)
+        }
+      } finally {
+        this.isLoading = false
+      }
+
+      // return product
+    },
     getImageUrl(imagePath) {
       if (!imagePath) return ''
       return `${IMAGE_BASE_URL}${imagePath}`

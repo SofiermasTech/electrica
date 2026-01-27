@@ -20,7 +20,7 @@ export const useCatalogStore = defineStore('catalog', {
         const response = await api.get('api/products', { params: { limit: 15 } })
         // console.log(response)
         this.products = response.data.products ? response.data.products : []
-        console.log(this.products)
+        // console.log(this.products)
       } catch (error) {
         console.error('Ошибка загрузки продуктов:', error)
       } finally {
@@ -33,9 +33,9 @@ export const useCatalogStore = defineStore('catalog', {
         const response = await api.get('api/products', {
           params: { sortBy: 'created_at', limit: 16 },
         })
-        console.log(response.data.products)
+        // console.log(response.data.products)
         this.newProducts = response.data.products
-        console.log(this.newProducts)
+        // console.log(this.newProducts)
       } catch (error) {
         console.error('Error loading new products:', error)
         this.newProducts = []
@@ -68,7 +68,7 @@ export const useCatalogStore = defineStore('catalog', {
                 }
               })
             : []
-        console.log(this.categories)
+        // console.log(this.categories)
       } catch (error) {
         console.error('[CatalogStore] Ошибка загрузки категорий:', error)
       } finally {
@@ -175,6 +175,21 @@ export const useCatalogStore = defineStore('catalog', {
     },
     toggleFiltersReset() {
       this.resetFilters = !this.resetFilters
+    },
+    async fetchProductById(id) {
+      try {
+        this.isLoading = true
+
+        const response = await api.get(`api/products/${id}`)
+        const product = response.data
+        // console.log(product)
+        return product
+      } catch (error) {
+        console.error('Error loading product:', error)
+        return null
+      } finally {
+        this.isLoading = false
+      }
     },
   },
   getters: {
