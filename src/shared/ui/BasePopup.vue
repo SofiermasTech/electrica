@@ -1,0 +1,149 @@
+<script setup>
+import BaseButtonClosePopup from '@/shared/ui/BaseButtonClosePopup.vue'
+import { usePopupStore } from '@/shared/stores/popup.js'
+import { onBeforeUnmount, onMounted } from 'vue'
+
+defineOptions({ name: 'BasePopup' })
+
+defineProps({
+  customClass: {
+    type: String,
+    default: '',
+  },
+  animationType: {
+    type: String,
+    default: 'y',
+  },
+  isVisible: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const emit = defineEmits(['close', 'submit-success'])
+const popupStore = usePopupStore()
+
+function closePopup() {
+  popupStore.hidePopup()
+}
+function handleKeydown(event) {
+  if (event.key === 'Escape') {
+    closePopup()
+  }
+}
+function handleSubmitSuccess() {
+  emit('submit-success')
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeydown)
+})
+</script>
+
+<template>
+  <div v-show="isVisible" class="base-popup" role="dialog" aria-modal="true">
+    <div class="base-popup__overlay" @click="closePopup">
+      <div class="base-popup__body" @click.stop :class="customClass">
+        <div class="base-popup__content">
+          <BaseButtonClosePopup @click="closePopup" />
+          <slot name="title"></slot>
+          <slot name="subtitle"></slot>
+          <slot
+            name="popup-content"
+            @close-popup="closePopup"
+            @submit-success="handleSubmitSuccess"
+          ></slot>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style lang="scss">
+@use '@/assets/styles/utils' as *;
+
+.base-popup {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 111;
+
+  &__overlay {
+    width: 100vw;
+    height: 100%;
+    background-color: var(--grey-300);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__body {
+    max-width: clamp(335px, 30vw, 520px);
+    width: 100%;
+
+    height: auto;
+    padding: clamp(20px, 2vw, 40px);
+    background-color: var(--white);
+    border-radius: var(--br-block);
+    position: relative;
+
+    @include mobile {
+      max-width: 85%;
+    }
+
+    &.reg-popup {
+      max-width: clamp(470px, 52vw, 820px);
+      max-height: 560px;
+
+      @include mobile {
+        max-width: 85%;
+      }
+    }
+  }
+
+  &__title {
+    margin-bottom: 36px;
+    font-weight: 500;
+    @include fluid-text(48, 24);
+    line-height: 110%;
+    letter-spacing: -0.04em;
+    color: var(--blue);
+
+    @include laptop-bottom {
+      margin-bottom: 24px;
+    }
+  }
+}
+
+.base-popup-enter-from,
+.base-popup-leave-to {
+  opacity: 0;
+}
+.base-popup-enter-active,
+.base-popup-leave-active {
+  transition: 0.3s ease;
+}
+.base-popup-enter-to,
+.base-popup-leave-from {
+  opacity: 1;
+}
+
+.base-popup-enter-from .base-popup__body {
+  transform: translateX(-100%);
+}
+.base-popup-enter-active .base-popup__body,
+.base-popup-leave-active .base-popup__body {
+  transition: 0.7s ease;
+}
+.base-popup-enter-to .base-popup__body {
+  transform: translateX(0);
+}
+</style>
