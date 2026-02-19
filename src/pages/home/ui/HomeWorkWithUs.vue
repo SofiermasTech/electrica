@@ -142,9 +142,6 @@
     width: 100%;
     height: clamp(140px, 15vw, 280px);
     margin-inline: auto;
-    // display: flex;
-    // gap: 16px;
-    // align-items: center;
     position: relative;
     overflow: hidden;
 
@@ -155,7 +152,6 @@
   &__logo {
     border: 1px solid var(--blue-100);
     border-radius: var(--br-block);
-    // width: clamp(165px, 22vw, 420px);
     width: 420px;
     height: 100%;
     display: flex;

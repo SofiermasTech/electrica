@@ -1,3 +1,53 @@
+<script setup>
+import { useNewsStore } from '@/shared/stores/news.js'
+import NewsCard from '@/entities/news/NewsCard.vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+defineOptions({ name: 'HomeNews' })
+
+const newsStore = useNewsStore()
+
+const is800px = ref(window.matchMedia('(max-width: 800px)').matches)
+const is600px = ref(window.matchMedia('(max-width: 600px)').matches)
+const media800 = ref(null)
+const media600 = ref(null)
+
+const latestNews = computed(() => {
+  let limit = 3
+
+  if (is600px.value) {
+    limit = 3
+  } else if (is800px.value) {
+    limit = 2
+  }
+
+  return newsStore.getLatestNews.slice(0, limit)
+})
+
+function updateMediaQueries() {
+  is800px.value = media800.value.matches
+  is600px.value = media600.value.matches
+}
+
+onMounted(() => {
+  if (!newsStore.news.length) {
+    newsStore.loadNews()
+  }
+
+  media800.value = window.matchMedia('(max-width: 800px)')
+  media600.value = window.matchMedia('(max-width: 600px)')
+  updateMediaQueries()
+
+  media800.value.addEventListener('change', updateMediaQueries)
+  media600.value.addEventListener('change', updateMediaQueries)
+})
+
+onBeforeUnmount(() => {
+  media800.value.removeEventListener('change', updateMediaQueries)
+  media600.value.removeEventListener('change', updateMediaQueries)
+})
+</script>
+
 <template>
   <section class="news container">
     <div class="news__top">
@@ -9,69 +59,11 @@
         v-for="(news, index) in latestNews"
         :key="news.id"
         :news="news"
-        :is-first="this.is600px ? true : index === 0"
+        :is-first="is600px ? true : index === 0"
       />
     </div>
   </section>
 </template>
-
-<script>
-import { useNewsStore } from '@/shared/stores/news.js'
-import NewsCard from '@/entities/news/NewsCard.vue'
-
-export default {
-  name: 'HomeNews',
-  components: {
-    NewsCard,
-  },
-  data() {
-    return {
-      is800px: window.matchMedia('(max-width: 800px)').matches,
-      is600px: window.matchMedia('(max-width: 600px)').matches,
-      media800: null,
-      media600: null,
-    }
-  },
-  computed: {
-    latestNews() {
-      const newsStore = useNewsStore()
-      let limit = 3
-
-      if (this.is600px) {
-        limit = 3
-      } else if (this.is800px) {
-        limit = 2
-      }
-
-      return newsStore.getLatestNews.slice(0, limit)
-    },
-  },
-  methods: {
-    updateMediaQueries() {
-      this.is800px = this.media800.matches
-      this.is600px = this.media600.matches
-    },
-  },
-  created() {
-    const newsStore = useNewsStore()
-    if (!newsStore.news.length) {
-      newsStore.loadNews()
-    }
-
-    this.media800 = window.matchMedia('(max-width: 800px)')
-    this.media600 = window.matchMedia('(max-width: 600px)')
-    this.updateMediaQueries()
-  },
-  mounted() {
-    this.media800.addEventListener('change', this.updateMediaQueries)
-    this.media600.addEventListener('change', this.updateMediaQueries)
-  },
-  beforeUnmount() {
-    this.media800.removeEventListener('change', this.updateMediaQueries)
-    this.media600.removeEventListener('change', this.updateMediaQueries)
-  },
-}
-</script>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
@@ -88,9 +80,6 @@ export default {
     @include tablet-bottom {
       padding-inline: var(--container-padding-y);
     }
-  }
-
-  &__top-title {
   }
 
   &__top-link {

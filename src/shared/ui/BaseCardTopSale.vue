@@ -1,7 +1,7 @@
 <script setup>
 import { useCatalogStore } from '@/shared/stores/catalog'
 import { IMAGE_BASE_URL } from '@/api'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 defineOptions({ name: 'BaseCardTopSale' })
 
@@ -29,9 +29,11 @@ const props = defineProps({
 })
 
 const catalogStore = useCatalogStore()
+const product = ref(null)
 
 const currentProduct = computed(() => {
   let productId = null
+
   // Ветка activeCategory
   if (props.activeCategory) {
     const category = props.data.find((item) => item.name === props.activeCategory)
@@ -45,25 +47,37 @@ const currentProduct = computed(() => {
   // Ветка hero
   else if (props.theme === 'hero') {
     productId = props.productId ?? null
-    // imgProduct = this.image
   }
 
-  if (!productId) {
-    return {}
-  }
-
-  const product = catalogStore.getProductById(productId)
-
-  return product || {}
+  return productId
 })
 
-const imageUrl = computed(() => {
-  if (props.image) {
-    return props.image
-  }
+watch(
+  currentProduct,
+  async (newId, oldId) => {
+    if (!newId || newId === oldId) return
 
-  if (currentProduct.value?.images?.length > 0) {
-    return `${IMAGE_BASE_URL}${currentProduct.value.images[0]}`
+    try {
+      let found = catalogStore.getProductById(newId)
+
+      if (!found) {
+        found = await catalogStore.fetchProductById(newId)
+      }
+
+      product.value = found || null
+    } catch (err) {
+      console.error('Ошибка загрузки продукта:', err)
+      product.value = null
+    }
+  },
+  { immediate: true }
+)
+
+const imageUrl = computed(() => {
+  if (props.image) props.image
+
+  if (product.value?.images.length > 0) {
+    return `${IMAGE_BASE_URL}${product.value.images[0]}`
   }
 
   return ''
@@ -79,33 +93,33 @@ const imageUrl = computed(() => {
         </span>
         <p class="top-sale__top-text">ТОП-продаж</p>
       </div>
-      <h2 class="top-sale__title">{{ currentProduct?.name || 'Товар еще не добавлен' }}</h2>
+      <h2 class="top-sale__title">{{ product?.name || 'Товар еще не добавлен' }}</h2>
       <div class="top-sale__block-info">
         <div class="top-sale__info-item">
           <span>Бренд</span>
-          <p>{{ currentProduct?.brand || '' }}</p>
+          <p>{{ product?.brand || '' }}</p>
         </div>
         <div class="top-sale__info-item">
           <span>Серия</span>
-          <p>{{ currentProduct?.series || '' }}</p>
+          <p>{{ product?.series || '' }}</p>
         </div>
         <div class="top-sale__info-item">
           <span>Цена</span>
-          <p v-if="currentProduct?.id">{{ currentProduct?.price || '' }} ₽</p>
+          <p v-if="product?.id">{{ product?.price || '' }} ₽</p>
         </div>
       </div>
       <RouterLink
-        v-if="currentProduct?.id"
-        :to="`/product/${currentProduct.id}`"
+        v-if="product?.id"
+        :to="`/product/${product.id}`"
         class="top-sale__link base-button"
         >На страницу товара</RouterLink
       >
     </div>
-    <div class="top-sale__block-img" :class="{ 'svg-empty': !currentProduct.id }">
+    <div class="top-sale__block-img" :class="{ 'svg-empty': !product?.id }">
       <img
-        v-if="currentProduct?.images?.length >= 1"
+        v-if="product?.images?.length > 0"
         :src="imageUrl"
-        :alt="currentProduct?.name || 'Товар без изображения'"
+        :alt="product?.name || 'Товар без изображения'"
         width="535"
         height="424"
       />

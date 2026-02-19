@@ -1,24 +1,4 @@
-<template>
-  <HomeHero />
-  <HomePopularCat />
-  <ProductSection
-    :title="newProductsTitle"
-    filter-type="new"
-    @toggle-favorite="handleToggleFavorite"
-    style="margin-bottom: 16px"
-  />
-  <ProductSection
-    :title="bestOffersTitle"
-    filter-type="isBestseller"
-    @toggle-favorite="handleToggleFavorite"
-  />
-  <HomeWorkWithUs />
-  <HomeAboutUs />
-  <CallbackSection />
-  <HomeNews />
-</template>
-
-<script>
+<script setup>
 import HomeHero from '@/pages/home/ui/HomeHero.vue'
 import HomePopularCat from '@/pages/home/ui/HomePopularCat.vue'
 import ProductSection from '@widgets/product-section/ProductSection.vue'
@@ -28,43 +8,58 @@ import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
 import HomeNews from '@/pages/home/ui/HomeNews.vue'
 import { useFavoritesStore } from '@/shared/stores/favorites.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
+import { onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { POPUP_TEXTS } from '@/shared/constants/popupTexts.js'
 
-export default {
-  name: 'HomePage',
-  components: {
-    HomeHero,
-    HomePopularCat,
-    ProductSection,
-    HomeWorkWithUs,
-    HomeAboutUs,
-    CallbackSection,
-    HomeNews,
-  },
-  data() {
-    return {
-      newProductsTitle: 'Новые товары',
-      bestOffersTitle: 'Лучшие предложения',
-      catalogStore: null,
-      favoritesStore: useFavoritesStore(),
-      popupStore: usePopupStore(),
-    }
-  },
-  methods: {
-    handleToggleFavorite(product) {
-      this.favoritesStore.isFavorite(product.id)
-        ? 'Товар добавлен в избранное'
-        : 'Товар удалён из избранного'
-    },
-  },
-  mounted() {
-    if (this.$route.query.emailConfirmed === 'true') {
-      // console.log('[HomePage] Showing BaseSuccessPopup in success mode')
-      this.popupStore.showPopup('BaseSuccessPopup', {
-        isVisible: true,
-        title: 'Данные успешно изменены',
-      })
-    }
-  },
+defineOptions({ name: 'HomePage' })
+
+const favoritesStore = useFavoritesStore()
+const popupStore = usePopupStore()
+const route = useRoute()
+const router = useRouter()
+
+const sectionsTitle = {
+  newProducts: 'Новые товары',
+  bestOffers: 'Лучшие предложения',
 }
+
+function handleToggleFavorite(product) {
+  favoritesStore.isFavorite(product.id)
+    ? 'Товар добавлен в избранное'
+    : 'Товар удалён из избранного'
+}
+
+onMounted(() => {
+  if (route.query.emailConfirmed === 'true') {
+    popupStore.showPopup('BaseSuccessPopup', {
+      isVisible: true,
+      title: POPUP_TEXTS.changeDataTitle,
+    })
+  }
+
+  router.replace({ query: {} })
+})
 </script>
+
+<template>
+  <HomeHero />
+  <HomePopularCat />
+  <ProductSection
+    :title="sectionsTitle.newProducts"
+    filter-type="new"
+    @toggle-favorite="handleToggleFavorite"
+    style="margin-bottom: 16px"
+  />
+  <ProductSection
+    :title="sectionsTitle.bestOffers"
+    filter-type="isBestseller"
+    @toggle-favorite="handleToggleFavorite"
+  />
+  <HomeWorkWithUs />
+  <HomeAboutUs />
+  <CallbackSection />
+  <HomeNews />
+</template>
+
 <style lang="scss"></style>

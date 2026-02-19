@@ -1,3 +1,93 @@
+<script setup>
+import { useCatalogStore } from '@/shared/stores/catalog'
+import BaseCardTopSale from '@/shared/ui/BaseCardTopSale.vue'
+import { computed, onMounted, ref } from 'vue'
+
+defineOptions({ name: 'HomePopularCat' })
+
+const catalogStore = useCatalogStore()
+const activeCategory = ref(null)
+const popularCategory = ref([])
+const isLoadingProduct = ref(false)
+
+const popularCategoryWithIcon = computed(() => {
+  const category = popularCategory.value
+  const knownIcons = ['AvtomIcon', 'SvetiIcon', 'RozetIcon', 'KabelIcon']
+
+  const popularCat = category
+    .map((item) => {
+      // Формируем предполагаемое имя иконки по slug
+      const generatedIconName = item.slug.slice(0, 1).toUpperCase() + item.slug.slice(1, 5) + 'Icon'
+
+      // Проверяем, существует ли такая иконка в нашем локальном списке
+      const isKnown = knownIcons.includes(generatedIconName)
+
+      return {
+        id: item.id,
+        name: item.name,
+        product: item.product,
+        icon: isKnown ? generatedIconName : 'DefaultCategoryIcon',
+      }
+    })
+    .reverse()
+    .slice(0, 5)
+
+  return popularCat
+})
+
+async function loadProductById(productId) {
+  if (!productId) return null
+
+  let product = catalogStore.getProductById(productId)
+
+  if (!product) {
+    try {
+      isLoadingProduct.value = true
+      product = await catalogStore.fetchProductById(productId)
+
+    } catch (err) {
+      console.error('Не удалось загрузить продукт:', err)
+      product = null
+    } finally {
+      isLoadingProduct.value = false
+    }
+  }
+
+  return product
+}
+
+async function setProduct() {
+  const category = catalogStore.getCategories
+
+  const promises = category.map(async (item) => {
+    const bestProduct = await loadProductById(item.bestProductId)
+    if (!bestProduct) return null
+
+    return {
+      ...item,
+      product: bestProduct,
+    }
+  })
+
+  const results = await Promise.all(promises)
+  popularCategory.value = results.filter(Boolean)
+
+  popularCategoryFirst()
+}
+
+function popularCategoryFirst() {
+  activeCategory.value = popularCategoryWithIcon.value[0].name
+}
+
+function selectCategory(title) {
+  activeCategory.value = title
+}
+
+onMounted(() => {
+  setProduct()
+})
+</script>
+
 <template>
   <section class="popular-categories container">
     <div class="popular-categories__top">
@@ -33,114 +123,6 @@
     </div>
   </section>
 </template>
-
-<script>
-import { useCatalogStore } from '@/shared/stores/catalog'
-import BaseCardTopSale from '@/shared/ui/BaseCardTopSale.vue'
-
-export default {
-  name: 'HomePopularCat',
-  components: {
-    BaseCardTopSale,
-  },
-  data() {
-    return {
-      catalogStore: useCatalogStore(),
-      activeCategory: null,
-      popularCategory: [],
-      isLoadingProduct: false,
-    }
-  },
-
-  computed: {
-    popularCategoryWithIcon() {
-      const category = this.popularCategory
-      const knownIcons = ['AvtomIcon', 'SvetiIcon', 'RozetIcon', 'KabelIcon']
-
-      const popularCat = category
-        .map((item) => {
-          // Формируем предполагаемое имя иконки по slug
-          const generatedIconName =
-            item.slug.slice(0, 1).toUpperCase() + item.slug.slice(1, 5) + 'Icon'
-
-          // Проверяем, существует ли такая иконка в нашем локальном списке
-          const isKnown = knownIcons.includes(generatedIconName)
-
-          // const bestProduct = item.bestProductId
-          //   ? this.catalogStore.getProductById(item.bestProductId)
-          //   : null
-
-          return {
-            id: item.id,
-            name: item.name,
-            product: item.product,
-            icon: isKnown ? generatedIconName : 'DefaultCategoryIcon',
-          }
-        })
-        // .filter((cat) => cat.product !== null || cat.product !== undefined)
-        .reverse()
-        .slice(0, 5)
-      console.log(popularCat)
-      return popularCat
-    },
-  },
-  methods: {
-    async loadProductById(productId) {
-      if (!productId) return null
-
-      let product = this.catalogStore.getProductById(productId)
-      console.log(productId)
-      console.log(product)
-      if (!product) {
-        try {
-          this.isLoadingProduct = true
-          product = await this.catalogStore.fetchProductById(productId)
-          console.log(product)
-        } catch (err) {
-          console.error('Не удалось загрузить продукт:', err)
-          product = null
-        } finally {
-          this.isLoadingProduct = false
-        }
-      }
-
-      return product
-    },
-    async setProduct() {
-      const category = this.catalogStore.getCategories
-
-      const promises = category.map(async (item) => {
-        const bestProduct = await this.loadProductById(item.bestProductId)
-        if (!bestProduct) return null
-        console.log(bestProduct)
-        return {
-          ...item,
-          product: bestProduct,
-        }
-      })
-      // .filter((cat) => cat.product !== null || cat.product !== undefined)
-      // .reverse()
-      // .slice(0, 5)
-
-      const results = await Promise.all(promises)
-      this.popularCategory = results.filter(Boolean)
-      // this.popularCategory = popularCat
-      console.log(results)
-      console.log(this.popularCategory)
-    },
-    popularCategoryFirst() {
-      this.activeCategory = this.popularCategory[0].name
-    },
-    selectCategory(title) {
-      this.activeCategory = title
-    },
-  },
-  created() {
-    this.setProduct()
-    this.popularCategoryFirst()
-  },
-}
-</script>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
@@ -229,9 +211,6 @@ export default {
     @include mobile {
       min-height: auto;
     }
-  }
-
-  &__right {
   }
 
   &__list {

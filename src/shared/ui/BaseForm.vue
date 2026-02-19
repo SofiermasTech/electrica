@@ -185,12 +185,7 @@ watch(
     width: 100%;
 
     &:disabled {
-      // background-color: var(--blue-100);
       cursor: not-allowed;
-
-      span {
-        // color: var(--blue-300);
-      }
     }
   }
 }

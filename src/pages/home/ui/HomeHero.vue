@@ -1,7 +1,37 @@
+<script setup>
+import BaseCardTopSale from '@/shared/ui/BaseCardTopSale.vue'
+import BannerHero from '@/widgets/promo-widget/BannerHero.vue'
+import BaseSlider from '@/shared/ui/BaseSlider.vue'
+import SliderArrow from '@widgets/slider-arrow/SliderArrow.vue'
+import { popularProduct, blocks } from '@/assets/data/heroBlocks.js'
+import { ref } from 'vue'
+
+const heroSwiper = ref(null)
+const heroIsBeginning = ref(true)
+const heroIsEnd = ref(false)
+const sliderHeroOptions = {
+  spaceBetween: 10,
+  slidesPerView: 1,
+  autoplay: true,
+  loop: false,
+  pagination: false,
+}
+
+function onHeroSwiperReady(swiper) {
+  heroSwiper.value = swiper
+  heroIsBeginning.value = swiper.isBeginning
+  heroIsEnd.value = swiper.isEnd
+}
+
+function onHeroNavigationUpdate({ isBeginning, isEnd }) {
+  heroIsBeginning.value = isBeginning
+  heroIsEnd.value = isEnd
+}
+</script>
+
 <template>
   <section class="hero container">
     <div class="hero__body">
-      <!-- <div v-for="product in popularProduct" :key="product"> -->
       <div class="hero__top-sale">
         <BaseSlider
           :slides="popularProduct"
@@ -21,14 +51,13 @@
         </BaseSlider>
         <SliderArrow :swiper="heroSwiper" :is-beginning="heroIsBeginning" :is-end="heroIsEnd" />
       </div>
-      <!-- <BaseCardTopSale :data="popularProduct" theme="hero" /> -->
       <BannerHero />
-      <RouterLink to="/about-us" class="hero__block hero__block--about">
+      <RouterLink v-for="block in blocks" :key="block.name" :to="block.link" :class="`hero__block hero__block--${block.name}`">
         <div class="hero__block-content">
-          <h2 class="hero__block-title">О нас</h2>
+          <h2 class="hero__block-title">{{ block.title }}</h2>
           <div class="hero__block-bottom">
             <div class="hero__block-text">
-              Ваш надежный поставщик электротоваров — современное оборудование для дома и бизнеса
+              {{ block.text }}
             </div>
             <div class="hero__block-arrow">
               <BaseIcon name="ArrowUpRightIcon" />
@@ -36,119 +65,12 @@
           </div>
         </div>
         <div class="hero__block-bottom-img">
-          <img src="@/assets/images/hero-block-1.png" alt="" width="348" height="270" />
-        </div>
-      </RouterLink>
-      <a href="/about-us#we-offer" class="hero__block hero__block--delivery">
-        <div class="hero__block-content">
-          <h2 class="hero__block-title">Доставка и оплата</h2>
-          <div class="hero__block-bottom">
-            <div class="hero__block-text">
-              Быстрая доставка по всей России, удобные способы оплаты и грамотная консультация на
-              каждом этапе заказа
-            </div>
-            <div class="hero__block-arrow">
-              <BaseIcon name="ArrowUpRightIcon" />
-            </div>
-          </div>
-        </div>
-        <div class="hero__block-bottom-img">
-          <img src="@/assets/images/hero-block-2.png" alt="" width="273" height="246" />
-        </div>
-      </a>
-      <RouterLink to="/contacts" class="hero__block hero__block--contacts">
-        <div class="hero__block-content">
-          <h2 class="hero__block-title">Контакты</h2>
-          <div class="hero__block-bottom">
-            <div class="hero__block-text">
-              Свяжитесь с нами для консультации, оформления заказа или индивидуального подбора
-              электрики под ваши задачи
-            </div>
-            <div class="hero__block-arrow">
-              <BaseIcon name="ArrowUpRightIcon" />
-            </div>
-          </div>
-        </div>
-        <div class="hero__block-bottom-img">
-          <img src="@/assets/images/hero-block-3.png" alt="" width="328" height="235" />
-        </div>
-      </RouterLink>
-      <RouterLink to="/faq" class="hero__block hero__block--faq">
-        <div class="hero__block-content">
-          <h2 class="hero__block-title">FAQ</h2>
-          <div class="hero__block-bottom">
-            <div class="hero__block-text">
-              Ответы на самые частые вопросы по выбору, оплате и доставке электротоваров — просто и
-              понятно
-            </div>
-            <div class="hero__block-arrow">
-              <BaseIcon name="ArrowUpRightIcon" />
-            </div>
-          </div>
-        </div>
-        <div class="hero__block-bottom-img">
-          <img src="@/assets/images/hero-block-4.png" alt="" width="365" height="298" />
+          <img :src="block.img" alt="" :width="block.width" :height="block.height" loading="lazy"/>
         </div>
       </RouterLink>
     </div>
   </section>
 </template>
-
-<script>
-import BaseCardTopSale from '@/shared/ui/BaseCardTopSale.vue'
-import BannerHero from '@/widgets/promo-widget/BannerHero.vue'
-import BaseSlider from '@/shared/ui/BaseSlider.vue'
-import SliderArrow from '@widgets/slider-arrow/SliderArrow.vue'
-import kc1 from '@/assets/images/kc-1.png'
-import kc2 from '@/assets/images/kc-2.png'
-
-export default {
-  components: {
-    BaseCardTopSale,
-    BannerHero,
-    BaseSlider,
-    SliderArrow,
-  },
-  data() {
-    return {
-      popularProduct: [
-        {
-          productId: '01999092-81f3-7825-afb1-4e61e9cc5113',
-        },
-        {
-          productId: '019bb623-bfc1-71a3-9f36-a0370de60d2f',
-          img: kc2,
-        },
-        {
-          productId: '019bb61d-25db-729a-b8c1-3b6731fe49ca',
-          img: kc1,
-        },
-      ],
-      heroSwiper: null,
-      heroIsBeginning: true,
-      heroIsEnd: false,
-      sliderHeroOptions: {
-        spaceBetween: 10,
-        slidesPerView: 1,
-        autoplay: true,
-        loop: false,
-        pagination: false,
-      },
-    }
-  },
-  methods: {
-    onHeroSwiperReady(swiper) {
-      this.heroSwiper = swiper
-      this.heroIsBeginning = swiper.isBeginning
-      this.heroIsEnd = swiper.isEnd
-    },
-    onHeroNavigationUpdate({ isBeginning, isEnd }) {
-      this.heroIsBeginning = isBeginning
-      this.heroIsEnd = isEnd
-    },
-  },
-}
-</script>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
@@ -163,7 +85,6 @@ export default {
 
   &__body {
     width: 100%;
-    // max-height: 92vh;
     height: 100%;
     display: grid;
     grid-template-columns: repeat(4, minmax(173px, 422px));
@@ -255,7 +176,6 @@ export default {
     }
 
     .hero__block-content {
-      // height: auto;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -272,7 +192,6 @@ export default {
 
       @include tablet-bottom {
         max-width: 60%;
-        // font-size: 16px;
       }
 
       @include mobile {
@@ -285,7 +204,6 @@ export default {
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      // position: relative;
       z-index: 3;
     }
 

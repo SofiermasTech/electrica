@@ -1,54 +1,49 @@
+<script setup>
+defineOptions({ name: 'PersonalSidebar' })
+
+const menuItems = [
+  {
+    to: 'PersonalProfile',
+    label: 'Настройки профиля',
+    requiresAuth: true,
+  },
+  {
+    to: 'PersonalOrders',
+    label: 'История заказов',
+    requiresAuth: true,
+  },
+  {
+    to: 'PersonalFavorites',
+    label: 'Избранное',
+    requiresAuth: true,
+  },
+]
+
+const emit = defineEmits(['logout-request'])
+
+function openPopup() {
+  emit('logout-request')
+}
+</script>
+
 <template>
   <div class="personal-sidebar">
     <nav class="personal-sidebar__nav">
       <RouterLink
-        v-if="authStore.isLoggedIn"
-        :to="{ name: 'PersonalProfile' }"
+        v-for="link in menuItems"
+        :key="link"
+        :to="{ name: link.to }"
         class="personal-sidebar__nav-item"
         active-class="personal-sidebar__nav-item--active"
       >
-        Настройки профиля
-      </RouterLink>
-      <RouterLink
-        v-if="authStore.isLoggedIn"
-        :to="{ name: 'PersonalOrders' }"
-        class="personal-sidebar__nav-item"
-        active-class="personal-sidebar__nav-item--active"
-      >
-        История заказов
-      </RouterLink>
-      <RouterLink
-        :to="{ name: 'PersonalFavorites' }"
-        class="personal-sidebar__nav-item"
-        active-class="personal-sidebar__nav-item--active"
-      >
-        Избранное
+        {{ link.label }}
       </RouterLink>
     </nav>
-    <div class="personal-sidebar__log-out" v-if="authStore.isLoggedIn">
+    <div class="personal-sidebar__log-out">
       <button class="personal-sidebar__btn" type="button" @click="openPopup">Выйти</button>
     </div>
   </div>
 </template>
-
-<script>
-import { useAuthStore } from '@/shared/stores/auth.js'
-
-export default {
-  name: 'PersonalSidebar',
-  emits: ['logout-request'],
-  data() {
-    return {
-      authStore: useAuthStore(),
-    }
-  },
-  methods: {
-    openPopup() {
-      this.$emit('logout-request')
-    },
-  },
-}
-</script>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;

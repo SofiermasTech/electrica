@@ -101,6 +101,10 @@ export default {
 
   &__text-wrapper {
     grid-area: subtitle;
+
+    @include mobile {
+      flex-grow: 1
+    }
   }
 
   &__text {
@@ -139,6 +143,7 @@ export default {
 
     @include mobile {
       grid-row: span 1;
+      height: 100%;
     }
 
     img {

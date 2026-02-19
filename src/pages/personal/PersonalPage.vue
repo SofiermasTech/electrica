@@ -1,3 +1,41 @@
+<script setup>
+import IntroPages from '@/widgets/intro-pages/IntroPages.vue'
+import PersonalSidebar from '@/pages/personal/ui/PersonalSidebar.vue'
+import { useAuthStore } from '@/shared/stores/auth.js'
+import { usePopupStore } from '@/shared/stores/popup.js'
+import { useRoute, useRouter } from 'vue-router'
+import { onMounted } from 'vue'
+
+defineOptions({ name: 'PersonalPage' })
+
+const authStore = useAuthStore()
+const popupStore = usePopupStore()
+const route = useRoute()
+const router = useRouter()
+
+function openLogoutPopup() {
+  popupStore.showPopup('LogoutPopup', { isVisible: true, redirectTo: route.path })
+}
+
+// function closeLogoutPopup() {
+//   popupStore.hidePopup()
+// }
+
+// function confirmLogout() {
+//   authStore.logout()
+//   router.push('/')
+//   closeLogoutPopup()
+// }
+
+onMounted(() => {
+  // Перенаправление, если не авторизован
+  if (!authStore.isLoggedIn) {
+    router.push({ name: 'HomePage' })
+    return
+  }
+})
+</script>
+
 <template>
   <div class="personal container">
     <IntroPages class="personal__intro" />
@@ -8,46 +46,6 @@
   </div>
 </template>
 
-<script>
-import IntroPages from '@/widgets/intro-pages/IntroPages.vue'
-import PersonalSidebar from '@/pages/personal/ui/PersonalSidebar.vue'
-import { useAuthStore } from '@/shared/stores/auth.js'
-import { usePopupStore } from '@/shared/stores/popup.js'
-
-export default {
-  name: 'PersonalPage',
-  components: {
-    IntroPages,
-    PersonalSidebar,
-  },
-  data() {
-    return {
-      authStore: useAuthStore(),
-      popupStore: usePopupStore(),
-    }
-  },
-  methods: {
-    openLogoutPopup() {
-      this.popupStore.showPopup('LogoutPopup', { isVisible: true, redirectTo: this.$route.path })
-    },
-    closeLogoutPopup() {
-      this.popupStore.hidePopup()
-    },
-    confirmLogout() {
-      this.authStore.logout()
-      this.$router.push('/')
-      this.closeLogoutPopup()
-    },
-  },
-  mounted() {
-    // Перенаправление, если не авторизован
-    if (!this.authStore.isLoggedIn) {
-      this.$router.push({ name: 'HomePage' })
-      return
-    }
-  },
-}
-</script>
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
 

@@ -1,9 +1,9 @@
 // ui
 export const ERRORS_TEXT = {
-  empty: '',
+  empty: 'Поле обязательно для заполнения',
   onlyCharacter: 'Поле может содержать только буквы',
   nameLength: 'Введите минимум два символа',
-  emailPattern: 'Email введен в неверном формате',
+  emailPattern: 'Неверный формат email',
   emailNotFound: 'Пользователь с таким email не найден',
   emailNew: 'Введите новый email',
   emailResetError: 'Некорректный email или ошибка сервера',
@@ -18,4 +18,5 @@ export const ERRORS_TEXT = {
   linkInvalid: 'Срок действия ссылки истек или она больше недействительна',
   resetPassEmpty: 'Введите пароль',
   repeatPass: 'Повторите пароль',
+  dataSaveError: 'Ошибка при сохранении данных'
 }

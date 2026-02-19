@@ -1,6 +1,5 @@
 <template>
   <section class="about-us container">
-    <!-- <h2 class="visually-hidden"></h2> -->
     <div class="about-us__img">
       <img
         src="@/assets/images/home-about-us.webp"
@@ -10,7 +9,6 @@
         loading="lazy"
       />
     </div>
-    <!-- <div class="about-us__body"> -->
     <article class="about-us__content">
       <h3 class="about-us__title">Интернет магазин электротехнической продукции</h3>
       <h4 class="about-us__subtitle">Миссия</h4>
@@ -37,7 +35,6 @@
         <p>проверенных поставщиков</p>
       </div>
     </div>
-    <!-- </div> -->
   </section>
 </template>
 

@@ -8,6 +8,8 @@ export const POPUP_TEXTS = {
     regSubtitle: 'Проверьте вашу почту для подтверждения регистрации',
     resetPassTitle: 'Пароль успешно изменён',
     resetPassSubtitle: 'Теперь вы можете войти с новым паролем.',
+    changeDataTitle: 'Данные успешно обновлены!',
+    changeDataSubtitle: 'Ваши личные данные сохранены',
   },
   logout: {
     title: 'Вы действительно хотите выйти из аккаунта?',

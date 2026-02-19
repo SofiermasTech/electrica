@@ -1,3 +1,30 @@
+<script setup>
+import ProductCard from '@/entities/product/ProductCard.vue'
+import { useFavoritesStore } from '@/shared/stores/favorites.js'
+import { useAuthStore } from '@/shared/stores/auth.js'
+import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
+import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+
+defineOptions({ name: 'FavoritesPage' })
+
+const favoritesStore = useFavoritesStore()
+const authStore = useAuthStore()
+const router = useRouter()
+
+const favorites = computed(() => favoritesStore.favorites)
+
+function handleToggleFavorite(product) {
+  favoritesStore.isFavorite(product.id) ? 'добавлен в избранное' : 'удалён из избранного'
+}
+
+onMounted(() => {
+  if (!authStore.isLoggedIn) {
+    router.push({ name: 'HomePage' })
+  }
+})
+</script>
+
 <template>
   <section class="favorites-page">
     <BaseTitleEmptyPage
@@ -17,47 +44,7 @@
   </section>
 </template>
 
-<script>
-import ProductCard from '@/entities/product/ProductCard.vue'
-import { useFavoritesStore } from '@/shared/stores/favorites.js'
-import { useAuthStore } from '@/shared/stores/auth.js'
-import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
-
-export default {
-  name: 'FavoritesPage',
-  components: {
-    ProductCard,
-    BaseTitleEmptyPage,
-  },
-  data() {
-    return {
-      favoritesStore: null,
-    }
-  },
-  computed: {
-    favorites() {
-      // console.log(this.favoritesStore.favorites)
-      return this.favoritesStore.favorites
-    },
-  },
-  methods: {
-    handleToggleFavorite(product) {
-      this.favoritesStore.isFavorite(product.id) ? 'добавлен в избранное' : 'удалён из избранного'
-      // console.log(`Товар ${product.name} ${message}`)
-    },
-  },
-  created() {
-    this.favoritesStore = useFavoritesStore()
-    const authStore = useAuthStore()
-    if (!authStore.isLoggedIn) {
-      this.$router.push({ name: 'HomePage' })
-    }
-  },
-}
-</script>
-
 <style scoped lang="scss">
-// @import '@/assets/styles/_utils.scss';
 @use '@/assets/styles/utils' as *;
 
 .favorites-page {
@@ -92,21 +79,11 @@ export default {
 
     @include mobile {
       width: 100%;
-      // overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
-      // -ms-scroll-chaining: auto;
-      // overscroll-behavior: auto;
-      // -webkit-scroll-snap-type: x mandatory;
-      // -ms-scroll-snap-type: x mandatory;
-      // scroll-snap-type: x mandatory;
-      // overflow-x: scroll;
-      // -ms-overflow-style: none;
-      // scrollbar-width: none;
 
       .product-card {
-        // flex-shrink: 0;
         max-width: clamp(280px, calc(100vw - 24px), 335px);
         width: 100%;
 
@@ -128,7 +105,6 @@ export default {
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
-// @import '@/assets/styles/_utils.scss';
 
 .favorites-page {
   &__list {

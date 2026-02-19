@@ -1,3 +1,150 @@
+<script setup>
+import { useCatalogStore } from '@/shared/stores/catalog.js'
+import { useCartStore } from '@/shared/stores/cart.js'
+import { usePopupStore } from '@/shared/stores/popup.js'
+import BreadcrumbsList from '@widgets/intro-pages/BreadcrumbsList.vue'
+import FavoriteButton from '@/entities/product/FavoriteButton.vue'
+import ProductSection from '@widgets/product-section/ProductSection.vue'
+import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
+import Swiper from 'swiper'
+import { Thumbs, Pagination, Navigation } from 'swiper/modules'
+import 'swiper/css'
+import 'swiper/css/thumbs'
+import 'swiper/css/pagination'
+import 'swiper/css/navigation'
+import { IMAGE_BASE_URL } from '@/api'
+import InfoDelivery from './ui/InfoDelivery.vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
+
+const catalogStore = useCatalogStore()
+const cartStore = useCartStore()
+const recProductsTitle = ref('Рекомендуем')
+const isLoading = ref(false)
+const product = ref(null)
+const productTab = ref('t1')
+const mainSwiper = ref(null)
+const thumbsSwiper = ref(null)
+const route = useRoute()
+
+const emit = defineEmits(['toggle-favorite'])
+
+const formattedPrice = computed(() => product.value?.price.toLocaleString('ru-RU'))
+
+const cartItemQuantity = computed(() => {
+  const productId = route.params.id
+  // console.log(cartStore.cartItems)
+  const cartItem = cartStore.cartItems.find((item) => item.id === productId)
+  return cartItem ? cartItem.quantity : 0
+})
+
+watch(
+  () => route.params.id,
+  () => {
+    loadProduct()
+  },
+  { immediate: true },
+)
+
+watch(
+  () => product.value,
+  async (newProduct) => {
+    if (!newProduct || !newProduct.images?.length) return
+
+    if (mainSwiper.value) mainSwiper.value.destroy()
+    mainSwiper.value = null
+
+    if (thumbsSwiper.value) thumbsSwiper.value.destroy()
+    thumbsSwiper.value = null
+
+    await nextTick()
+    initializeSwiper()
+  },
+)
+
+async function loadProduct() {
+  const productId = route.params.id
+  if (!productId) return
+
+  // console.log(productId)
+  isLoading.value = true
+  product.value = null
+
+  try {
+    if (catalogStore.getProductById(productId)) {
+      product.value = catalogStore.getProductById(productId)
+    } else {
+      product.value = await catalogStore.fetchProductById(productId)
+    }
+  } finally {
+    isLoading.value = false
+  }
+
+  // return product
+}
+
+function getImageUrl(imagePath) {
+  if (!imagePath) return ''
+  return `${IMAGE_BASE_URL}${imagePath}`
+}
+
+function addToCart() {
+  cartStore.addToCart(product.value.id, 1)
+}
+
+function handleToggleFavorite(product) {
+  emit('toggle-favorite', product)
+}
+
+function openCallbackPopup() {
+  const popupStore = usePopupStore()
+  popupStore.showPopup({
+    component: 'CallbackPopup',
+    props: { isVisible: true, redirectTo: route.path },
+  })
+}
+
+function initializeSwiper() {
+  Swiper.use([Thumbs])
+
+  // Инициализация thumbsSwiper
+  thumbsSwiper.value = new Swiper('.swiper-thumbs', {
+    spaceBetween: 10,
+    slidesPerView: 4,
+    direction: 'vertical',
+    watchSlidesProgress: true,
+    touchRatio: 1,
+  })
+
+  // Инициализация mainSwiper
+  mainSwiper.value = new Swiper('.swiper-main', {
+    spaceBetween: 10,
+    slidesPerView: 1,
+    modules: [Pagination, Navigation],
+    thumbs: {
+      swiper: thumbsSwiper.value,
+    },
+    pagination: {
+      el: '.swiper-main__pagination',
+      type: 'fraction',
+    },
+    navigation: {
+      nextEl: '.swiper-main__btn-next',
+      prevEl: '.swiper-main__btn-prev',
+    },
+  })
+}
+
+onMounted(() => {
+  initializeSwiper()
+})
+
+onBeforeUnmount(() => {
+  if (mainSwiper.value) mainSwiper.value.destroy()
+  if (thumbsSwiper.value) thumbsSwiper.value.destroy()
+})
+</script>
+
 <template>
   <section class="product-page container">
     <BreadcrumbsList class="product-page__breadcrumbs" />
@@ -203,162 +350,7 @@
   />
   <CallbackSection />
 </template>
-<script>
-import { useCatalogStore } from '@/shared/stores/catalog.js'
-import { useCartStore } from '@/shared/stores/cart.js'
-import { usePopupStore } from '@/shared/stores/popup.js'
-import BreadcrumbsList from '@widgets/intro-pages/BreadcrumbsList.vue'
-import FavoriteButton from '@/entities/product/FavoriteButton.vue'
-import ProductSection from '@widgets/product-section/ProductSection.vue'
-import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
-import Swiper from 'swiper'
-import { Thumbs, Pagination, Navigation } from 'swiper/modules'
-import 'swiper/css'
-import 'swiper/css/thumbs'
-import 'swiper/css/pagination'
-import 'swiper/css/navigation'
-import { IMAGE_BASE_URL } from '@/api'
-import InfoDelivery from './ui/InfoDelivery.vue'
 
-export default {
-  components: {
-    BreadcrumbsList,
-    FavoriteButton,
-    ProductSection,
-    CallbackSection,
-    InfoDelivery,
-  },
-  data() {
-    return {
-      catalogStore: useCatalogStore(),
-      recProductsTitle: 'Рекомендуем',
-      isLoading: false,
-      product: null,
-      productTab: 't1',
-      mainSwiper: null,
-      thumbsSwiper: null,
-    }
-  },
-  computed: {
-    formattedPrice() {
-      return this.product?.price.toLocaleString('ru-RU')
-    },
-    cartItemQuantity() {
-      const cartStore = useCartStore()
-      const productId = this.$route.params.id
-      // console.log(cartStore.cartItems)
-      const cartItem = cartStore.cartItems.find((item) => item.id === productId)
-      return cartItem ? cartItem.quantity : 0
-    },
-  },
-  watch: {
-    '$route.params.id': {
-      immediate: true,
-      handler() {
-        this.loadProduct()
-      },
-    },
-    product: {
-      handler(newProduct) {
-        if (!newProduct || !newProduct.images?.length) {
-          this.destroySwipers()
-          return
-        }
-
-        // if (newProduct && newProduct.images) {
-        // Уничтожаем старые экземпляры, если они существуют
-        if (this.mainSwiper) this.mainSwiper.destroy()
-        if (this.thumbsSwiper) this.thumbsSwiper.destroy()
-        this.$nextTick(() => {
-          this.mainSwiper = null
-          this.thumbsSwiper = null
-          // Переинициализируем слайдеры
-          this.initializeSwiper()
-        })
-        // }
-      },
-    },
-  },
-  methods: {
-    async loadProduct() {
-      const productId = this.$route.params.id
-      if (!productId) return
-
-      // console.log(productId)
-      // console.log(catalogStore.getProductById(productId))
-      this.isLoading = true
-      this.product = null
-
-      try {
-        if (this.catalogStore.getProductById(productId)) {
-          this.product = this.catalogStore.getProductById(productId)
-        } else {
-          this.product = await this.catalogStore.fetchProductById(productId)
-        }
-      } finally {
-        this.isLoading = false
-      }
-
-      // return product
-    },
-    getImageUrl(imagePath) {
-      if (!imagePath) return ''
-      return `${IMAGE_BASE_URL}${imagePath}`
-    },
-    addToCart() {
-      const cartStore = useCartStore()
-      cartStore.addToCart(this.product.id, 1)
-    },
-    handleToggleFavorite(product) {
-      this.$emit('toggle-favorite', product)
-    },
-    openCallbackPopup() {
-      const popupStore = usePopupStore()
-      popupStore.showPopup({
-        component: 'CallbackPopup',
-        props: { isVisible: true, redirectTo: this.$route.path },
-      })
-    },
-    initializeSwiper() {
-      Swiper.use([Thumbs])
-
-      // Инициализация thumbsSwiper
-      this.thumbsSwiper = new Swiper('.swiper-thumbs', {
-        spaceBetween: 10,
-        slidesPerView: 4,
-        direction: 'vertical',
-        watchSlidesProgress: true,
-        touchRatio: 1,
-      })
-
-      // Инициализация mainSwiper
-      this.mainSwiper = new Swiper('.swiper-main', {
-        spaceBetween: 10,
-        slidesPerView: 1,
-        modules: [Pagination, Navigation],
-        thumbs: {
-          swiper: this.thumbsSwiper,
-        },
-        pagination: {
-          el: '.swiper-main__pagination',
-          type: 'fraction',
-        },
-        navigation: {
-          nextEl: '.swiper-main__btn-next',
-          prevEl: '.swiper-main__btn-prev',
-        },
-      })
-    },
-  },
-  mounted() {
-    this.initializeSwiper()
-  },
-  beforeUnmount() {
-    if (this.mainSwiper) this.mainSwiper.destroy()
-    if (this.thumbsSwiper) this.thumbsSwiper.destroy()
-  },
-}
-</script>
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
 
@@ -742,17 +734,11 @@ export default {
     }
   }
 
-  &__panels {
-  }
-
   &__panel {
     p {
       white-space: pre-line;
       @include fluid-text(16, 10);
     }
-  }
-
-  &__characteristics {
   }
 
   .characteristic {

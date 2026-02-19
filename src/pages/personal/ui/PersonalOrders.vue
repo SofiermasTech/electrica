@@ -1,3 +1,49 @@
+<script setup>
+import BaseAccordion from '@/shared/ui/BaseAccordion.vue'
+import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
+import { useOrderStore } from '@/shared/stores/order.js'
+import { useAuthStore } from '@/shared/stores/auth.js'
+import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+
+defineOptions({ name: 'PersonalOrders' })
+
+const authStore = useAuthStore()
+const orderStore = useOrderStore()
+const router = useRouter()
+
+const orders = computed(() => orderStore.getOrders)
+const hasOrders = computed(() => orderStore.hasOrders)
+
+// const isLoading = computed(() => useOrderStore().isOrdersLoading)
+// const error = computed(() => useOrderStore().getOrderError)
+
+function getTotalQuantity(items) {
+  return items.reduce((total, item) => total + item.quantity, 0)
+}
+
+function formatDate(date) {
+  return new Date(date).toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
+
+function formatPrice(items) {
+  const totalSum = items.reduce((sum, item) => sum + item.quantity * item.price, 0)
+  return `${totalSum.toLocaleString('ru-RU')} ₽`
+}
+
+onMounted(async () => {
+  if (!authStore.isLoggedIn) {
+    router.push({ name: 'HomePage' })
+    return
+  }
+  await orderStore.fetchOrders()
+})
+</script>
+
 <template>
   <section class="orders">
     <BaseTitleEmptyPage
@@ -22,13 +68,11 @@
           :customClass="'orders__accordion'"
         >
           <template #titles>
-            <!-- <div class="orders__accordion-wrapper"> -->
             <p class="orders__accordion-title">{{ order.orderNumber }}</p>
             <p class="orders__accordion-title"></p>
             <p class="orders__accordion-title">{{ getTotalQuantity(order.products) }}</p>
             <p class="orders__accordion-title">{{ formatDate(order.createdAt) }}</p>
             <p class="orders__accordion-title">{{ formatPrice(order.products) }}</p>
-            <!-- </div> -->
           </template>
           <template #content>
             <div class="orders__accordion-wrapper" v-for="item in order.products" :key="item.id">
@@ -50,75 +94,6 @@
   </section>
 </template>
 
-<script>
-import BaseAccordion from '@/shared/ui/BaseAccordion.vue'
-import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
-import { useOrderStore } from '@/shared/stores/order.js'
-import { useAuthStore } from '@/shared/stores/auth.js'
-import { useCartStore } from '@/shared/stores/cart.js'
-
-export default {
-  name: 'PersonalOrders',
-  components: {
-    BaseTitleEmptyPage,
-    BaseAccordion,
-  },
-  data() {
-    return {
-      authStore: useAuthStore(),
-      cartStore: useCartStore(),
-    }
-  },
-  computed: {
-    orders() {
-      console.log(useOrderStore().getOrders)
-      return useOrderStore().getOrders
-    },
-    hasOrders() {
-      return useOrderStore().hasOrders
-    },
-    isLoading() {
-      return useOrderStore().isOrdersLoading
-    },
-    error() {
-      return useOrderStore().getOrderError
-    },
-  },
-  methods: {
-    async loadOrders() {
-      const orderStore = useOrderStore()
-      if (this.authStore.isLoggedIn) {
-        await orderStore.fetchOrders()
-      } else {
-        this.$router.push({ name: 'Login' })
-      }
-    },
-    getTotalQuantity(items) {
-      return items.reduce((total, item) => total + item.quantity, 0)
-    },
-    formatDate(date) {
-      return new Date(date).toLocaleDateString('ru-RU', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      })
-    },
-    formatPrice(items) {
-      const totalSum = items.reduce((sum, item) => sum + item.quantity * item.price, 0)
-      // console.log(totalSum)
-      return `${totalSum.toLocaleString('ru-RU')} ₽`
-    },
-  },
-  mounted() {
-    //  Перенаправление, если не авторизован
-    if (!this.authStore.isLoggedIn) {
-      this.$router.push({ name: 'HomePage' })
-      return
-    }
-    this.loadOrders()
-  },
-}
-</script>
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
 
