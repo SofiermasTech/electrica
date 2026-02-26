@@ -1,3 +1,92 @@
+<script setup>
+import { slides } from '@/assets/data/aboutUsData.js'
+import SliderArrow from '@widgets/slider-arrow/SliderArrow.vue'
+import { Swiper, SwiperSlide } from 'swiper/vue'
+import { Navigation } from 'swiper/modules'
+import 'swiper/css'
+import 'swiper/css/pagination'
+import 'swiper/css/navigation'
+import { computed, onMounted, ref } from 'vue'
+
+defineOptions({ name: 'AboutUsOffer' })
+
+const activeSlide = ref(-1)
+const targetSlide = ref(0)
+const swiperInstance = ref(null)
+const swiperOptions = {
+  modules: [Navigation],
+  slidesPerView: 1,
+  spaceBetween: 0,
+  loop: false,
+  allowTouchMove: true,
+}
+
+const progress = computed(() => {
+  return (targetSlide.value / (slides.length - 1)) * 100
+})
+const isBeginning = computed(() => activeSlide.value <= 0)
+const isEnd = computed(() => activeSlide.value >= slides.length - 1)
+
+function updateProgress(swiper) {
+  targetSlide.value = swiper.realIndex
+  activeSlide.value = swiper.previousRealIndex || 0
+
+  const dotItems = document.querySelectorAll('.we-offer__dot-item')
+  dotItems.forEach((item) => {
+    item.classList.remove('active', 'skip')
+  })
+
+  dotItems.forEach((item) => {
+    const index = parseInt(item.getAttribute('data-index'), 10)
+    if (index < targetSlide.value) {
+      item.classList.add('skip')
+    }
+  })
+}
+
+function onProgressTransitionEnd(event) {
+  if (
+    event.propertyName === 'width' &&
+    event.target.classList.contains('we-offer__progress-fill')
+  ) {
+    const dotItems = document.querySelectorAll('.we-offer__dot-item')
+    const activeDot = document.querySelector(
+      `.we-offer__dot-item[data-index="${targetSlide.value}"]`,
+    )
+    if (activeDot) {
+      activeDot.classList.add('active')
+      activeSlide.value = targetSlide.value
+    }
+
+    dotItems.forEach((item) => {
+      const index = parseInt(item.getAttribute('data-index'), 10)
+      if (index < targetSlide.value) {
+        item.classList.add('skip')
+      }
+    })
+  }
+}
+
+function onSwiper(swiper) {
+  swiperInstance.value = swiper
+}
+
+onMounted(() => {
+  const dotItems = document.querySelectorAll('.we-offer__dot-item')
+  const firstDot = document.querySelector('.we-offer__dot-item[data-index="0"]')
+  if (firstDot) {
+    firstDot.classList.add('active')
+    activeSlide.value = 0
+  }
+  dotItems.forEach((item) => {
+    const index = parseInt(item.getAttribute('data-index'), 10)
+    if (index < activeSlide.value) {
+      item.classList.add('skip')
+    }
+  })
+})
+</script>
+
 <template>
   <section class="we-offer" id="we-offer">
     <div class="we-offer__body container">
@@ -44,24 +133,15 @@
           </swiper>
           <div class="we-offer__progress-line">
             <div class="we-offer__progress-line-dot">
-              <div class="we-offer__dot-item" data-index="0">
+              <div
+                v-for="(slide, idx) in slides"
+                :key="idx"
+                class="we-offer__dot-item"
+                :data-index="idx"
+              >
                 <span></span>
-                <p>Доставка</p>
+                <p>{{ slide.title }}</p>
               </div>
-              <!-- <div class="we-offer__dot-wrapper"> -->
-              <div class="we-offer__dot-item" data-index="1">
-                <span></span>
-                <p>Гарантия</p>
-              </div>
-              <div class="we-offer__dot-item" data-index="2">
-                <span></span>
-                <p>Консультация и поддержка</p>
-              </div>
-              <!-- </div> -->
-              <!-- <div class="we-offer__dot-item" data-index="3">
-                <span></span>
-                <p>Сервис</p>
-              </div> -->
             </div>
             <div class="we-offer__progress">
               <div
@@ -77,208 +157,6 @@
   </section>
 </template>
 
-<script>
-import SliderArrow from '@widgets/slider-arrow/SliderArrow.vue'
-import { Swiper, SwiperSlide } from 'swiper/vue'
-import { Navigation } from 'swiper/modules'
-import 'swiper/css'
-import 'swiper/css/pagination'
-import 'swiper/css/navigation'
-
-export default {
-  name: 'AboutUsOffer',
-  components: {
-    Swiper,
-    SwiperSlide,
-    SliderArrow,
-  },
-  data() {
-    return {
-      activeSlide: -1,
-      targetSlide: 0,
-      swiperInstance: null,
-      swiperOptions: {
-        modules: [Navigation],
-        slidesPerView: 1,
-        spaceBetween: 0,
-        loop: false,
-        allowTouchMove: true,
-      },
-      slides: [
-        {
-          title: 'Доставка',
-          text: 'Мы предлагаем удобные варианты доставки, чтобы каждый клиент выбрал оптимальный способ получения товара. Заботимся о своевременности и надежности каждой отправки с полным контролем на всех этапах',
-          cards: [
-            {
-              title: 'Доставка транспортной компанией',
-              image: '/images/about-us/offer-1-1.png',
-              width: 247,
-              height: 247,
-            },
-            {
-              title: 'Доставка курьером или наемным транспортом',
-              image: '/images/about-us/offer-1-2.png',
-              width: 250,
-              height: 249,
-            },
-            {
-              title: 'Доставка почтой России',
-              image: '/images/about-us/offer-1-3.png',
-              width: 261,
-              height: 265,
-            },
-            {
-              title: 'Доставка по городу',
-              image: '/images/about-us/offer-1-4.png',
-              width: 256,
-              height: 256,
-            },
-          ],
-        },
-        {
-          title: 'Гарантия',
-          text: 'Гарантия предоставляется в рамках условий производителя, с точным сроком и требованиями, описанными в паспорте или гарантийном талоне. Обслуживание осуществляется в авторизованных сервисных центрах.',
-          cards: [
-            {
-              title: 'Гарантийный срок определяется производителем',
-              image: '/images/about-us/offer-2-1.png',
-              width: 208,
-              height: 209,
-            },
-            {
-              title: 'Гарантийные условия – в паспорте или талоне',
-              image: '/images/about-us/offer-2-2.png',
-              width: 211,
-              height: 228,
-            },
-            {
-              title: 'Индивидуальные условия по каждому виду товара',
-              image: '/images/about-us/offer-2-3.png',
-              width: 218,
-              height: 222,
-            },
-            {
-              title: 'Соблюдение условий эксплуатации — обязательное требование',
-              image: '/images/about-us/offer-2-4.png',
-              width: 226,
-              height: 240,
-            },
-          ],
-        },
-        {
-          title: 'Консультация и поддержка',
-          text: 'Мы предлагаем удобные каналы связи для быстрой и качественной поддержки: телефон, мессенджеры Telegram и WhatsApp, электронная почта и будущий онлайн-чат на сайте.',
-          cards: [
-            {
-              title: 'Телефон для звонков',
-              image: '/images/about-us/offer-3-1.png',
-              width: 237,
-              height: 238,
-            },
-            {
-              title: 'Связь в мессенджерах',
-              image: '/images/about-us/offer-3-2.png',
-              width: 259,
-              height: 259,
-            },
-            {
-              title: 'Электронная почта',
-              image: '/images/about-us/offer-3-3.png',
-              width: 257,
-              height: 277,
-            },
-            {
-              title: 'Онлайн-чат (скоро)',
-              image: '/images/about-us/offer-3-4.png',
-              width: 259,
-              height: 263,
-            },
-          ],
-        },
-      ],
-    }
-  },
-  computed: {
-    progress() {
-      return (this.targetSlide / (this.slides.length - 1)) * 100
-    },
-    isBeginning() {
-      return this.activeSlide <= 0
-    },
-    isEnd() {
-      return this.activeSlide >= this.slides.length - 1
-    },
-  },
-  methods: {
-    updateProgress(swiper) {
-      this.targetSlide = swiper.realIndex
-      this.activeSlide = swiper.previousRealIndex || 0
-
-      const dotItems = document.querySelectorAll('.we-offer__dot-item')
-      dotItems.forEach((item) => {
-        item.classList.remove('active', 'skip')
-      })
-
-      dotItems.forEach((item) => {
-        const index = parseInt(item.getAttribute('data-index'), 10)
-        if (index < this.targetSlide) {
-          item.classList.add('skip')
-        }
-      })
-    },
-    onProgressTransitionEnd(event) {
-      if (
-        event.propertyName === 'width' &&
-        event.target.classList.contains('we-offer__progress-fill')
-      ) {
-        const dotItems = document.querySelectorAll('.we-offer__dot-item')
-        const activeDot = document.querySelector(
-          `.we-offer__dot-item[data-index="${this.targetSlide}"]`,
-        )
-        if (activeDot) {
-          activeDot.classList.add('active')
-          this.activeSlide = this.targetSlide
-        }
-
-        dotItems.forEach((item) => {
-          const index = parseInt(item.getAttribute('data-index'), 10)
-          if (index < this.targetSlide) {
-            item.classList.add('skip')
-          }
-        })
-      }
-    },
-    prevSlide() {
-      if (this.swiperInstance) {
-        this.swiperInstance.slidePrev()
-      }
-    },
-    nextSlide() {
-      if (this.swiperInstance) {
-        this.swiperInstance.slideNext()
-      }
-    },
-    onSwiper(swiper) {
-      this.swiperInstance = swiper
-    },
-  },
-  mounted() {
-    const dotItems = document.querySelectorAll('.we-offer__dot-item')
-    const firstDot = document.querySelector('.we-offer__dot-item[data-index="0"]')
-    if (firstDot) {
-      firstDot.classList.add('active')
-      this.activeSlide = 0
-    }
-    dotItems.forEach((item) => {
-      const index = parseInt(item.getAttribute('data-index'), 10)
-      if (index < this.activeSlide) {
-        item.classList.add('skip')
-      }
-    })
-  },
-}
-</script>
-
 <style lang="scss" scoped>
 @use '@/assets/styles/utils' as *;
 
@@ -286,9 +164,6 @@ export default {
   background-color: var(--white);
   padding-top: clamp(40px, 3.5vw, 70px);
   padding-bottom: clamp(80px, 6vw, 120px);
-
-  &__body {
-  }
 
   &__title {
     margin-bottom: -5%;
@@ -306,9 +181,6 @@ export default {
     @include mobile {
       max-height: 100%;
     }
-  }
-
-  &__wrapper {
   }
 
   &__slide {

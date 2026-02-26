@@ -99,8 +99,8 @@ watch(
   },
 )
 
-function handleSortChange(sortType) {
-  sortType.value = sortType
+function handleSortChange(newSortType) {
+  sortType.value = newSortType
   currentPage.value = 1
   applyFiltersAndLoad()
 }

@@ -1,3 +1,35 @@
+<script setup>
+import CardPopup from '@/entities/cart/CardPopup.vue'
+import { useCartStore } from '@/shared/stores/cart.js'
+import { useCatalogStore } from '@/shared/stores/catalog.js'
+import BaseCartPage from '@/shared/templates/BaseCartPage.vue'
+import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
+import { computed } from 'vue'
+
+defineOptions({ name: 'CartPage' })
+
+const cartStore = useCartStore()
+const catalogStore = useCatalogStore()
+
+const cartItems = computed(() => cartStore.cartItems)
+
+const cartItemsWithDetails = computed(() => {
+  return cartStore.cartItems.map((item) => ({
+    id: item.id,
+    quantity: item.quantity,
+    product: catalogStore.getProductById(item.id) || {},
+  }))
+})
+
+async function removeItem(productId) {
+  try {
+    await cartStore.removeFromCart(productId)
+  } catch (error) {
+    console.error('Error removing item from cart:', error)
+  }
+}
+</script>
+
 <template>
   <BaseCartPage title="Корзина" theme="default">
     <template #cart-empty>
@@ -29,70 +61,4 @@
   </BaseCartPage>
 </template>
 
-<script>
-import CardPopup from '@/entities/cart/CardPopup.vue'
-import { useCartStore } from '@/shared/stores/cart.js'
-import { useCatalogStore } from '@/shared/stores/catalog.js'
-import { useAuthStore } from '@/shared/stores/auth.js'
-import BaseCartPage from '@/shared/templates/BaseCartPage.vue'
-import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
-
-export default {
-  name: 'CartPage',
-  components: {
-    BaseCartPage,
-    CardPopup,
-    BaseTitleEmptyPage,
-  },
-  data() {
-    return {
-      cartStore: useCartStore(),
-      catalogStore: useCatalogStore(),
-      authStore: useAuthStore(),
-    }
-  },
-  computed: {
-    cartItems() {
-      return this.cartStore.cartItems
-    },
-    cartItemsWithDetails() {
-      // console.log(this.cartStore.cartItems)
-      return this.cartStore.cartItems.map((item) => ({
-        id: item.id,
-        quantity: item.quantity,
-        product: this.catalogStore.getProductById(item.id) || {},
-      }))
-    },
-    totalQuantity() {
-      return this.cartItems.reduce((total, item) => total + item.quantity, 0)
-    },
-    totalSum() {
-      // console.log(this.cartItemsWithDetails)
-      return this.cartItemsWithDetails.reduce((total, item) => {
-        const price = item.product.price || 0
-        return total + price * item.quantity
-      }, 0)
-    },
-    formattedTotalSum() {
-      return this.totalSum.toLocaleString('ru-RU')
-    },
-  },
-  methods: {
-    async removeItem(productId) {
-      try {
-        await this.cartStore.removeFromCart(productId) // Используем метод стора
-        // totalQuantity и другие вычисления обновятся автоматически через computed
-      } catch (error) {
-        console.error('Error removing item from cart:', error)
-        // Можно добавить уведомление для пользователя
-      }
-    },
-    declineItems(count) {
-      if (count % 10 === 1 && count % 100 !== 11) return 'товар'
-      if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) return 'товара'
-      return 'товаров'
-    },
-  },
-}
-</script>
 <style lang="scss"></style>

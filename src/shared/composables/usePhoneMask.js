@@ -9,7 +9,7 @@ export function usePhoneMask(inputElementRef, options = {}) {
     return { maskedValue, destroyMask: () => {} }
   }
 
-  const inputEl = inputElementRef.value // ← это должен быть <input>
+  const inputEl = inputElementRef.value
 
   const maskInstance = IMask(inputEl, {
     mask: '+7 (000) 000-00-00',
@@ -32,11 +32,9 @@ export function usePhoneMask(inputElementRef, options = {}) {
   watch(maskedValue, (newVal) => {
     if (inputEl.value !== newVal) {
       inputEl.value = newVal
-      inputEl.dispatchEvent(new Event('input')) // обязательно для v-model
+      inputEl.dispatchEvent(new Event('input'))
     }
   })
-
-  // синхронизация: внешнее значение → маска (уже есть в BaseInput)
 
   const destroyMask = () => {
     maskInstance.destroy()

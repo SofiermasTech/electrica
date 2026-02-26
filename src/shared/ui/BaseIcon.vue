@@ -6,6 +6,7 @@
 import StickerSaleIcon from '@/shared/ui/icons/StickerSaleIcon.vue'
 import ArrowUpRightIcon from '@/shared/ui/icons/ArrowUpRightIcon.vue'
 import FavouriteIcon from '@/shared/ui/icons/FavouriteIcon.vue'
+import FavouriteFullIcon from '@/shared/ui/icons/FavouriteFullIcon.vue'
 import CartIcon from '@/shared/ui/icons/CartIcon.vue'
 import UserIcon from '@/shared/ui/icons/UserIcon.vue'
 import SelectArrowIcon from '@/shared/ui/icons/SelectArrowIcon.vue'
@@ -31,6 +32,7 @@ import HidePasswordIcon from '@/shared/ui/icons/HidePasswordIcon.vue'
 import SpinnerIcon from '@/shared/ui/icons/SpinnerIcon.vue'
 import MapLocationIcon from '@/shared/ui/icons/MapLocationIcon.vue'
 import ImageEmptyIcon from '@/shared/ui/icons/ImageEmptyIcon.vue'
+import DeletedIcon from '@/shared/ui/icons/DeletedIcon.vue'
 import { computed } from 'vue'
 
 defineOptions({ name: 'BaseIcon' })
@@ -46,6 +48,7 @@ const iconsMap = {
   StickerSaleIcon: StickerSaleIcon,
   ArrowUpRightIcon: ArrowUpRightIcon,
   FavouriteIcon: FavouriteIcon,
+  FavouriteFullIcon: FavouriteFullIcon,
   CartIcon: CartIcon,
   UserIcon: UserIcon,
   SelectArrowIcon: SelectArrowIcon,
@@ -71,6 +74,7 @@ const iconsMap = {
   SpinnerIcon: SpinnerIcon,
   MapLocationIcon: MapLocationIcon,
   ImageEmptyIcon: ImageEmptyIcon,
+  DeletedIcon: DeletedIcon,
 }
 
 const CurrentIcon = computed(() => iconsMap[props.name] || null)

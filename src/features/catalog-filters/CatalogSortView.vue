@@ -1,9 +1,25 @@
+<script setup>
+const props = defineProps({
+  viewMode: {
+    type: String,
+    default: 'vertical',
+  },
+})
+
+const emit = defineEmits(['view-change'])
+
+function changeView(mode) {
+  emit('view-change', mode)
+}
+</script>
+
 <template>
   <div class="sort-view">
     <button
       class="sort-view__btn sort-view__btn--vertical"
       type="button"
-      :class="{ active: viewMode === 'vertical' }"
+      :class="{ active: props.viewMode === 'vertical' }"
+      aria-label="Вид сеткой"
       @click="changeView('vertical')"
     >
       <span>
@@ -13,7 +29,8 @@
     <button
       class="sort-view__btn sort-view__btn--horizontal"
       type="button"
-      :class="{ active: viewMode === 'horizontal' }"
+      :class="{ active: props.viewMode === 'horizontal' }"
+      aria-label="Вид списком"
       @click="changeView('horizontal')"
     >
       <span>
@@ -23,22 +40,6 @@
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    viewMode: {
-      type: String,
-      default: 'vertical',
-    },
-  },
-  emits: ['view-change'],
-  methods: {
-    changeView(mode) {
-      this.$emit('view-change', mode)
-    },
-  },
-}
-</script>
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
 
@@ -56,7 +57,6 @@ export default {
     border-radius: var(--br-btn);
     background-color: transparent;
     color: var(--blue);
-    // padding: 10px;
     width: 44px;
     height: 44px;
     display: flex;
@@ -93,12 +93,6 @@ export default {
         }
       }
     }
-  }
-
-  &__btn--vertical {
-  }
-
-  &__btn--horizontal {
   }
 }
 </style>

@@ -1,51 +1,49 @@
+<script setup>
+import { IMAGE_BASE_URL } from '@/api'
+import { computed } from 'vue'
+
+defineOptions({ name: 'NewsCard' })
+
+const props = defineProps({
+  news: {
+    type: Object,
+    required: true,
+  },
+  isFirst: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const imageUrl = computed(() => {
+  if (!props.news.images || props.news.length === 0) return ''
+  return `${IMAGE_BASE_URL}${props.news.images[0]}`
+})
+
+function formatDate(date) {
+  return new Date(date).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+  })
+}
+</script>
+
 <template>
   <article class="news-card">
-    <h3 class="news-card__title">{{ news.title }}</h3>
+    <h3 class="news-card__title">{{ props.news.title }}</h3>
     <div class="news-card__text-wrapper">
-      <div class="news-card__text" v-html="news.content"></div>
+      <div class="news-card__text" v-html="props.news.content"></div>
     </div>
     <div class="news-card__bottom">
-      <p class="news-card__bottom-date">{{ formatDate(news.createdAt) }}</p>
-      <RouterLink class="news-card__bottom-link" :to="`/news/${news.id}`">Читать статью</RouterLink>
+      <p class="news-card__bottom-date">{{ formatDate(props.news.createdAt) }}</p>
+      <RouterLink class="news-card__bottom-link" :to="`/news/${props.news.id}`">Читать статью</RouterLink>
     </div>
     <div class="news-card__img" v-if="isFirst">
       <img :src="imageUrl" alt="" loading="lazy" width="342" height="300" />
     </div>
   </article>
 </template>
-
-<script>
-import { IMAGE_BASE_URL } from '@/api'
-
-export default {
-  name: 'NewsCard',
-  props: {
-    news: {
-      type: Object,
-      required: true,
-    },
-    isFirst: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  computed: {
-    imageUrl() {
-      if (!this.news.images || this.news.length === 0) return ''
-      return `${IMAGE_BASE_URL}${this.news.images[0]}`
-    },
-  },
-  methods: {
-    formatDate(date) {
-      return new Date(date).toLocaleDateString('ru-RU', {
-        day: 'numeric',
-        month: 'numeric',
-        year: 'numeric',
-      })
-    },
-  },
-}
-</script>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
@@ -103,7 +101,7 @@ export default {
     grid-area: subtitle;
 
     @include mobile {
-      flex-grow: 1
+      flex-grow: 1;
     }
   }
 

@@ -1,10 +1,39 @@
+<script setup>
+import ProductQuantity from '@/shared/ui/ProductQuantity.vue'
+import { IMAGE_BASE_URL } from '@/api'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import BaseIcon from '@/shared/ui/BaseIcon.vue'
+
+const props = defineProps({
+  item: {
+    type: Object,
+    required: true,
+  },
+})
+const route = useRoute()
+const emit = defineEmits(['remove'])
+
+const isCartPage = computed(() => route.path.startsWith('/cart'))
+
+const imageUrl = computed(() => {
+  if (!props.item.product.images || props.item.product.images.length === 0) return ''
+  return `${IMAGE_BASE_URL}${props.item.product.images[0]}`
+})
+
+function removeItem() {
+  console.log(props.item.id)
+  emit('remove', props.item.id)
+}
+</script>
+
 <template>
   <article class="popup-card" :class="{ 'cart-card': isCartPage }">
     <div class="popup-card__img">
       <img
-        v-if="item.product.images.length > 0"
+        v-if="imageUrl"
         :src="imageUrl"
-        :alt="item.product.name"
+        :alt="props.item.product.name"
         loading="lazy"
         width="68"
         height="68"
@@ -14,71 +43,26 @@
       </div>
     </div>
     <div class="popup-card__info">
-      <p class="popup-card__text">{{ item.product.name }}</p>
+      <p class="popup-card__text">{{ props.item.product.name }}</p>
       <p class="popup-card__price">
-        {{ (item.product.price * item.quantity).toLocaleString('ru-RU') }} ₽
+        {{ (props.item.product.price * props.item.quantity).toLocaleString('ru-RU') }} ₽
       </p>
       <div class="popup-card__btn-wrapper">
         <ProductQuantity
           :class="{ 'popup-card__quantity': !isCartPage }"
-          :product-id="item.product.id"
-          :initial-quantity="item.quantity"
+          :product-id="props.item.product.id"
+          :initial-quantity="props.item.quantity"
         />
         <button class="popup-card__btn-del" type="button" @click.stop="removeItem">
-          <svg
-            v-if="!isCartPage"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 22 22"
-          >
-            <path
-              stroke="#9F9E9E"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              d="M1.4 4.4h19.2M7.4.8h7.2m-6 15.6V9.2m4.8 7.2V9.2m1.8 12H6.8a2.4 2.4 0 0 1-2.4-2.4L3.852 5.65a1.2 1.2 0 0 1 1.2-1.25h11.897a1.2 1.2 0 0 1 1.199 1.25L17.6 18.8a2.4 2.4 0 0 1-2.4 2.4Z"
-            />
-          </svg>
-          <span v-if="isCartPage" class="popup-card__btn-del popup-card__btn-del--text"
-            >Удалить</span
-          >
+          <BaseIcon v-if="!isCartPage" name="DeletedIcon" />
+          <span v-if="isCartPage" class="popup-card__btn-del popup-card__btn-del--text">
+            Удалить
+          </span>
         </button>
       </div>
     </div>
   </article>
 </template>
-
-<script>
-import ProductQuantity from '@/shared/ui/ProductQuantity.vue'
-import { IMAGE_BASE_URL } from '@/api'
-
-export default {
-  components: {
-    ProductQuantity,
-  },
-  props: {
-    item: {
-      type: Object,
-      required: true,
-    },
-  },
-  computed: {
-    isCartPage() {
-      return this.$route.path.startsWith('/cart')
-    },
-    imageUrl() {
-      if (!this.item.product.images || this.item.product.images.length === 0) return ''
-      return `${IMAGE_BASE_URL}${this.item.product.images[0]}`
-    },
-  },
-  methods: {
-    removeItem() {
-      console.log(this.item.id)
-      this.$emit('remove', this.item.id)
-    },
-  },
-}
-</script>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;

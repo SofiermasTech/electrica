@@ -1,3 +1,74 @@
+<script setup>
+import { useCartStore } from '@/shared/stores/cart.js'
+import { useCatalogStore } from '@/shared/stores/catalog.js'
+// import { useAuthStore } from '@/shared/stores/auth.js'
+import { usePopupStore } from '@/shared/stores/popup.js'
+import CardPopup from '@/entities/cart/CardPopup.vue'
+import { computed, watch } from 'vue'
+
+defineOptions({ name: 'CartPopup' })
+
+defineProps({
+  isOpen: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const cartStore = useCartStore()
+// const authStore = useAuthStore()
+const catalogStore = useCatalogStore()
+const popupStore = usePopupStore()
+
+const cartItemsWithDetails = computed(() => {
+  console.log(cartStore.cartItems)
+  return cartStore.cartItems.map((item) => ({
+    id: item.id,
+    quantity: item.quantity,
+    product: catalogStore.getProductById(item.id) || {},
+  }))
+})
+
+const totalPrice = computed(() => {
+  console.log(cartItemsWithDetails.value)
+  return cartItemsWithDetails.value.reduce((total, item) => {
+    // console.log(item.product.price)
+    // console.log(total)
+    // console.log(item.quantity)
+    return total + (item.product.price || 0) * item.quantity
+  }, 0)
+})
+
+watch(cartItemsWithDetails, (newValue) => {
+  if (newValue.length === 0) {
+    // this.closePopup()
+    if (popupStore.activePopup === 'CartPopup') {
+      popupStore.hidePopup()
+    }
+  }
+})
+
+function closePopup() {
+  popupStore.hidePopup()
+}
+
+function clearCart() {
+  cartStore.clearCart()
+  closePopup()
+}
+
+async function removeItem(productId) {
+  try {
+    await cartStore.removeFromCart(productId, 'remove')
+    if (cartStore.cartItemsCount === 0) {
+      closePopup()
+    }
+  } catch (error) {
+    console.error('Error removing item from cart:', error)
+  }
+}
+</script>
+
 <template>
   <transition name="cart" :duration="{ enter: 700, leave: 300 }">
     <section class="cart-popup" v-if="isOpen">
@@ -33,83 +104,6 @@
     </section>
   </transition>
 </template>
-
-<script>
-import { useCartStore } from '@/shared/stores/cart.js'
-import { useCatalogStore } from '@/shared/stores/catalog.js'
-import { useAuthStore } from '@/shared/stores/auth.js'
-import { usePopupStore } from '@/shared/stores/popup.js'
-import CardPopup from '@/entities/cart/CardPopup.vue'
-
-export default {
-  name: 'CartPopup',
-  components: {
-    CardPopup,
-  },
-  props: {
-    isOpen: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  data() {
-    return {
-      cartStore: useCartStore(),
-      authStore: useAuthStore(),
-      catalogStore: useCatalogStore(),
-      popupStore: usePopupStore(),
-    }
-  },
-  computed: {
-    cartItemsWithDetails() {
-      // console.log(this.cartStore.cartItems)
-      return this.cartStore.cartItems.map((item) => ({
-        id: item.id,
-        quantity: item.quantity,
-        product: this.catalogStore.getProductById(item.id) || {},
-      }))
-    },
-    totalPrice() {
-      return this.cartItemsWithDetails.reduce((total, item) => {
-        // console.log(item.product.price)
-        // console.log(total)
-        // console.log(item.quantity)
-        return total + (item.product.price || 0) * item.quantity
-      }, 0)
-    },
-  },
-  watch: {
-    cartItemsWithDetails(newValue) {
-      if (newValue.length === 0) {
-        // this.closePopup()
-        if (this.popupStore.activePopup === 'CartPopup') {
-          this.popupStore.hidePopup()
-        }
-      }
-    },
-  },
-  methods: {
-    closePopup() {
-      this.popupStore.hidePopup()
-    },
-    clearCart() {
-      this.cartStore.clearCart()
-      this.closePopup()
-    },
-    async removeItem(productId) {
-      try {
-        await this.cartStore.removeFromCart(productId, 'remove')
-        if (this.cartStore.cartItemsCount === 0) {
-          this.closePopup()
-        }
-      } catch (error) {
-        console.error('Error removing item from cart:', error)
-        // Можно добавить уведомление для пользователя
-      }
-    },
-  },
-}
-</script>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;

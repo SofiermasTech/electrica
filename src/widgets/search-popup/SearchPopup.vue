@@ -1,5 +1,5 @@
 <script setup>
-import { IMAGE_BASE_URL } from '@/api'
+import { getImageUrl } from '@/shared/composables/imageHelpers.js'
 
 defineOptions({ name: 'SearchPopup' })
 
@@ -18,11 +18,6 @@ const emit = defineEmits(['close'])
 
 function closeSearchPopup() {
   emit('close')
-}
-
-function getImageUrl(imagePath) {
-  if (!imagePath) return ''
-  return `${IMAGE_BASE_URL}${imagePath}`
 }
 </script>
 
@@ -175,7 +170,7 @@ function getImageUrl(imagePath) {
     .product-card__img-empty {
       width: 65%;
       height: 65%;
-      opacity: .6;
+      opacity: 0.6;
     }
   }
 

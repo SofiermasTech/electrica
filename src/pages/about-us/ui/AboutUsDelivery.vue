@@ -1,3 +1,10 @@
+<script setup>
+import deliveryMap from '@/assets/images/delivery-map.png'
+import miniMap from '@/assets/images/mini-map.png'
+
+defineOptions({ name: 'AboutUsDelivery' })
+</script>
+
 <template>
   <section class="delivery">
     <div class="delivery__body container">
@@ -12,21 +19,6 @@
     </div>
   </section>
 </template>
-
-<script>
-import deliveryMap from '@/assets/images/delivery-map.png'
-import miniMap from '@/assets/images/mini-map.png'
-
-export default {
-  name: 'AboutUsDelivery',
-  data() {
-    return {
-      deliveryMap,
-      miniMap,
-    }
-  },
-}
-</script>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;

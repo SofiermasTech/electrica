@@ -1,368 +1,72 @@
-<template>
-  <article v-if="!isHorizontal" class="product-card card-vertical" @click="goToProduct">
-    <div class="product-card__top">
-      <div class="product-card__top-info">
-        <!-- Поменять потом статус -->
-        <!-- <StockStatus :stock="product.isBestseller" /> -->
-        <StockStatus :stock="true" />
-        <p class="product-card__top-info-article article-number">
-          Арт: {{ product?.partNumber || '—' }}
-        </p>
-      </div>
-      <FavoriteButton :product="product" @click.stop />
-    </div>
-    <div class="product-card__images" :class="{ 'is-mobile': isMobile }" ref="imageContainer">
-      <swiper
-        v-if="isMobile"
-        ref="imageSwiper"
-        v-bind="swiperOptions"
-        @swiper="onSwiper"
-        @slide-change="updatePagination"
-        role="slider"
-        :aria-label="`Product image slider with ${product.images?.length} images`"
-        :aria-valuenow="activeSlide + 1"
-        :aria-valuemax="product.images?.length"
-      >
-        <swiper-slide
-          v-for="(image, index) in product?.images"
-          :key="index"
-          class="product-card__img"
-        >
-          <img
-            :src="getImageUrl(image)"
-            :alt="product.name"
-            width="376"
-            height="234"
-            loading="lazy"
-          />
-        </swiper-slide>
-      </swiper>
-      <div v-else-if="product.images?.length > 1" class="product-card__image-wrapper">
-        <div
-          class="product-card__image-item"
-          v-for="(image, index) in product.images"
-          :key="index"
-          @mouseenter="updateCurrentImage(index)"
-          @mouseleave="resetImage"
-        >
-          <div class="product-card__img" :class="{ active: currentImage === index }">
-            <img
-              :src="getImageUrl(image)"
-              :alt="product.name"
-              width="376"
-              height="234"
-              loading="lazy"
-            />
-          </div>
-        </div>
-      </div>
-      <div v-else class="product-card__image-item">
-        <div class="product-card__img">
-          <img
-            v-if="product.images?.length === 1"
-            :src="imageUrl"
-            :alt="product.name"
-            width="376"
-            height="234"
-            loading="lazy"
-          />
-          <div v-else class="product-card__img-empty">
-            <BaseIcon name="ImageEmptyIcon" />
-          </div>
-        </div>
-      </div>
-      <ul class="product-card__pagination-list" v-if="product.images?.length > 1">
-        <li
-          v-for="(image, index) in product.images"
-          :key="index"
-          class="product-card__pagination-item"
-          :class="{ 'active-item': isMobile ? activeSlide === index : currentImage === index }"
-          @click="selectSlide(index)"
-          role="button"
-          :aria-label="`Go to image ${index + 1}`"
-        ></li>
-      </ul>
-    </div>
-    <div class="product-card__text">
-      <h3>{{ product.brand }}</h3>
-      <p>{{ product.name }}</p>
-    </div>
-    <div class="product-card__bottom">
-      <p class="product-card__price">{{ formattedPrice }} ₽</p>
-      <base-button v-if="!isInCart" class="product-card__btn-card" @click.stop="addToCart">
-        <span>Добавить в корзину</span>
-      </base-button>
-      <ProductQuantity v-else :product-id="this.product.id" :initial-quantity="cartItemQuantity" />
-    </div>
-  </article>
-  <article v-else class="product-card card-horizontal" @click="goToProduct">
-    <div class="product-card__images" :class="{ 'is-mobile': isMobile }" ref="imageContainer">
-      <swiper
-        v-if="isMobile"
-        ref="imageSwiper"
-        v-bind="swiperOptions"
-        @swiper="onSwiper"
-        @slide-change="updatePagination"
-        role="slider"
-        :aria-label="`Product image slider with ${product.images?.length} images`"
-        :aria-valuenow="activeSlide + 1"
-        :aria-valuemax="product.images?.length"
-      >
-        <swiper-slide
-          v-for="(image, index) in product.images"
-          :key="index"
-          class="product-card__img"
-        >
-          <img
-            :src="getImageUrl(image)"
-            :alt="product.name"
-            width="376"
-            height="234"
-            loading="lazy"
-          />
-        </swiper-slide>
-      </swiper>
-      <div v-else-if="product.images?.length > 1" class="product-card__image-wrapper">
-        <div
-          class="product-card__image-item"
-          v-for="(image, index) in product.images"
-          :key="index"
-          @mouseenter="updateCurrentImage(index)"
-          @mouseleave="resetImage"
-        >
-          <div class="product-card__img" :class="{ active: currentImage === index }">
-            <img
-              :src="getImageUrl(image)"
-              :alt="product.name"
-              width="376"
-              height="234"
-              loading="lazy"
-            />
-          </div>
-        </div>
-      </div>
-      <div v-else class="product-card__image-item">
-        <div class="product-card__img">
-          <img
-            v-if="product.images?.length === 1"
-            :src="imageUrl"
-            :alt="product.name"
-            width="376"
-            height="234"
-            loading="lazy"
-          />
-          <div v-else class="product-card__img-empty">
-            <BaseIcon name="ImageEmptyIcon" />
-          </div>
-        </div>
-      </div>
-      <ul class="product-card__pagination-list" v-if="product.images?.length > 1">
-        <li
-          v-for="(image, index) in product.images"
-          :key="index"
-          class="product-card__pagination-item"
-          :class="{ 'active-item': isMobile ? activeSlide === index : currentImage === index }"
-          @click="selectSlide(index)"
-          role="button"
-          :aria-label="`Go to image ${index + 1}`"
-        ></li>
-      </ul>
-    </div>
-    <div class="product-card__info">
-      <div class="product-card__top-info">
-        <StockStatus :stock="true" />
-        <p class="product-card__top-info-article article-number">
-          Арт: {{ product?.partNumber || '—' }}
-        </p>
-      </div>
-      <div class="product-card__text">
-        <h3>{{ product.brand }}</h3>
-        <p>{{ product.name }}</p>
-      </div>
-      <ul class="product-card__list">
-        <li class="product-card__list-item">
-          <p>Тип товара: <span>Пульт</span></p>
-        </li>
-        <li class="product-card__list-item">
-          <p>Цвет покрытия: <span>Чёрный</span></p>
-        </li>
-        <li class="product-card__list-item">
-          <p>Материал корпуса: <span>Пластик</span></p>
-        </li>
-        <li class="product-card__list-item">
-          <p>Способ монтажа: <span>Накладной</span></p>
-        </li>
-      </ul>
-    </div>
-    <div class="product-card__right">
-      <p class="product-card__price">{{ formattedPrice }} ₽</p>
-      <div class="product-card__right-bottom">
-        <base-button v-if="!isInCart" class="product-card__btn-card" @click.stop="addToCart">
-          <span>Добавить в корзину</span>
-        </base-button>
-        <ProductQuantity
-          v-else
-          :product-id="this.product.id"
-          :initial-quantity="cartItemQuantity"
-        />
-        <FavoriteButton :product="product" @click.stop />
-      </div>
-    </div>
-  </article>
-</template>
-
-<script>
-import { Swiper, SwiperSlide } from 'swiper/vue'
-import 'swiper/css'
-// import { useCatalogStore } from '@/shared/stores/catalog.js'
+<script setup>
 import { useCartStore } from '@/shared/stores/cart.js'
-import FavoriteButton from '@/entities/product/FavoriteButton.vue'
-import ProductQuantity from '@/shared/ui/ProductQuantity.vue'
-import { IMAGE_BASE_URL } from '@/api'
+import { computed, onMounted, ref, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
+import VerticalProductCard from './ui/VerticalProductCard.vue'
+import HorizontalProductCard from './ui/HorizontalProductCard.vue'
 
-export default {
-  name: 'ProductCard',
-  components: {
-    Swiper,
-    SwiperSlide,
-    FavoriteButton,
-    ProductQuantity,
-  },
-  props: {
-    productId: {
-      type: String,
-      default: '',
-    },
-    product: {
-      type: Object,
-      required: true,
-    },
-    isHorizontal: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  emits: ['toggleFavorite'],
-  data() {
-    return {
-      isMobile: window.innerWidth <= 1024,
-      swiper: null,
-      activeSlide: 0,
-      currentImage: 0,
-      swiperOptions: {
-        slidesPerView: 1,
-        spaceBetween: 0,
-        loop: true,
-        allowTouchMove: true,
-      },
-    }
-  },
-  computed: {
-    formattedPrice() {
-      return this.product.price.toLocaleString('ru-RU')
-    },
-    isInCart() {
-      const cartStore = useCartStore()
-      // console.log(cartStore.cartItems)
-      return cartStore.cartItems.some((item) => item.id === this.product.id)
-    },
-    cartItemQuantity() {
-      const cartStore = useCartStore()
-      // console.log(cartStore.cartItems)
-      const cartItem = cartStore.cartItems.find((item) => item.id === this.product.id)
-      // console.log(cartItem.quantity)
-      return cartItem ? cartItem.quantity : 0
-    },
+defineOptions({ name: 'ProductCard' })
 
-    imageUrl() {
-      return `${IMAGE_BASE_URL}${this.product.images[0]}`
-    },
+const props = defineProps({
+  product: {
+    type: Object,
+    required: true,
   },
-  watch: {
-    isMobile(newValue) {
-      if (this.swiper) {
-        this.swiper.destroy(true, true)
-        this.swiper = null
-      }
-      this.activeSlide = 0
-      this.currentImage = 0
-      this.$nextTick(() => {
-        if (newValue && this.$refs.imageSwiper) {
-          this.onSwiper(this.$refs.imageSwiper.swiper)
-        }
-      })
-    },
-    product() {
-      this.$nextTick(() => {
-        if (this.swiper) {
-          this.swiper.update()
-        }
-        this.currentImage = 0
-        this.activeSlide = 0
-      })
-    },
+  isHorizontal: {
+    type: Boolean,
+    default: false,
   },
-  methods: {
-    getImageUrl(imagePath) {
-      if (!imagePath) return ''
-      return `${IMAGE_BASE_URL}${imagePath}`
-    },
-    onSwiper(swiper) {
-      if (this.isMobile) {
-        this.swiper = swiper
-        this.updatePagination()
-      }
-    },
-    updatePagination() {
-      if (this.swiper) {
-        this.activeSlide = this.swiper.realIndex
-        this.currentImage = this.activeSlide
-      }
-    },
-    updateCurrentImage(index) {
-      if (!this.isMobile) {
-        this.currentImage = index
-      }
-    },
-    resetImage() {
-      if (!this.isMobile) {
-        this.currentImage = 0
-      }
-    },
-    selectSlide(index) {
-      if (this.isMobile && this.swiper) {
-        this.swiper.slideToLoop(index)
-      } else {
-        this.updateCurrentImage(index)
-      }
-    },
-    handleResize() {
-      this.isMobile = window.innerWidth <= 1024
-    },
-    addToCart() {
-      if (!this.product) {
-        console.error('Товар не найден')
-        return
-      }
-      const cartStore = useCartStore()
-      cartStore.addToCart(this.product.id, 1)
-    },
-    goToProduct() {
-      // console.log(this.productId)
-      this.$router.push({ name: 'ProductPage', params: { id: this.product.id } })
-    },
-  },
-  created() {
-    window.addEventListener('resize', this.handleResize)
-  },
-  beforeUnmount() {
-    window.removeEventListener('resize', this.handleResize)
-    if (this.swiper) {
-      this.swiper.destroy(true, true)
-    }
-  },
+})
+
+const cartStore = useCartStore()
+const router = useRouter()
+const isMobile = ref(window.innerWidth <= 1024)
+
+const isInCart = computed(() => cartStore.cartItems.some((item) => item.id === props.product.id))
+
+const cartItemQuantity = computed(() => {
+  const cartItem = cartStore.cartItems.find((item) => item.id === props.product.id)
+
+  return cartItem ? cartItem.quantity : 0
+})
+
+function handleResize() {
+  isMobile.value = window.innerWidth <= 1024
 }
+
+function addToCart() {
+  if (!props.product) {
+    console.error('Товар не найден')
+    return
+  }
+
+  cartStore.addToCart(props.product.id, 1)
+}
+
+function goToProduct() {
+  router.push({ name: 'ProductPage', params: { id: props.product.id } })
+}
+
+onMounted(() => {
+  window.addEventListener('resize', handleResize)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleResize)
+})
 </script>
+
+<template>
+  <component
+    :is="isHorizontal ? HorizontalProductCard : VerticalProductCard"
+    :product="props.product"
+    :is-mobile="isMobile"
+    :is-in-cart="isInCart"
+    :cart-quantity="cartItemQuantity"
+    @go-to-product="goToProduct"
+    @add-to-cart="addToCart"
+  />
+</template>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;

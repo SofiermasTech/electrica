@@ -1,3 +1,164 @@
+<script setup>
+import { useAuthStore } from '@/shared/stores/auth.js'
+import { ERRORS_TEXT } from '@/shared/constants/errors.js'
+import { onMounted, reactive, ref } from 'vue'
+
+defineOptions({ name: 'OrderForm' })
+
+const form = reactive({
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  isLegal: false,
+  inn: '',
+  comments: '',
+  city: '',
+  address: '',
+  consent: false,
+})
+
+const errors = reactive({
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  isLegal: '',
+  inn: '',
+  comments: '',
+  consent: '',
+  city: '',
+  address: '',
+})
+const isSubmitting = ref(false)
+const authStore = useAuthStore()
+const emit = defineEmits(['submit-success'])
+
+function validateField(fieldName) {
+  errors[fieldName] = ''
+
+  switch (fieldName) {
+    case 'firstName':
+      if (!form.firstName.trim()) errors.firstName = 'Введите имя'
+      break
+    case 'lastName':
+      if (!form.lastName.trim()) errors.lastName = 'Введите фамилию'
+      break
+    case 'email':
+      if (!form.email.trim()) errors.email = 'Введите email'
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errors.email = ERRORS_TEXT.emailPattern
+      break
+    case 'phone':
+      if (!form.phone.trim()) errors.phone = 'Введите номер телефона'
+      else if (!/^\+?\d{10,}$/.test(form.phone.replace(/\D/g, '')))
+        errors.phone = 'Номер телефона должен содержать минимум 10 цифр'
+      break
+    case 'inn':
+      if (form.isLegal && !form.inn.trim()) errors.inn = 'Введите ИНН'
+      else if (form.isLegal && !/^\+?\d{12,}$/.test(form.inn.replace(/\D/g, '')))
+        errors.inn = 'ИНН не может быть больше 12 символов'
+      break
+    case 'city':
+      if (!form.city.trim()) errors.city = 'Введите город доставки'
+      else if (form.city.length < 2) errors.city = 'Город должен содержать минимум 2 символа'
+      break
+    case 'address':
+      if (!form.address.trim()) errors.address = 'Введите адрес доставки'
+      else if (form.address.length < 5) errors.address = 'Адрес должен содержать минимум 5 символов'
+      break
+    case 'consent':
+      if (!form.consent) errors.consent = 'Необходимо согласие'
+      break
+  }
+}
+
+async function submitForm() {
+  validateField('firstName')
+  validateField('lastName')
+  validateField('email')
+  validateField('phone')
+  validateField('isLegal')
+  validateField('inn')
+  validateField('legalAddress')
+  validateField('consent')
+  validateField('comments')
+  validateField('city')
+  validateField('address')
+
+  let isValid = Object.values(errors).every((error) => !error)
+
+  if (isValid) {
+    isSubmitting.value = true
+
+    const orderData = {
+      firstName: form.firstName,
+      lastName: form.lastName,
+      email: form.email,
+      phone: form.phone,
+      inn: form.isLegal ? form.inn : null,
+      comments: form.comments || null,
+      city: form.city,
+      address: form.address,
+    }
+    try {
+      console.log('Отправка данных:', orderData)
+      emit('submit-success', orderData)
+      resetForm()
+    } catch (error) {
+      console.error('Ошибка при создании заказа:', error)
+    } finally {
+      isSubmitting.value = false
+    }
+  }
+}
+
+function resetForm() {
+  Object.assign(form, {
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    isLegal: '',
+    inn: '',
+    city: '',
+    address: '',
+    comments: '',
+    consent: '',
+  })
+
+  Object.assign(errors, {
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    isLegal: false,
+    inn: '',
+    city: '',
+    address: '',
+    comments: '',
+    consent: false,
+  })
+  isSubmitting.value = false
+}
+
+onMounted(() => {
+  if (authStore.isLoggedIn) {
+    try {
+      const user = authStore.getUser
+      if (!user) return
+      console.log(user)
+
+      form.firstName = user.firstName || ''
+      form.lastName = user.lastName || ''
+      form.email = user.email || ''
+      form.phone = user.phone || ''
+    } catch (error) {
+      console.error('Ошибка загрузки данных пользователя:', error)
+    }
+  }
+})
+</script>
+
 <template>
   <section class="order-form">
     <form class="order-form__form" @submit.prevent="submitForm" novalidate>
@@ -59,34 +220,6 @@
       </fieldset>
       <fieldset class="order-form__fieldset">
         <legend class="order-form__title">Адрес доставки</legend>
-        <!-- <div class="order-form__wrapper order-form__wrapper--delivery">
-          <base-input
-            type="radio"
-            name="delivery"
-            value="self"
-            v-model="form.isSelfDelivery"
-            @change="validateField('isSelfDelivery')"
-          >
-            <template #label>
-              <p class="base-input__radio-name">Самовывоз</p>
-              <span class="base-input__radio-text">г. Москва, Варшавское шоссе, 118к1, оф.45</span>
-            </template>
-          </base-input>
-          <base-input
-            type="radio"
-            name="delivery"
-            value="delivery"
-            v-model="form.isSelfDelivery"
-            @change="validateField('isSelfDelivery')"
-          >
-            <template #label>
-              <p class="base-input__radio-name">Транспортная компания</p>
-            </template>
-          </base-input>
-          <span v-if="errors.isSelfDelivery" class="base-input__error">{{
-            errors.isSelfDelivery
-          }}</span>
-        </div> -->
         <div class="order-form__wrapper">
           <BaseInput
             type="text"
@@ -133,217 +266,6 @@
   </section>
 </template>
 
-<script>
-import { useCartStore } from '@/shared/stores/cart.js'
-import { useCatalogStore } from '@/shared/stores/catalog.js'
-import { usePopupStore } from '@/shared/stores/popup.js'
-import { useAuthStore } from '@/shared/stores/auth.js'
-import { POPUP_TEXTS } from '@/shared/constants/popupTexts.js'
-
-export default {
-  name: 'OrderForm',
-  data() {
-    return {
-      form: {
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        isLegal: false,
-        inn: '',
-        comments: '',
-        // isSelfDelivery: null,
-        city: '',
-        address: '',
-        consent: false,
-      },
-      errors: {
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        isLegal: '',
-        inn: '',
-        // isSelfDelivery: '',
-        comments: '',
-        consent: '',
-        city: '',
-        address: '',
-      },
-      isSubmitting: false,
-      cartStore: useCartStore(),
-      catalogStore: useCatalogStore(),
-      authStore: useAuthStore(),
-      popupStore: usePopupStore(),
-    }
-  },
-  computed: {
-    cartItemsWithDetails() {
-      return this.cartStore.cartItems.map((item) => ({
-        id: item.id,
-        quantity: item.quantity,
-        product: this.catalogStore.getProductById(item.id) || {},
-      }))
-    },
-    totalAmount() {
-      return this.cartItemsWithDetails.reduce(
-        (total, item) => total + (item.product.price || 0) * item.quantity,
-        0,
-      )
-    },
-  },
-  methods: {
-    validateField(fieldName) {
-      this.errors[fieldName] = ''
-
-      switch (fieldName) {
-        case 'firstName':
-          if (!this.form.firstName.trim()) this.errors.firstName = 'Введите имя'
-          break
-        case 'lastName':
-          if (!this.form.lastName.trim()) this.errors.lastName = 'Введите фамилию'
-          break
-        case 'email':
-          if (!this.form.email.trim()) this.errors.email = 'Введите email'
-          else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email))
-            this.errors.email = 'Некорректный email'
-          break
-        case 'phone':
-          if (!this.form.phone.trim()) this.errors.phone = 'Введите номер телефона'
-          else if (!/^\+?\d{10,}$/.test(this.form.phone.replace(/\D/g, '')))
-            this.errors.phone = 'Номер телефона должен содержать минимум 10 цифр'
-          break
-        case 'inn':
-          if (this.form.isLegal && !this.form.inn.trim()) this.errors.inn = 'Введите ИНН'
-          else if (this.form.isLegal && !/^\+?\d{12,}$/.test(this.form.inn.replace(/\D/g, '')))
-            this.errors.inn = 'ИНН не может быть больше 12 символов'
-          break
-        // case 'isSelfDelivery':
-        //   if (this.form.isSelfDelivery === null)
-        //     this.errors.isSelfDelivery = 'Выберите способ доставки'
-        //   break
-        case 'city':
-          if (!this.form.city.trim()) this.errors.city = 'Введите город доставки'
-          else if (this.form.city.length < 2)
-            this.errors.city = 'Город должен содержать минимум 2 символа'
-          break
-        case 'address':
-          if (!this.form.address.trim()) this.errors.address = 'Введите адрес доставки'
-          else if (this.form.address.length < 5)
-            this.errors.address = 'Адрес должен содержать минимум 5 символов'
-          break
-        case 'consent':
-          if (!this.form.consent) this.errors.consent = 'Необходимо согласие'
-          break
-      }
-    },
-    async submitForm() {
-      this.validateField('firstName')
-      this.validateField('lastName')
-      this.validateField('email')
-      this.validateField('phone')
-      this.validateField('isLegal')
-      this.validateField('inn')
-      this.validateField('legalAddress')
-      // this.validateField('isSelfDelivery')
-      this.validateField('consent')
-      this.validateField('comments')
-      this.validateField('city')
-      this.validateField('address')
-
-      let isValid = Object.values(this.errors).every((error) => !error)
-
-      if (isValid) {
-        this.isSubmitting = true
-        const orderData = {
-          firstName: this.form.firstName,
-          lastName: this.form.lastName,
-          email: this.form.email,
-          phone: this.form.phone,
-          inn: this.form.isLegal ? this.form.inn : null,
-          comments: this.form.comments || null,
-          // isSelfDelivery: this.form.isSelfDelivery === 'self',
-          city: this.form.city,
-          address: this.form.address,
-        }
-        try {
-          console.log('Отправка данных:', orderData)
-          // this.openSuccessPopup()
-          this.$emit('submit-success', orderData)
-          this.resetForm()
-          // this.cartStore.clearCart()
-        } catch (error) {
-          console.error('Ошибка при создании заказа:', error)
-        } finally {
-          this.isSubmitting = false
-        }
-      }
-    },
-    openSuccessPopup() {
-      this.popupStore.showPopup('BaseSuccessPopup', {
-        isVisible: true,
-        title: POPUP_TEXTS.success.title,
-        subtitle: POPUP_TEXTS.success.subtitle,
-      })
-    },
-    resetForm() {
-      this.errors = {
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        isLegal: '',
-        inn: '',
-        city: '',
-        address: '',
-        // isSelfDelivery: '',
-        comments: '',
-        consent: '',
-      }
-      this.form = {
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        isLegal: false,
-        inn: '',
-        city: '',
-        address: '',
-        // isSelfDelivery: null,
-        comments: '',
-        consent: false,
-      }
-      this.isSubmitting = false
-    },
-    getCartItemsData() {
-      return this.cartItemsWithDetails.map((item) => ({
-        name: item.product.name || 'Неизвестный товар',
-        article: item.product.article || 'N/A',
-        quantity: item.quantity,
-        price: item.product.price || 0,
-      }))
-    },
-  },
-  async mounted() {
-    if (this.authStore.isLoggedIn) {
-      try {
-        // const user = await this.authStore.fetchUser()
-        // console.log(user)
-        const user = this.authStore.getUser
-        console.log(user)
-
-        this.form.firstName = user.firstName || ''
-        this.form.lastName = user.lastName || ''
-        this.form.email = user.email || ''
-        this.form.phone = user.phone || ''
-      } catch (error) {
-        console.error('Ошибка загрузки данных пользователя:', error)
-      }
-    }
-  },
-}
-</script>
-
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
 
@@ -352,9 +274,6 @@ export default {
     display: flex;
     flex-direction: column;
     gap: clamp(30px, 2.8vw, 56px);
-  }
-
-  &__fieldset {
   }
 
   &__title {

@@ -3,7 +3,7 @@ import { useCatalogStore } from '@/shared/stores/catalog.js'
 import { useCartStore } from '@/shared/stores/cart.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
 import BreadcrumbsList from '@widgets/intro-pages/BreadcrumbsList.vue'
-import FavoriteButton from '@/entities/product/FavoriteButton.vue'
+import FavoriteButton from '@/entities/product/ui/FavoriteButton.vue'
 import ProductSection from '@widgets/product-section/ProductSection.vue'
 import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
 import Swiper from 'swiper'
@@ -12,7 +12,7 @@ import 'swiper/css'
 import 'swiper/css/thumbs'
 import 'swiper/css/pagination'
 import 'swiper/css/navigation'
-import { IMAGE_BASE_URL } from '@/api'
+import { getImageUrl } from '@/shared/composables/imageHelpers.js'
 import InfoDelivery from './ui/InfoDelivery.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
@@ -81,11 +81,6 @@ async function loadProduct() {
   }
 
   // return product
-}
-
-function getImageUrl(imagePath) {
-  if (!imagePath) return ''
-  return `${IMAGE_BASE_URL}${imagePath}`
 }
 
 function addToCart() {

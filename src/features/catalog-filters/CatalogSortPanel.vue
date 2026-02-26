@@ -1,3 +1,53 @@
+<script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+
+defineOptions({ name: 'SortPanel' })
+
+const props = defineProps({
+  sortType: {
+    type: String,
+    default: 'bestsellers',
+  },
+})
+const emit = defineEmits(['update:sortType'])
+
+const isListOpen = ref(false)
+const windowWidth = ref(window.innerWidth)
+
+const sortOptions = [
+  { value: 'bestsellers', label: 'По популярности' },
+  { value: 'cheap-first', label: 'Сначала дешевые' },
+  { value: 'expensive-first', label: 'Сначала дорогие' },
+]
+
+async function setSort(sortType) {
+  emit('update:sortType', sortType)
+
+  console.log(sortType)
+
+  if (windowWidth.value < 600) {
+    isListOpen.value = false
+  }
+}
+
+function toggleList() {
+  isListOpen.value = !isListOpen.value
+}
+
+function updateWindowWidth() {
+  windowWidth.value = window.innerWidth
+}
+
+onMounted(() => {
+  window.addEventListener('resize', updateWindowWidth)
+  updateWindowWidth()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateWindowWidth)
+})
+</script>
+
 <template>
   <div class="sort-panel">
     <p class="sort-panel__title" @click="toggleList">
@@ -9,71 +59,18 @@
     </p>
     <ul class="sort-panel__list" v-if="windowWidth > 600 || isListOpen">
       <li
+        v-for="option in sortOptions"
+        :key="option.value"
         class="sort-panel__item"
-        :class="{ active: sortType === 'bestsellers' }"
-        @click="setSort('bestsellers')"
+        :class="{ active: props.sortType === option.value }"
+        @click="setSort(option.value)"
       >
-        <button type="button">По популярности</button>
-      </li>
-      <li
-        class="sort-panel__item"
-        :class="{ active: sortType === 'cheap-first' }"
-        @click="setSort('cheap-first')"
-      >
-        <button type="button">Сначала дешевые</button>
-      </li>
-      <li
-        class="sort-panel__item"
-        :class="{ active: sortType === 'expensive-first' }"
-        @click="setSort('expensive-first')"
-      >
-        <button type="button">Сначала дорогие</button>
+        <button type="button">{{ option.label }}</button>
       </li>
     </ul>
   </div>
 </template>
-<script>
-import { useCatalogStore } from '@/shared/stores/catalog.js'
 
-export default {
-  props: {
-    sortType: {
-      type: String,
-      default: 'bestsellers',
-    },
-  },
-  emits: ['update:sortType'],
-  data() {
-    return {
-      catalogStore: useCatalogStore(),
-      isListOpen: false,
-      windowWidth: window.innerWidth,
-    }
-  },
-  methods: {
-    async setSort(sortType) {
-      this.$emit('update:sortType', sortType)
-
-      if (this.windowWidth < 600) {
-        this.isListOpen = false
-      }
-    },
-    toggleList() {
-      this.isListOpen = !this.isListOpen
-    },
-    updateWindowWidth() {
-      this.windowWidth = window.innerWidth
-    },
-  },
-  mounted() {
-    window.addEventListener('resize', this.updateWindowWidth)
-    this.updateWindowWidth()
-  },
-  beforeUnmount() {
-    window.removeEventListener('resize', this.updateWindowWidth)
-  },
-}
-</script>
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
 

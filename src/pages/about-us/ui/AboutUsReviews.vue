@@ -1,3 +1,55 @@
+<script setup>
+import SliderArrow from '@widgets/slider-arrow/SliderArrow.vue'
+import BaseSlider from '@/shared/ui/BaseSlider.vue'
+import { reviewSlides } from '@/assets/data/aboutUsData.js'
+import { ref } from 'vue'
+
+defineOptions({ name: 'AboutUsReviews' })
+
+const reviewSwiper = ref(null)
+const reviewIsBeginning = ref(true)
+const reviewIsEnd = ref(false)
+
+const reviewOptions = {
+  loop: false,
+  slidesPerView: 4,
+  spaceBetween: 8,
+  autoplay: false,
+  pagination: false,
+  breakpoints: {
+    320: {
+      slidesPerView: 1.4,
+    },
+    400: {
+      slidesPerView: 1.6,
+    },
+
+    490: {
+      slidesPerView: 2.2,
+    },
+    700: {
+      slidesPerView: 3.2,
+    },
+    800: {
+      slidesPerView: 3.5,
+    },
+    821: {
+      slidesPerView: 4,
+    },
+  },
+}
+
+function onReviewsSwiperReady(swiper) {
+  reviewSwiper.value = swiper
+  reviewIsBeginning.value = swiper.isBeginning
+  reviewIsEnd.value = swiper.isEnd
+}
+function onReviewsNavigationUpdate({ isBeginning, isEnd }) {
+  reviewIsBeginning.value = isBeginning
+  reviewIsEnd.value = isEnd
+}
+</script>
+
 <template>
   <section class="reviews container">
     <div class="reviews__top">
@@ -21,92 +73,6 @@
   </section>
 </template>
 
-<script>
-import SliderArrow from '@widgets/slider-arrow/SliderArrow.vue'
-import BaseSlider from '@/shared/ui/BaseSlider.vue'
-
-export default {
-  name: 'AboutUsReviews',
-  components: {
-    SliderArrow,
-    BaseSlider,
-  },
-  data() {
-    return {
-      reviewSwiper: null,
-      reviewIsBeginning: true,
-      reviewIsEnd: false,
-      reviewSlides: [
-        {
-          name: 'Дмитрий Васильев',
-          job: '25 сентября 2025',
-          text: 'Нашёл самые дешевые цены на кабельные колодцы именно здесь, да ещё и из наличия. Быстрая отправка и цена действительно лучшая на рынке.',
-        },
-        {
-          name: 'Максим Жуков',
-          job: '7 мая 2025',
-          text: 'Заказал провод, доставили очень быстро. Упаковка надежная, товар пришёл в отличном состоянии, что приятно удивило. Особенно понравилось внимательное отношение к клиенту и грамотная помощь на всех этапах заказа. Теперь знаю, где можно заказать качественные материалы с гарантией и без задержек.',
-        },
-        {
-          name: 'Королева Александра',
-          job: '18 апреля 2025',
-          text: 'Оформила заказ на провод — доставили быстрее, чем ожидала. Всё аккуратно упаковано, провод в полном порядке, работает отлично. Очень довольна сервисом и качеством товара, буду заказывать ещё.',
-        },
-        {
-          name: 'Виктория Новикова',
-          job: '10 апреля 2025',
-          text: 'Было очень удобно — просто предоставила бумажку от прораба, и специалисты сами подобрали все электроустановочные изделия. Это сэкономило много времени!',
-        },
-        {
-          name: 'Елена Морозова',
-          job: '14 марта 2025',
-          text: 'Очень довольна консультацией и поддержкой. Помогли подобрать нужное оборудование и подробно ответили на все вопросы, уделили время каждому моему сомнению. Такой подход вселяет уверенность в правильном выборе.',
-        },
-      ],
-      reviewOptions: {
-        loop: false,
-        slidesPerView: 4,
-        spaceBetween: 8,
-        autoplay: false,
-        pagination: false,
-        breakpoints: {
-          320: {
-            slidesPerView: 1.4,
-          },
-          400: {
-            slidesPerView: 1.6,
-          },
-
-          490: {
-            slidesPerView: 2.2,
-          },
-          700: {
-            slidesPerView: 3.2,
-          },
-          800: {
-            slidesPerView: 3.5,
-          },
-          821: {
-            slidesPerView: 4,
-          },
-        },
-      },
-    }
-  },
-  methods: {
-    onReviewsSwiperReady(swiper) {
-      this.reviewSwiper = swiper
-      this.reviewIsBeginning = swiper.isBeginning
-      this.reviewIsEnd = swiper.isEnd
-    },
-    onReviewsNavigationUpdate({ isBeginning, isEnd }) {
-      this.reviewIsBeginning = isBeginning
-      this.reviewIsEnd = isEnd
-    },
-  },
-}
-</script>
-
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
 
@@ -124,9 +90,6 @@ export default {
     @include tablet-bottom {
       padding-inline: var(--container-padding-y);
     }
-  }
-
-  &__title {
   }
 
   &__slide {

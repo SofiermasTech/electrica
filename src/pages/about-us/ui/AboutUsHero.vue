@@ -16,15 +16,14 @@
     </div>
   </section>
 </template>
-<script>
+
+<script setup>
 import BreadcrumbsList from '@widgets/intro-pages/BreadcrumbsList.vue'
-export default {
-  name: 'AboutUsHero',
-  components: {
-    BreadcrumbsList,
-  },
-}
+
+defineOptions({ name: 'AboutUsHero' })
+
 </script>
+
 <style lang="scss" scoped>
 @use '@/assets/styles/utils' as *;
 
