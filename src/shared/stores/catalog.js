@@ -9,6 +9,7 @@ export const useCatalogStore = defineStore('catalog', {
     maxPrice: null,
     isLoading: false,
     newProducts: [],
+    bestProducts: [],
     isNewProductsLoading: false,
     resetFilters: false,
     categoryTotals: 0,
@@ -20,7 +21,7 @@ export const useCatalogStore = defineStore('catalog', {
         const response = await api.get('api/products', { params: { limit: 15 } })
         // console.log(response)
         this.products = response.data.products ? response.data.products : []
-        // console.log(this.products)
+        console.log(this.products)
       } catch (error) {
         console.error('Ошибка загрузки продуктов:', error)
       } finally {
@@ -33,9 +34,7 @@ export const useCatalogStore = defineStore('catalog', {
         const response = await api.get('api/products', {
           params: { sortBy: 'created_at', limit: 16 },
         })
-        // console.log(response.data.products)
         this.newProducts = response.data.products
-        // console.log(this.newProducts)
       } catch (error) {
         console.error('Error loading new products:', error)
         this.newProducts = []
@@ -43,11 +42,15 @@ export const useCatalogStore = defineStore('catalog', {
         this.isNewProductsLoading = false
       }
     },
-    async loadSectionProducts(filterType) {
-      if (filterType === 'new') {
-        await this.loadNewProducts()
-      } else {
-        await this.loadProducts()
+    async loadBestProducts() {
+      try {
+        const response = await api.get('api/products', {
+          params: { isBestseller: true, limit: 16 },
+        })
+        this.bestProducts = response.data.products
+      } catch (error) {
+        console.error('Error loading bestseller products:', error)
+        this.bestProducts = []
       }
     },
     async loadCategories() {
@@ -68,7 +71,7 @@ export const useCatalogStore = defineStore('catalog', {
                 }
               })
             : []
-        // console.log(this.categories)
+        console.log(this.categories)
       } catch (error) {
         console.error('[CatalogStore] Ошибка загрузки категорий:', error)
       } finally {
@@ -124,33 +127,36 @@ export const useCatalogStore = defineStore('catalog', {
     },
     async loadFilteredProducts({ sortBy, sortOrder, ...filters }) {
       this.isLoading = true
-      const params = { ...filters }
+      const params = {}
+      console.log(params)
+
+      // categoryIds
+      if (filters.categoryIds?.length) {
+        params['categoryIds[]'] = filters.categoryIds
+      }
 
       if (filters.searchTerm) {
         params.searchTerm = filters.searchTerm
       }
-
-      if (filters.brands && filters.brands.length > 0) {
-        params.brands = filters.brands
+      // brands
+      if (filters.brands?.length) {
+        params['brands[]'] = filters.brands
       }
 
-      if (typeof filters.priceFrom === 'number' && filters.priceFrom >= 0) {
-        params['priceFrom'] = filters.priceFrom
-      }
-      if (typeof filters.priceTo === 'number' && filters.priceTo > 0) {
-        params['priceTo'] = filters.priceTo
+      // price
+      if (typeof filters.priceFrom === 'number') {
+        params.priceFrom = filters.priceFrom
       }
 
-      // Динамические атрибуты
+      if (typeof filters.priceTo === 'number') {
+        params.priceTo = filters.priceTo
+      }
+
+      // dynamicFilters
       if (filters.dynamicFilters) {
         Object.entries(filters.dynamicFilters).forEach(([key, value]) => {
           if (Array.isArray(value)) {
-            value.forEach((v) => {
-              if (!params[`dynamicFilters[${key}][]`]) {
-                params[`dynamicFilters[${key}][]`] = []
-              }
-              params[`dynamicFilters[${key}][]`].push(v)
-            })
+            params[`dynamicFilters[${key}][]`] = value
           } else {
             params[`dynamicFilters[${key}]`] = value
           }
@@ -160,7 +166,11 @@ export const useCatalogStore = defineStore('catalog', {
       if (sortBy) params.sortBy = sortBy
       if (sortOrder) params.sortOrder = sortOrder
 
-      params.offset = filters.offset || 0
+      // params.offset = filters.offset || 0
+
+      if (filters.offset) {
+        params.offset = filters.offset
+      }
       params.limit = filters.limit || 15
 
       try {
@@ -199,14 +209,13 @@ export const useCatalogStore = defineStore('catalog', {
     },
     getCategories: (state) => state.categories,
     currentMaxPrice: (state) => state.maxPrice,
-    getNewProducts: (state) => state.newProducts,
-    // isNewProductsLoading: (state) => state.isNewProductsLoading,
+    getSectionProducts: (state) => (type) => {
+      if (type === 'new') return state.newProducts
+      if (type === 'isBestseller') return state.bestProducts
+      return state.products
+    },
     getProductsByCategory: (state) => (category) => {
       return state.products.filter((product) => product.categoryId === category)
-    },
-    sectionProducts: (state) => (filterType) => {
-      if (filterType === 'new') return state.newProducts
-      return state.products.filter((p) => p[filterType])
     },
     isSectionLoading: (state) => (filterType) => {
       if (filterType === 'new') return state.isNewProductsLoading

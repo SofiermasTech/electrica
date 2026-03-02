@@ -61,7 +61,7 @@ async function initializeApp() {
     await authStore.initializeAuth()
 
     const catalogStore = useCatalogStore()
-    await catalogStore.loadProducts()
+    // await catalogStore.loadProducts()
     await catalogStore.loadCategories()
 
     const favoritesStore = useFavoritesStore()

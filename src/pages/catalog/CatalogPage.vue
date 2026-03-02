@@ -56,14 +56,6 @@ const products = computed(() => {
   return catalogStore.getProducts
 })
 
-// watch(
-//   viewMode,
-//   (newValue) => {
-//     localStorage.setItem('viewMode', newValue)
-//   },
-//   { immediate: true },
-// )
-
 watch(
   () => props.category,
   async (newSlug, oldSlug) => {
@@ -73,11 +65,6 @@ watch(
 
     const category = categories.value.find((c) => c.slug === newSlug)
     if (!category) return
-
-    // ждём ответ сервера
-    const total = await catalogStore.getCategoryTotal(category.id)
-    totalItemsValue.value = total
-    // console.log('Total items:', total)
   },
   { immediate: true },
 )

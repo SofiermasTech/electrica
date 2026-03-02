@@ -55,15 +55,10 @@ const isLoading = computed(() => {
   return catalogStore.isSectionLoading(filterType)
 })
 
-const filteredProducts = computed(() => {
-  if (filterType === 'new') {
-    return catalogStore.sectionProducts('new')
-  } else {
-    return catalogStore.sectionProducts(filterType)
-  }
-})
+const filteredProducts = computed(() => catalogStore.getSectionProducts(filterType))
 
 const hasProducts = computed(() => {
+  // console.log(filteredProducts.value)
   return filteredProducts.value.length > 0
 })
 
@@ -100,6 +95,14 @@ function updateWindowWidth() {
 }
 
 onMounted(() => {
+  if (filterType === 'new' && !catalogStore.newProducts.length) {
+    catalogStore.loadNewProducts()
+  } else if (filterType === 'isBestseller' && !catalogStore.bestProducts.length) {
+    catalogStore.loadBestProducts()
+  } else {
+    catalogStore.loadProducts()
+  }
+
   window.addEventListener('resize', updateWindowWidth)
   updateWindowWidth()
 })
@@ -108,7 +111,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updateWindowWidth)
 })
 
-catalogStore.loadSectionProducts(filterType)
+// catalogStore.loadSectionProducts(filterType)
 </script>
 
 <template>

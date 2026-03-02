@@ -1,3 +1,179 @@
+<script setup>
+import { useCatalogStore } from '@/shared/stores/catalog.js'
+import { computed, onMounted, ref, watch } from 'vue'
+
+defineOptions({ name: 'CatalogFilters' })
+
+const props = defineProps({
+  category: { type: String, default: null },
+  products: { type: Array, default: () => [] },
+  isLoading: { type: Boolean, default: false },
+  resetKey: { type: String, default: null },
+})
+
+const emit = defineEmits(['apply-filters', 'close'])
+const catalogStore = useCatalogStore()
+
+const filterStates = ref({
+  brand: true,
+  price: true,
+})
+const selectedBrands = ref([])
+const selectedAttributes = ref({})
+const priceFrom = ref(null)
+const priceTo = ref(null)
+
+const availableBrands = computed(() => {
+  const brands = [...new Set(props.products.map((product) => product.brand))]
+  return brands.filter((brand) => brand && brand.trim() !== '')
+})
+
+const availableAttributes = computed(() => {
+  const categories = catalogStore.getCategories
+
+  if (!props.category) return
+
+  const currentCat = categories.find((c) => c.slug === props.category)
+  console.log(currentCat.attributes)
+  return currentCat.attributes
+})
+
+const availableAttributesValue = computed(() => {
+  const result = {}
+  // console.log(result)
+
+  availableAttributes.value.forEach((attr) => {
+    result[attr.code] = {
+      name: attr.name,
+      values: new Set(),
+    }
+  })
+  // console.log(result)
+
+  props.products.forEach((product) => {
+    // console.log(props.products)
+    product.attributes.forEach((pAttr) => {
+      const categoryAttr = availableAttributes.value.find((a) => a.name === pAttr.name)
+      // console.log(categoryAttr)
+      if (categoryAttr && pAttr.value !== null && pAttr.value !== undefined && pAttr.value !== '') {
+        if (typeof pAttr.value === 'boolean') {
+          result[categoryAttr.code].values.add(pAttr.value ? 'да' : 'нет')
+        } else {
+          result[categoryAttr.code].values.add(pAttr.value)
+        }
+      }
+    })
+  })
+
+  Object.keys(result).forEach((code) => {
+    result[code].values = Array.from(result[code].values)
+  })
+  return result
+})
+
+const maxPrice = computed(() => catalogStore.currentMaxPrice)
+
+watch(
+  availableAttributes,
+  (newAttrs) => {
+    if (newAttrs && newAttrs.length > 0) {
+      initDynamicFilters()
+    }
+  },
+  { immediate: true },
+)
+watch(
+  () => props.resetKey,
+  () => {
+    resetFilters()
+  },
+)
+
+function initDynamicFilters() {
+  if (!availableAttributes.value) return
+
+  availableAttributes.value.forEach((attr) => {
+    if (!selectedAttributes.value[attr.code]) {
+      selectedAttributes.value[attr.code] = []
+      // console.log(this.selectedAttributes)
+    }
+  })
+}
+
+function toggleFilter(filterId) {
+  filterStates.value[filterId] = !filterStates.value[filterId]
+}
+
+async function applyFilters() {
+  let fromValue = priceFrom.value !== null ? Number(priceFrom.value) : null
+  let toValue = priceTo.value !== null ? Number(priceTo.value) : null
+
+  let finalFrom = fromValue
+  let finalTo = toValue
+
+  if (finalFrom !== null && finalTo !== null && finalFrom > finalTo) {
+    ;[finalFrom, finalTo] = [finalTo, finalFrom]
+  }
+
+  const filters = {
+    brands: [...selectedBrands.value],
+    priceFrom: finalFrom,
+    priceTo: finalTo,
+    dynamicFilters: {},
+  }
+
+  if (availableAttributes.value) {
+    availableAttributes.value.forEach((attr) => {
+      const selectedValues = selectedAttributes.value[attr.code] || []
+      console.log(selectedValues)
+      if (selectedValues.length > 0) {
+        if (attr.dataType === 'number') {
+          const numericValues = selectedValues.map((v) => parseInt(v))
+          console.log(numericValues)
+          const min = Math.min(...numericValues)
+          const max = Math.max(...numericValues)
+          filters.dynamicFilters[`${attr.code}_min`] = min
+          filters.dynamicFilters[`${attr.code}_max`] = max
+        } else {
+          filters.dynamicFilters[attr.code] = selectedValues
+        }
+      }
+    })
+  }
+
+  emit('apply-filters', filters)
+  closePopup()
+}
+
+function resetFilters() {
+  selectedBrands.value = []
+
+  if (availableAttributes.value) {
+    availableAttributes.value.forEach((attr) => {
+      selectedAttributes.value[attr.code] = []
+    })
+  }
+
+  priceFrom.value = null
+  priceTo.value = null
+  emit('apply-filters', {
+    brands: [],
+    priceFrom: null,
+    priceTo: null,
+    dynamicFilters: {},
+  })
+  // this.catalogStore.loadProducts()
+}
+
+function closePopup() {
+  emit('close')
+}
+
+onMounted(() => {
+  initDynamicFilters()
+})
+</script>
+
 <template>
   <div class="aside-filters">
     <div class="aside-filters__wrapper">
@@ -44,7 +220,7 @@
         :key="index"
       >
         <div class="aside-filters__item-heading" @click="toggleFilter(attr.code)">
-          <h3 class="aside-filters__item-title">{{ attr.name }}</h3>
+          <h3 class="aside-filters__item-title">{{ attr.name }} <span v-if="attr?.unit">({{ attr?.unit }})</span></h3>
           <span
             class="aside-filters__item-arrow select-arrow"
             :class="{ 'arrow-open': filterStates[attr.code] }"
@@ -139,199 +315,6 @@
     </div>
   </div>
 </template>
-
-<script>
-import { useCatalogStore } from '@/shared/stores/catalog.js'
-import { usePopupStore } from '@/shared/stores/popup.js'
-
-export default {
-  name: 'CatalogFilters',
-  props: {
-    category: { type: String, default: null },
-    // subcategory: { type: String, default: null },
-    products: { type: Array, default: () => [] },
-    isLoading: { type: Boolean, default: false },
-  },
-  emits: ['apply-filters', 'close'],
-  data() {
-    return {
-      catalogStore: useCatalogStore(),
-      popupStore: usePopupStore(),
-      filterStates: {
-        brand: true,
-        price: true,
-      },
-      selectedBrands: [],
-      selectedAttributes: {},
-      selectedSubcategories: [],
-      priceFrom: 0,
-      priceTo: null,
-    }
-  },
-  computed: {
-    availableBrands() {
-      // console.log(this.category)
-      const brands = [...new Set(this.products.map((product) => product.brand))]
-      return brands.filter((brand) => brand && brand.trim() !== '')
-    },
-    availableAttributes() {
-      const categories = this.catalogStore.getCategories
-      if (!this.category) return
-      const currentCat = categories.find((c) => c.slug === this.category)
-      // console.log(currentCat.attributes)
-      return currentCat.attributes
-    },
-    availableAttributesValue() {
-      const result = {}
-
-      this.availableAttributes.forEach((attr) => {
-        result[attr.code] = {
-          name: attr.name,
-          values: new Set(),
-        }
-      })
-      // console.log(result)
-
-      this.products.forEach((product) => {
-        product.attributes.forEach((pAttr) => {
-          const categoryAttr = this.availableAttributes.find((a) => a.name === pAttr.name)
-          if (
-            categoryAttr &&
-            pAttr.value !== null &&
-            pAttr.value !== undefined &&
-            pAttr.value !== ''
-          ) {
-            if (typeof pAttr.value === 'boolean') {
-              // заменяем true/false на строки
-              result[categoryAttr.code].values.add(pAttr.value ? 'да' : 'нет')
-            } else {
-              result[categoryAttr.code].values.add(pAttr.value)
-            }
-          }
-        })
-      })
-      // console.log(result)
-      // Преобразуем Set → массив, чтобы удобно было рендерить в шаблоне
-      Object.keys(result).forEach((code) => {
-        result[code].values = Array.from(result[code].values)
-      })
-      // console.log(result)
-      return result
-    },
-    // maxPrice() {
-    //   const products =
-    //     this.products && this.products.length > 0 ? this.products : this.catalogStore.getProducts
-    //   if (!products || !Array.isArray(products) || products.length === 0) {
-    //     return null
-    //   }
-    //   const max = Math.max(...products.map((product) => product.price))
-    //   return isFinite(max) ? max : null
-    // },
-    maxPrice() {
-      return this.catalogStore.currentMaxPrice
-    },
-  },
-  watch: {
-    availableAttributes: {
-      handler(newAttrs) {
-        if (newAttrs && newAttrs.length > 0) {
-          this.initDynamicFilters()
-        }
-      },
-      immediate: true,
-    },
-    'catalogStore.resetFilters'() {
-      this.resetFilters()
-    },
-  },
-  methods: {
-    initDynamicFilters() {
-      if (!this.availableAttributes) return
-
-      this.availableAttributes.forEach((attr) => {
-        if (!this.selectedAttributes[attr.code]) {
-          this.selectedAttributes[attr.code] = []
-          // console.log(this.selectedAttributes)
-        }
-      })
-    },
-    toggleFilter(filterId) {
-      this.filterStates[filterId] = !this.filterStates[filterId]
-    },
-    async applyFilters() {
-      let priceFrom = this.priceFrom !== null ? Number(this.priceFrom) : null
-      let priceTo = this.priceTo !== null ? Number(this.priceTo) : null
-
-      if (priceFrom !== null && priceTo !== null && priceFrom > priceTo) {
-        ;[priceFrom, priceTo] = [priceTo, priceFrom]
-      }
-
-      const filters = {
-        brands: [...this.selectedBrands],
-        priceFrom: priceFrom,
-        priceTo: priceTo,
-        dynamicFilters: {},
-      }
-
-      if (this.availableAttributes) {
-        this.availableAttributes.forEach((attr) => {
-          const selectedValues = this.selectedAttributes[attr.code] || []
-          if (selectedValues.length > 0) {
-            if (attr.dataType === 'number') {
-              const min = Math.min(...selectedValues)
-              const max = Math.max(...selectedValues)
-              filters.dynamicFilters[`${attr.code}_min`] = min
-              filters.dynamicFilters[`${attr.code}_max`] = max
-            } else {
-              filters.dynamicFilters[attr.code] = selectedValues
-            }
-          }
-        })
-      }
-      // console.log(this.selectedAttributes)
-      // console.log('Applied Filters from CatalogFilters:', filters) // Отладка
-      this.$emit('apply-filters', filters)
-      this.closePopup()
-    },
-    resetFilters() {
-      this.selectedBrands = []
-
-      if (this.availableAttributes) {
-        this.availableAttributes.forEach((attr) => {
-          this.selectedAttributes[attr.code] = []
-        })
-      }
-
-      this.priceFrom = null
-      this.priceTo = null
-      this.$emit('apply-filters', {
-        brands: [],
-        priceFrom: 0,
-        priceTo: null,
-        dynamicFilters: {},
-      })
-      // this.catalogStore.loadProducts()
-    },
-    closePopup() {
-      this.$emit('close')
-    },
-  },
-  mounted() {
-    // Инициализируем выбранные значения динамических фильтров
-    this.initDynamicFilters()
-    // if (!this.availableAttributes) {
-    //   return
-    // } else {
-    //   this.availableAttributes.forEach((attr) => {
-    //     if (!this.selectedAttributes[attr.code]) {
-    //       this.selectedAttributes[attr.code] = []
-    //       // console.log(this.selectedAttributes)
-    //     }
-    //   })
-    // }
-  },
-}
-</script>
 
 <style lang="scss">
 @use '@/assets/styles/utils' as *;
@@ -501,11 +484,6 @@ export default {
     }
   }
 
-  &__price-coin {
-    // position: absolute;
-    // right: 0;
-  }
-
   &__btn-wrapper {
     width: 100%;
     display: flex;
@@ -517,10 +495,8 @@ export default {
   &__btn-submit {
     &.base-button {
       flex-grow: 1;
-      // padding: 14px;
       background-color: var(--black);
       border: 1px solid var(--black);
-      //  color: var(--white) !important;
     }
   }
 
@@ -534,9 +510,5 @@ export default {
     font-size: 12px;
     color: var(--black);
   }
-}
-.select-arrow {
-}
-.filter-input {
 }
 </style>

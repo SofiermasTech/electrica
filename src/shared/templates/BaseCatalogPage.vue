@@ -62,9 +62,16 @@ const appliedFilters = ref({})
 const viewMode = ref(getInitialViewMode())
 const windowWidth = ref(window.innerWidth)
 const isPopupVisible = ref(false)
-const perPage = ref(12)
-const offset = ref(0)
+const perPage = ref(15)
 const currentPage = ref(1)
+const offset = ref(0)
+
+const defaultFilters = {
+  brands: [],
+  dynamicFilters: {},
+  priceFrom: null,
+  priceTo: null,
+}
 
 const isLoading = computed(() => catalogStore.isLoading)
 const showPagination = computed(() => props.totalItems > perPage.value)
@@ -85,16 +92,15 @@ watch(
 
 watch(
   () => route.params.category,
-  (newCategory, oldCategory) => {
+  async (newCategory, oldCategory) => {
     if (newCategory !== oldCategory) {
       // console.log(to.params.category)
       // console.log(from.params.category)
-      appliedFilters.value = { brands: [], dynamicFilters: {}, priceFrom: 0, priceTo: null }
+      appliedFilters.value = { ...defaultFilters }
       sortType.value = 'bestsellers'
       currentPage.value = 1
 
-      catalogStore.toggleFiltersReset()
-      applyFiltersAndLoad()
+      await applyFiltersAndLoad()
     }
   },
 )
@@ -108,7 +114,7 @@ function handleSortChange(newSortType) {
 async function handleApplyFilters(filters) {
   appliedFilters.value = { ...filters }
   currentPage.value = 1
-  perPage.value = 12
+  perPage.value = 15
   await applyFiltersAndLoad()
 }
 
@@ -165,6 +171,11 @@ async function applyFiltersAndLoad(page = currentPage.value) {
 async function handlePageChange(page) {
   currentPage.value = page
   await applyFiltersAndLoad(page)
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth',
+  })
 }
 
 function handleToggleFavorite(product) {
@@ -200,9 +211,9 @@ onMounted(() => {
   window.addEventListener('resize', updateWindowWidth)
   updateWindowWidth()
 
-  if (!route.params.category) {
+  // if (!route.params.category) {
     applyFiltersAndLoad()
-  }
+  // }
 })
 
 onBeforeUnmount(() => {
@@ -250,6 +261,7 @@ onBeforeUnmount(() => {
         :products="products"
         :category="category"
         :is-loading="isLoading"
+        :reset-key="props.category"
       />
       <div class="catalog__sort">
         <div class="catalog__sort-wrapper" v-if="!isLoading">
