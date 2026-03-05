@@ -1,7 +1,7 @@
 <script setup>
 import LoaderApp from '@/widgets/loader-app/LoaderApp.vue'
 import { useAppStore } from '@/shared/stores/app.js'
-// import { useCatalogStore } from '@/shared/stores/catalog.js'
+import { useCatalogStore } from '@/shared/stores/catalog.js'
 import { useNewsStore } from '@/shared/stores/news.js'
 import { useAuthStore } from '@/shared/stores/auth.js'
 import HeaderApp from '@/widgets/header/HeaderBlock.vue'
@@ -13,7 +13,7 @@ import PopupManager from '@/shared/ui/PopupManager.vue'
 import { onMounted } from 'vue'
 
 const appStore = useAppStore()
-// const catalogStore = useCatalogStore()
+const catalogStore = useCatalogStore()
 const newsStore = useNewsStore()
 const authStore = useAuthStore()
 
@@ -22,8 +22,7 @@ async function initializeApp() {
 
   try {
     await Promise.all([
-      // catalogStore.loadCategories(),
-      // catalogStore.loadProducts(),
+      catalogStore.loadCategories(),
       authStore.initializeAuth(),
       newsStore.loadNews(),
     ])

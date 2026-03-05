@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
 import api from '@/api'
 import { useAuthStore } from './auth.js'
 import { useCartStore } from './cart.js'
-// import { usePopupStore } from '@/shared/stores/popup.js'
 
 export const useOrderStore = defineStore('order', {
   state: () => ({
@@ -19,7 +18,6 @@ export const useOrderStore = defineStore('order', {
 
   actions: {
     async createOrder(orderData) {
-      // const popupStore = usePopupStore()
 
       const cartStore = useCartStore()
       if (!cartStore.cartItems.length) {
@@ -42,7 +40,7 @@ export const useOrderStore = defineStore('order', {
         const response = await api.post('api/order', order)
         await cartStore.clearCart()
 
-     
+
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при создании заказа'

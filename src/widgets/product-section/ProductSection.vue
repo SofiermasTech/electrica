@@ -58,7 +58,6 @@ const isLoading = computed(() => {
 const filteredProducts = computed(() => catalogStore.getSectionProducts(filterType))
 
 const hasProducts = computed(() => {
-  // console.log(filteredProducts.value)
   return filteredProducts.value.length > 0
 })
 
@@ -111,7 +110,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updateWindowWidth)
 })
 
-// catalogStore.loadSectionProducts(filterType)
 </script>
 
 <template>

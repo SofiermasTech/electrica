@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useNewsStore } from '@/shared/stores/news.js'
-// import { usePromoStore } from '@/shared/stores/promo.js'
 import { useCatalogStore } from '@/shared/stores/catalog.js'
 import HomePage from '@/pages/home/HomePage.vue'
 import CatalogPage from '@/pages/catalog/CatalogPage.vue'
@@ -17,15 +16,11 @@ import SearchPage from '@/pages/search/SearchPage.vue'
 import ContactsPage from '@/pages/contacts/ContactsPage.vue'
 import NewsPage from '@/pages/news/NewsPage.vue'
 import NewsItemPage from '@/pages/news/NewsItemPage.vue'
-// import PromoPage from '@/pages/promo/PromoPage.vue'
-// import PromoItemPage from '@/pages/promo/PromoItemPage.vue'
 import ConfirmationPage from '@/pages/confirmation/ConfirmationPage.vue'
 import ResetPasswordPage from '@/pages/reset-password/ResetPasswordPage.vue'
 import ErrorPage from '@/pages/error/ErrorPage.vue'
 import PrivacyPage from '@/pages/privacy/PrivacyPage.vue'
 import PrivacyCookiesPage from '@/pages/privacy/PrivacyCookiesPage.vue'
-// import { toSlug } from '@/shared/config/categoryNames.js'
-// import { categoryNames } from '@/shared/config/categoryNames.js'
 
 const routes = [
   {
@@ -200,9 +195,5 @@ const router = createRouter({
   },
 })
 
-// router.beforeEach((to, from, next) => {
-//   console.log('ROUTE:', from.fullPath, '→', to.fullPath)
-//   next()
-// })
 
 export default router

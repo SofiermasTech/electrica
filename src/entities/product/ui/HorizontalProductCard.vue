@@ -25,7 +25,6 @@ const props = defineProps({
   },
 })
 
-console.log(props.product)
 const emit = defineEmits(['add-to-cart', 'go-to-product'])
 
 const formattedPrice = computed(() => props.product.price.toLocaleString('ru-RU'))

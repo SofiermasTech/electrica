@@ -211,9 +211,7 @@ onMounted(() => {
   window.addEventListener('resize', updateWindowWidth)
   updateWindowWidth()
 
-  // if (!route.params.category) {
-    applyFiltersAndLoad()
-  // }
+  applyFiltersAndLoad()
 })
 
 onBeforeUnmount(() => {
@@ -278,7 +276,6 @@ onBeforeUnmount(() => {
       <div
         class="catalog__cards"
         :class="{ horizontal: viewMode === 'horizontal', vertical: viewMode === 'vertical' }"
-        v-if="products.length > 0"
       >
         <ProductCard
           v-show="!isLoading"
@@ -298,7 +295,9 @@ onBeforeUnmount(() => {
           :height="'200px'"
           :class="{ horizontal: viewMode === 'horizontal', vertical: viewMode === 'vertical' }"
         />
-        <p v-if="products.length === 0">Нет результатов по запросу</p>
+        <p v-if="!isLoading && products.length === 0" class="catalog__cards-empty">
+          Нет результатов по запросу
+        </p>
       </div>
       <BasePagination
         v-if="showPagination"
@@ -327,10 +326,6 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: clamp(16px, 2.5vw, 50px);
-
-  // &__intro {
-  //   grid-area: intro;
-  // }
 
   &__categories {
     margin-top: 20px;
@@ -361,10 +356,12 @@ onBeforeUnmount(() => {
 
   &__categories-list {
     display: flex;
+    flex-wrap: wrap;
     gap: clamp(8px, 0.6vw, 16px);
     align-items: center;
 
-    @include tablet-bottom {
+    @include tablet {
+      flex-wrap: nowrap;
       flex-shrink: 0;
     }
   }
@@ -449,7 +446,6 @@ onBeforeUnmount(() => {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: clamp(160px, 18vw, 290px);
-    // grid-auto-rows: clamp(160px, 18vw, 290px);
     gap: 8px;
 
     &.vertical {
@@ -484,6 +480,10 @@ onBeforeUnmount(() => {
     &.horizontal {
       grid-template-columns: 1fr;
     }
+  }
+
+  &__cards-empty {
+    margin-top: 24px;
   }
 
   .v-skeleton-loader .v-skeleton-loader__image,

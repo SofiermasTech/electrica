@@ -1,10 +1,8 @@
 <script setup>
 import { useCartStore } from '@/shared/stores/cart.js'
-import { useCatalogStore } from '@/shared/stores/catalog.js'
-// import { useAuthStore } from '@/shared/stores/auth.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
 import CardPopup from '@/entities/cart/CardPopup.vue'
-import { computed, watch } from 'vue'
+import { useCartDetails } from '@/shared/composables/useCartDetails.js'
 
 defineOptions({ name: 'CartPopup' })
 
@@ -16,37 +14,8 @@ defineProps({
 })
 
 const cartStore = useCartStore()
-// const authStore = useAuthStore()
-const catalogStore = useCatalogStore()
 const popupStore = usePopupStore()
-
-const cartItemsWithDetails = computed(() => {
-  console.log(cartStore.cartItems)
-  return cartStore.cartItems.map((item) => ({
-    id: item.id,
-    quantity: item.quantity,
-    product: catalogStore.getProductById(item.id) || {},
-  }))
-})
-
-const totalPrice = computed(() => {
-  console.log(cartItemsWithDetails.value)
-  return cartItemsWithDetails.value.reduce((total, item) => {
-    // console.log(item.product.price)
-    // console.log(total)
-    // console.log(item.quantity)
-    return total + (item.product.price || 0) * item.quantity
-  }, 0)
-})
-
-watch(cartItemsWithDetails, (newValue) => {
-  if (newValue.length === 0) {
-    // this.closePopup()
-    if (popupStore.activePopup === 'CartPopup') {
-      popupStore.hidePopup()
-    }
-  }
-})
+const { cartItemsDetailed, totalPrice } = useCartDetails()
 
 function closePopup() {
   popupStore.hidePopup()
@@ -72,7 +41,6 @@ async function removeItem(productId) {
 <template>
   <transition name="cart" :duration="{ enter: 700, leave: 300 }">
     <section class="cart-popup" v-if="isOpen">
-      <!-- <div class="cart-popup__overlay" @click="closePopup"> -->
       <div class="cart-popup__body" @click.stop>
         <div class="cart-popup__header">
           <p class="cart-popup__title">Товары в корзине</p>
@@ -82,7 +50,7 @@ async function removeItem(productId) {
         </div>
         <div class="cart-popup__content">
           <CardPopup
-            v-for="item in cartItemsWithDetails"
+            v-for="item in cartItemsDetailed"
             :key="item.id"
             :item="item"
             @remove="removeItem"
@@ -100,7 +68,6 @@ async function removeItem(productId) {
           </RouterLink>
         </div>
       </div>
-      <!-- </div> -->
     </section>
   </transition>
 </template>

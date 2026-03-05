@@ -53,18 +53,16 @@ export const useAuthStore = defineStore('authStore', {
           phone: response.data.phone,
         }
         // console.log('[authStore] User updated:', this.user)
-        localStorage.setItem('authUser', JSON.stringify(this.user))
+        // localStorage.setItem('authUser', JSON.stringify(this.user))
         const orderStore = useOrderStore()
         const cartStore = useCartStore()
         const favoritesStore = useFavoritesStore()
         cartStore.setNewUser(false)
 
-        await Promise.all([
-          cartStore.loadCart(),
-          cartStore.mergeAnonymousCart(),
-          orderStore.fetchOrders(),
-          favoritesStore.fetchFavorites(),
-        ])
+        await cartStore.loadCart()
+        await cartStore.mergeAnonymousCart()
+
+        await Promise.all([orderStore.fetchOrders(), favoritesStore.fetchFavorites()])
       } catch (error) {
         console.error('Ошибка загрузки пользователя:', error)
         throw error
@@ -108,11 +106,10 @@ export const useAuthStore = defineStore('authStore', {
         console.log('[authStore] Login response:', response.ok)
         this.token = response.data.token
         this.refreshTokenValue = response.data.refresh_token
-        this.saveTokenToStorage()
-
-        await this.fetchUser()
-        // console.log('[authStore] User set:', this.user)
         this.isAuthenticated = true
+
+        this.saveTokenToStorage()
+        await this.fetchUser()
 
         return { success: true }
       } catch (error) {
@@ -240,7 +237,7 @@ export const useAuthStore = defineStore('authStore', {
       try {
         const response = await api.patch('api/client', data)
         this.user = { ...this.user, ...response.data }
-        localStorage.setItem('authUser', JSON.stringify(this.user))
+        // localStorage.setItem('authUser', JSON.stringify(this.user))
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при обновлении данных'
@@ -267,7 +264,7 @@ export const useAuthStore = defineStore('authStore', {
     },
     saveTokenToStorage() {
       localStorage.setItem('authToken', this.token)
-      localStorage.setItem('refreshToken', this.refreshToken)
+      localStorage.setItem('refreshToken', this.refreshTokenValue)
     },
     clearTokenStorage() {
       localStorage.removeItem('authToken')

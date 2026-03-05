@@ -23,24 +23,34 @@ const selectedAttributes = ref({})
 const priceFrom = ref(null)
 const priceTo = ref(null)
 
+function sortAttributeValues(values) {
+  const valuesArray = [...values]
+
+  const isNumeric = valuesArray.every((v) => !isNaN(v))
+
+  if (isNumeric) {
+    return valuesArray.sort((a, b) => Number(a) - Number(b))
+  }
+
+  return valuesArray.sort((a, b) => String(a).localeCompare(String(b), 'ru'))
+}
+
 const availableBrands = computed(() => {
   const brands = [...new Set(props.products.map((product) => product.brand))]
   return brands.filter((brand) => brand && brand.trim() !== '')
 })
 
 const availableAttributes = computed(() => {
-  const categories = catalogStore.getCategories
-
   if (!props.category) return
 
+  const categories = catalogStore.getCategories
   const currentCat = categories.find((c) => c.slug === props.category)
-  console.log(currentCat.attributes)
+
   return currentCat.attributes
 })
 
 const availableAttributesValue = computed(() => {
   const result = {}
-  // console.log(result)
 
   availableAttributes.value.forEach((attr) => {
     result[attr.code] = {
@@ -48,13 +58,11 @@ const availableAttributesValue = computed(() => {
       values: new Set(),
     }
   })
-  // console.log(result)
 
   props.products.forEach((product) => {
-    // console.log(props.products)
     product.attributes.forEach((pAttr) => {
       const categoryAttr = availableAttributes.value.find((a) => a.name === pAttr.name)
-      // console.log(categoryAttr)
+
       if (categoryAttr && pAttr.value !== null && pAttr.value !== undefined && pAttr.value !== '') {
         if (typeof pAttr.value === 'boolean') {
           result[categoryAttr.code].values.add(pAttr.value ? 'да' : 'нет')
@@ -66,8 +74,9 @@ const availableAttributesValue = computed(() => {
   })
 
   Object.keys(result).forEach((code) => {
-    result[code].values = Array.from(result[code].values)
+    result[code].values = sortAttributeValues(Array.from(result[code].values))
   })
+
   return result
 })
 
@@ -95,7 +104,6 @@ function initDynamicFilters() {
   availableAttributes.value.forEach((attr) => {
     if (!selectedAttributes.value[attr.code]) {
       selectedAttributes.value[attr.code] = []
-      // console.log(this.selectedAttributes)
     }
   })
 }
@@ -125,11 +133,11 @@ async function applyFilters() {
   if (availableAttributes.value) {
     availableAttributes.value.forEach((attr) => {
       const selectedValues = selectedAttributes.value[attr.code] || []
-      console.log(selectedValues)
+
       if (selectedValues.length > 0) {
         if (attr.dataType === 'number') {
-          const numericValues = selectedValues.map((v) => parseInt(v))
-          console.log(numericValues)
+          const numericValues = selectedValues.map((v) => parseFloat(v))
+
           const min = Math.min(...numericValues)
           const max = Math.max(...numericValues)
           filters.dynamicFilters[`${attr.code}_min`] = min
@@ -141,6 +149,10 @@ async function applyFilters() {
     })
   }
 
+  window.scrollTo({
+    top: 200,
+    behavior: 'smooth',
+  })
   emit('apply-filters', filters)
   closePopup()
 }
@@ -220,7 +232,9 @@ onMounted(() => {
         :key="index"
       >
         <div class="aside-filters__item-heading" @click="toggleFilter(attr.code)">
-          <h3 class="aside-filters__item-title">{{ attr.name }} <span v-if="attr?.unit">({{ attr?.unit }})</span></h3>
+          <h3 class="aside-filters__item-title">
+            {{ attr.name }} <span v-if="attr?.unit">({{ attr?.unit }})</span>
+          </h3>
           <span
             class="aside-filters__item-arrow select-arrow"
             :class="{ 'arrow-open': filterStates[attr.code] }"
@@ -230,7 +244,7 @@ onMounted(() => {
         </div>
         <div class="aside-filters__item-content" v-show="filterStates[attr.code]">
           <ul class="aside-filters__list">
-            <li v-for="val in availableAttributesValue[attr.code]?.values.sort()" :key="val">
+            <li v-for="val in availableAttributesValue[attr.code]?.values" :key="val">
               <label class="aside-filters__list-item-label">
                 <input
                   type="checkbox"
@@ -456,9 +470,10 @@ onMounted(() => {
     display: flex;
     align-items: center;
     gap: 2px;
-    padding: 12px 16px;
+    padding: 12px;
     border: 1px solid var(--blue-200);
     border-radius: 10px;
+    position: relative;
 
     @include laptop {
       padding-inline: 12px;
@@ -468,6 +483,10 @@ onMounted(() => {
       font-weight: 500;
       font-size: 16px;
       color: var(--blue-200);
+
+      @include laptop-bottom {
+        font-size: 14px;
+      }
     }
 
     input {
@@ -480,8 +499,19 @@ onMounted(() => {
         font-weight: 500;
         font-size: 16px;
         color: var(--blue-200);
+
+        @include laptop-bottom {
+          font-size: 14px;
+        }
       }
     }
+  }
+
+  &__price-coin {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: 8px;
   }
 
   &__btn-wrapper {

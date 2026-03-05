@@ -46,13 +46,15 @@ function validateField(fieldName) {
       break
     case 'email':
       if (!form.email.trim()) errors.email = 'Введите email'
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errors.email = ERRORS_TEXT.emailPattern
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
+        errors.email = ERRORS_TEXT.emailPattern
       break
     case 'phone':
       if (!form.phone.trim()) errors.phone = 'Введите номер телефона'
-      else if (!/^\+?\d{10,}$/.test(form.phone.replace(/\D/g, '')))
-        errors.phone = 'Номер телефона должен содержать минимум 10 цифр'
+      else if (form.phone.length >= 10 && form.phone.length <= 12)
+        errors.phone = ERRORS_TEXT.phoneLength
       break
+
     case 'inn':
       if (form.isLegal && !form.inn.trim()) errors.inn = 'Введите ИНН'
       else if (form.isLegal && !/^\+?\d{12,}$/.test(form.inn.replace(/\D/g, '')))
@@ -94,7 +96,7 @@ async function submitForm() {
       firstName: form.firstName,
       lastName: form.lastName,
       email: form.email,
-      phone: form.phone,
+      phone: form.phone.replace(/\D/g, ''),
       inn: form.isLegal ? form.inn : null,
       comments: form.comments || null,
       city: form.city,

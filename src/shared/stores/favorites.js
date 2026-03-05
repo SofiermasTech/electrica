@@ -20,12 +20,6 @@ export const useFavoritesStore = defineStore('favorites', {
   },
   actions: {
     async fetchFavorites() {
-      // const authStore = useAuthStore()
-      // if (!authStore.isLoggedIn) {
-      //   this.favorites = []
-      //   return
-      // }
-
       const token = localStorage.getItem('authToken')
       if (!token) {
         this.favorites = []

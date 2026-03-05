@@ -11,6 +11,7 @@ export const useCatalogStore = defineStore('catalog', {
     newProducts: [],
     bestProducts: [],
     isNewProductsLoading: false,
+    isBestProductsLoading: false,
     resetFilters: false,
     categoryTotals: 0,
   }),
@@ -18,10 +19,9 @@ export const useCatalogStore = defineStore('catalog', {
     async loadProducts() {
       this.isLoading = true
       try {
-        const response = await api.get('api/products', { params: { limit: 15 } })
-        // console.log(response)
+        const response = await api.get('api/products')
         this.products = response.data.products ? response.data.products : []
-        console.log(this.products)
+        // console.log(this.products)
       } catch (error) {
         console.error('Ошибка загрузки продуктов:', error)
       } finally {
@@ -43,6 +43,7 @@ export const useCatalogStore = defineStore('catalog', {
       }
     },
     async loadBestProducts() {
+      this.isBestProductsLoading = true
       try {
         const response = await api.get('api/products', {
           params: { isBestseller: true, limit: 16 },
@@ -51,6 +52,8 @@ export const useCatalogStore = defineStore('catalog', {
       } catch (error) {
         console.error('Error loading bestseller products:', error)
         this.bestProducts = []
+      } finally {
+        this.isBestProductsLoading = false
       }
     },
     async loadCategories() {
@@ -71,7 +74,6 @@ export const useCatalogStore = defineStore('catalog', {
                 }
               })
             : []
-        console.log(this.categories)
       } catch (error) {
         console.error('[CatalogStore] Ошибка загрузки категорий:', error)
       } finally {
@@ -128,9 +130,8 @@ export const useCatalogStore = defineStore('catalog', {
     async loadFilteredProducts({ sortBy, sortOrder, ...filters }) {
       this.isLoading = true
       const params = {}
-      console.log(params)
 
-      // categoryIds
+      // category
       if (filters.categoryIds?.length) {
         params['categoryIds[]'] = filters.categoryIds
       }
@@ -165,8 +166,6 @@ export const useCatalogStore = defineStore('catalog', {
 
       if (sortBy) params.sortBy = sortBy
       if (sortOrder) params.sortOrder = sortOrder
-
-      // params.offset = filters.offset || 0
 
       if (filters.offset) {
         params.offset = filters.offset
@@ -219,6 +218,7 @@ export const useCatalogStore = defineStore('catalog', {
     },
     isSectionLoading: (state) => (filterType) => {
       if (filterType === 'new') return state.isNewProductsLoading
+      if (filterType === 'isBestseller') return state.isNewProductsLoading
       return state.isLoading
     },
   },

@@ -1,10 +1,10 @@
 <script setup>
 import IntroPages from '@widgets/intro-pages/IntroPages.vue'
 import { useCartStore } from '@/shared/stores/cart.js'
-import { useCatalogStore } from '@/shared/stores/catalog.js'
 import CallbackSection from '@/widgets/callback-section/CallbackSection.vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useCartDetails } from '@/shared/composables/useCartDetails.js'
 
 defineOptions({ name: 'BaseCartPage' })
 
@@ -17,41 +17,23 @@ defineProps({
     type: String,
     required: true,
   },
-  // showSuccess: {
-  //   type: Boolean,
-  //   default: false,
-  // },
 })
 
 const cartStore = useCartStore()
-const catalogStore = useCatalogStore()
 const route = useRoute()
 const router = useRouter()
+const {  totalPrice } = useCartDetails()
 
 const cartItems = computed(() => cartStore.cartItems)
-
-const cartItemsWithDetails = computed(() => {
-  return cartStore.cartItems.map((item) => ({
-    id: item.id,
-    quantity: item.quantity,
-    product: catalogStore.getProductById(item.id) || {},
-  }))
-})
 
 const totalQuantity = computed(() => {
   return cartItems.value.reduce((total, item) => total + item.quantity, 0)
 })
 
-const totalSum = computed(() => {
-  return cartItemsWithDetails.value.reduce((total, item) => {
-    const price = item.product.price || 0
-    return total + price * item.quantity
-  }, 0)
-})
-
-const formattedTotalSum = computed(() => totalSum.value.toLocaleString('ru-RU'))
+const formattedTotalSum = computed(() => totalPrice.value.toLocaleString('ru-RU'))
 
 const isCartPage = computed(() => route.path.startsWith('/cart'))
+
 
 function declineItems(count) {
   if (count % 10 === 1 && count % 100 !== 11) return 'товар'
@@ -62,6 +44,7 @@ function declineItems(count) {
 function goToOrder() {
   router.push('/order')
 }
+
 </script>
 
 <template>
