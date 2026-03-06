@@ -14,13 +14,13 @@ defineProps({
     default: false,
   },
 })
-const emit = defineEmits(['submit-success'])
+// const emit = defineEmits(['submit-success'])
 const authStore = useAuthStore()
 const popupStore = usePopupStore()
 const isLoading = ref(false)
 
 const currentForm = ref('login')
-const baseForm = ref(null)
+// const baseForm = ref(null)
 const loginFields = [
   { name: 'email', type: 'email', placeholder: 'E-mail', required: true },
   { name: 'password', type: 'password', placeholder: 'Пароль', required: true },
@@ -139,20 +139,22 @@ async function handleSubmitSuccess(formData) {
   try {
     if (currentForm.value === 'login') {
       const res = await authStore.login(formData)
-
-      if (res.success) {
-        emit('submit-success')
+      console.log(res.success)
+      if (res.success === true) {
+        // emit('submit-success')
         closePopup()
-        console.log(res)
       }
+      console.trace('Закрытие попапа инициировано здесь: 1')
     } else {
-      await authStore.register(formData)
+      const res = await authStore.register(formData)
 
-      popupStore.showPopup('BaseSuccessPopup', {
-        isVisible: true,
-        title: POPUP_TEXTS.success.regTitle,
-        subtitle: POPUP_TEXTS.success.regSubtitle,
-      })
+      if (res.success === true) {
+        popupStore.showPopup('BaseSuccessPopup', {
+          isVisible: true,
+          title: POPUP_TEXTS.success.regTitle,
+          subtitle: POPUP_TEXTS.success.regSubtitle,
+        })
+      }
     }
   } catch (error) {
     console.error('Ошибка:', error)
@@ -164,10 +166,6 @@ async function handleSubmitSuccess(formData) {
 function toggleForm() {
   authStore.clearError()
   currentForm.value = currentForm.value === 'login' ? 'registration' : 'login'
-
-  // if (baseForm.value) {
-  //   baseForm.resetForm()
-  // }
 }
 
 function openChangePassPopup() {
@@ -199,12 +197,9 @@ function openChangePassPopup() {
     </template>
     <template #popup-content>
       <div v-if="authStore.getError" class="form-error-message">{{ authStore.getError }}</div>
-      <!-- <div v-if="isLoading" class="loading">Загрузка...</div> -->
       <BaseForm
         :fields="currentFields"
         :key="currentForm"
-        ref="baseForm"
-        @close="closePopup"
         @submit-success="handleSubmitSuccess"
         :is-loading="isLoading"
         :button-text="currentForm === 'login' ? 'Войти' : 'Отправить'"

@@ -2,26 +2,50 @@
 import ProductCard from '@/entities/product/ProductCard.vue'
 import { useFavoritesStore } from '@/shared/stores/favorites.js'
 import { useAuthStore } from '@/shared/stores/auth.js'
+import { useCatalogStore } from '@/shared/stores/catalog.js'
 import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
-import { computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 defineOptions({ name: 'FavoritesPage' })
 
 const favoritesStore = useFavoritesStore()
 const authStore = useAuthStore()
+const catalogStore = useCatalogStore()
 const router = useRouter()
+const favoriteProducts = ref([])
 
 const favorites = computed(() => favoritesStore.favorites)
+
+async function findInfoProduct() {
+  if (!favorites.value.length) {
+    favoriteProducts.value = []
+    return
+  }
+
+  const products = await Promise.all(
+    favorites.value.map((item) =>
+      catalogStore.fetchProductById(item.product_id)
+    )
+  )
+
+  favoriteProducts.value = products
+
+  console.log(favoriteProducts.value)
+}
 
 function handleToggleFavorite(product) {
   favoritesStore.isFavorite(product.id) ? 'добавлен в избранное' : 'удалён из избранного'
 }
 
+watch(favorites, findInfoProduct, { immediate: true })
+
 onMounted(() => {
   if (!authStore.isLoggedIn) {
     router.push({ name: 'HomePage' })
   }
+
+  findInfoProduct()
 })
 </script>
 
@@ -34,9 +58,9 @@ onMounted(() => {
     />
     <div v-else class="favorites-page__list">
       <ProductCard
-        v-for="product in favorites"
-        :key="product.product_id"
-        :product-id="product.product_id"
+        v-for="product in favoriteProducts"
+        :key="product.id"
+        :product-id="product.id"
         :product="product"
         @toggle-favorite="handleToggleFavorite"
       />

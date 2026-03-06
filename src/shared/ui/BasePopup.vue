@@ -1,6 +1,5 @@
 <script setup>
 import BaseButtonClosePopup from '@/shared/ui/BaseButtonClosePopup.vue'
-import { usePopupStore } from '@/shared/stores/popup.js'
 import { onBeforeUnmount, onMounted } from 'vue'
 
 defineOptions({ name: 'BasePopup' })
@@ -21,18 +20,24 @@ defineProps({
 })
 
 const emit = defineEmits(['close', 'submit-success'])
-const popupStore = usePopupStore()
 
 function closePopup() {
-  popupStore.hidePopup()
+  console.trace('Закрытие попапа инициировано здесь: 3')
+  emit('close')
 }
 function handleKeydown(event) {
   if (event.key === 'Escape') {
     closePopup()
   }
 }
-function handleSubmitSuccess() {
-  emit('submit-success')
+// function handleSubmitSuccess() {
+//   emit('submit-success')
+// }
+
+function handleOverlayClick(event) {
+  if (event.target === event.currentTarget) {
+    closePopup()
+  }
 }
 
 onMounted(() => {
@@ -46,17 +51,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div v-show="isVisible" class="base-popup" role="dialog" aria-modal="true">
-    <div class="base-popup__overlay" @click="closePopup">
+    <div class="base-popup__overlay" @click="handleOverlayClick">
       <div class="base-popup__body" @click.stop :class="customClass">
         <div class="base-popup__content">
           <BaseButtonClosePopup @click="closePopup" />
           <slot name="title"></slot>
           <slot name="subtitle"></slot>
-          <slot
-            name="popup-content"
-            @close-popup="closePopup"
-            @submit-success="handleSubmitSuccess"
-          ></slot>
+          <slot name="popup-content"></slot>
         </div>
       </div>
     </div>

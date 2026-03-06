@@ -24,12 +24,11 @@ export const useAuthStore = defineStore('authStore', {
     async initializeAuth() {
       const token = localStorage.getItem('authToken')
       const refreshToken = localStorage.getItem('refreshToken')
-      const user = localStorage.getItem('authUser')
-      if (token && user) {
+      
+      if (token) {
         try {
           this.token = token
           this.refreshTokenValue = refreshToken
-          this.user = JSON.parse(user)
           this.isAuthenticated = true
 
           await this.fetchUser()
@@ -42,9 +41,8 @@ export const useAuthStore = defineStore('authStore', {
 
     async fetchUser() {
       try {
-        // console.log('[authStore] Fetching user with token:', localStorage.getItem('authToken'))
         const response = await api.get('api/client')
-        // console.log('[authStore] Fetch user response:', response.data)
+
         this.user = {
           id: response.data.id || null,
           firstName: response.data.firstName,
@@ -52,8 +50,7 @@ export const useAuthStore = defineStore('authStore', {
           email: response.data.email,
           phone: response.data.phone,
         }
-        // console.log('[authStore] User updated:', this.user)
-        // localStorage.setItem('authUser', JSON.stringify(this.user))
+
         const orderStore = useOrderStore()
         const cartStore = useCartStore()
         const favoritesStore = useFavoritesStore()
@@ -62,7 +59,7 @@ export const useAuthStore = defineStore('authStore', {
         await cartStore.loadCart()
         await cartStore.mergeAnonymousCart()
 
-        await Promise.all([orderStore.fetchOrders(), favoritesStore.fetchFavorites()])
+        await Promise.all([favoritesStore.fetchFavorites(), orderStore.fetchOrders()])
       } catch (error) {
         console.error('Ошибка загрузки пользователя:', error)
         throw error
@@ -87,10 +84,15 @@ export const useAuthStore = defineStore('authStore', {
         const status = error.response?.status
         const serverMessage = error.response?.data?.message
 
-        const userMessage = DEFAULT_MESSAGES[status] || serverMessage || 'Ошибка при регистрации'
+        const userMessage = () => {
+          if (serverMessage === 'This email already exists') return 'Такой email уже используется'
+          return DEFAULT_MESSAGES[status] || serverMessage || 'Ошибка при регистрации'
+        }
 
-        this.error = userMessage
+        this.error = userMessage()
         console.error('Registration error:', { status, serverMessage, error })
+
+        return { success: false, message: userMessage }
       }
     },
 
@@ -171,9 +173,7 @@ export const useAuthStore = defineStore('authStore', {
         const response = await api.post('api/client/send-confirmation-link', {
           newEmail,
         })
-        // console.log('[authStore] sendConfirmationLink:', { newEmail })
-        // console.log('[authStore] sendConfirmationLink:', response)
-        // console.log('[authStore] sendConfirmationLink:', response.data)
+
         return response.data
       } catch (error) {
         this.error = error.response?.data?.message || 'Ошибка при отправке ссылки'
@@ -222,7 +222,6 @@ export const useAuthStore = defineStore('authStore', {
           uuid,
           password,
         })
-        // console.log('[authStore] Set new password response:', response.data)
 
         window.location.href = '/'
         return response.data

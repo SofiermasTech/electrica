@@ -33,9 +33,9 @@ watch(isPopupVisible, (newValue) => {
   }
 })
 
-function hidePopup() {
-  popupStore.hidePopup()
-}
+// function hidePopup() {
+//   popupStore.hidePopup()
+// }
 
 onBeforeUnmount(() => {
   if (isPopupVisible.value) {
@@ -49,8 +49,7 @@ onBeforeUnmount(() => {
     v-if="isPopupVisible"
     :is="popupComponents[currentPopupName]"
     v-bind="currentPopupProps"
-    @close="hidePopup"
-  />
+   />
 </template>
 
 <style scoped lang="scss"></style>
