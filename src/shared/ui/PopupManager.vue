@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
     v-if="isPopupVisible"
     :is="popupComponents[currentPopupName]"
     v-bind="currentPopupProps"
-   />
+  />
 </template>
 
 <style scoped lang="scss"></style>

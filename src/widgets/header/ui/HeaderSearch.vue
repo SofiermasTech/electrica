@@ -23,19 +23,18 @@ const filteredProducts = computed(() => {
 })
 
 watch(searchQuery, (newQuery) => {
-    if (newQuery.trim().length > 0) {
-      if (popupStore.currentPopupName !== 'search') {
-        popupStore.showPopup('search')
-      }
-      popupStore.showSecondaryPopup('search', {
-        searchQuery: newQuery,
-        filteredProducts: filteredProducts,
-      })
-    } else {
-      popupStore.hideSecondaryPopup()
+  if (newQuery.trim().length > 0) {
+    if (popupStore.currentPopupName !== 'search') {
+      popupStore.showPopup('search')
     }
-  },
-)
+    popupStore.showSecondaryPopup('search', {
+      searchQuery: newQuery,
+      filteredProducts: filteredProducts,
+    })
+  } else {
+    popupStore.hideSecondaryPopup()
+  }
+})
 
 function closeSearchPopup() {
   searchQuery.value = ''
@@ -79,10 +78,7 @@ onBeforeUnmount(() => {
   <div class="header-search">
     <BaseSearchField v-if="windowWidth > 1030" v-model="searchQuery" @search="handleSearch" />
 
-    <BaseButtonSearch
-      @click="openSearchField"
-      v-if="windowWidth > 720 && windowWidth < 1030"
-    />
+    <BaseButtonSearch @click="openSearchField" v-if="windowWidth > 720 && windowWidth < 1030" />
 
     <SearchPopup
       v-if="popupStore.currentPopupName === 'search' || popupStore.secondaryPopupName === 'search'"

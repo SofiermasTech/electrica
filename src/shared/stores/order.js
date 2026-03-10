@@ -10,14 +10,12 @@ export const useOrderStore = defineStore('order', {
     error: null,
   }),
   getters: {
-    getOrders: (state) => state.orders,
     hasOrders: (state) => state.orders.length > 0,
-    isOrdersLoading: (state) => state.isLoading,
-    getOrderError: (state) => state.error,
   },
 
   actions: {
     async createOrder(orderData) {
+      this.isLoading = true
 
       const cartStore = useCartStore()
       if (!cartStore.cartItems.length) {
@@ -26,7 +24,6 @@ export const useOrderStore = defineStore('order', {
       }
 
       try {
-        this.isLoading = true
         this.error = null
 
         const order = {
@@ -39,7 +36,6 @@ export const useOrderStore = defineStore('order', {
 
         const response = await api.post('api/order', order)
         await cartStore.clearCart()
-
 
         return response.data
       } catch (error) {

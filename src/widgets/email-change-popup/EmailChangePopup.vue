@@ -86,7 +86,6 @@ async function handleSubmitSuccess(formData) {
     //   console.log('[EmailChangePopup] Simulating email confirmation with uuid:', response.uuid)
     //   await authStore.confirmEmail(response.uuid, formData.email)
     // }
-
   } catch (error) {
     console.error('[EmailChangePopup] Error sending request:', error.response?.data || error)
     error.value = 'Ошибка при отправке запроса'

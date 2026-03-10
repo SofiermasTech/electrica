@@ -17,6 +17,7 @@ const cartStore = useCartStore()
 const popupStore = usePopupStore()
 const { cartItemsDetailed, totalPrice } = useCartDetails()
 
+// console.log(cartItemsDetailed.value)
 function closePopup() {
   popupStore.hidePopup()
 }

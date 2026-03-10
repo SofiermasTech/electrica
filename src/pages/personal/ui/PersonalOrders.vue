@@ -1,9 +1,11 @@
 <script setup>
 import BaseAccordion from '@/shared/ui/BaseAccordion.vue'
 import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
+import { formatDate, formatPrice, getTotalQuantity } from '@/shared/utils/formatters.js'
 import { useOrderStore } from '@/shared/stores/order.js'
 import { useAuthStore } from '@/shared/stores/auth.js'
-import { computed, onMounted } from 'vue'
+import { onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 
 defineOptions({ name: 'PersonalOrders' })
@@ -12,28 +14,7 @@ const authStore = useAuthStore()
 const orderStore = useOrderStore()
 const router = useRouter()
 
-const orders = computed(() => orderStore.getOrders)
-const hasOrders = computed(() => orderStore.hasOrders)
-
-// const isLoading = computed(() => useOrderStore().isOrdersLoading)
-// const error = computed(() => useOrderStore().getOrderError)
-
-function getTotalQuantity(items) {
-  return items.reduce((total, item) => total + item.quantity, 0)
-}
-
-function formatDate(date) {
-  return new Date(date).toLocaleDateString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  })
-}
-
-function formatPrice(items) {
-  const totalSum = items.reduce((sum, item) => sum + item.quantity * item.price, 0)
-  return `${totalSum.toLocaleString('ru-RU')} ₽`
-}
+const { orders, hasOrders, isLoading } = storeToRefs(orderStore)
 
 onMounted(async () => {
   if (!authStore.isLoggedIn) {
@@ -46,12 +27,13 @@ onMounted(async () => {
 
 <template>
   <section class="orders">
+    <div v-if="isLoading">Загрузка...</div>
     <BaseTitleEmptyPage
-      v-if="!hasOrders"
-      :title="'История заказов отсутствует'"
-      :subtitle="'Перейдите в каталог, чтобы добавить и заказать товары'"
+      v-else-if="!hasOrders"
+      title="История заказов отсутствует"
+      subtitle="Перейдите в каталог, чтобы добавить и заказать товары"
     />
-    <div v-if="hasOrders" class="orders__content">
+    <div v-else class="orders__content">
       <div class="orders__content-head">
         <p class="orders__head-title">Номер заказа/Название</p>
         <p class="orders__head-title">Артикул</p>

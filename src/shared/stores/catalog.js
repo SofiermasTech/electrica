@@ -186,12 +186,16 @@ export const useCatalogStore = defineStore('catalog', {
       this.resetFilters = !this.resetFilters
     },
     async fetchProductById(id) {
+      const cached = this.products.find((p) => p.id === id)
+      if (cached) return cached
+
       try {
         this.isLoading = true
 
         const response = await api.get(`api/products/${id}`)
         const product = response.data
         // console.log(product)
+        this.products.push(product)
         return product
       } catch (error) {
         console.error('Error loading product:', error)

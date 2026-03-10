@@ -24,9 +24,7 @@ async function findInfoProduct() {
   }
 
   const products = await Promise.all(
-    favorites.value.map((item) =>
-      catalogStore.fetchProductById(item.product_id)
-    )
+    favorites.value.map((item) => catalogStore.fetchProductById(item.product_id)),
   )
 
   favoriteProducts.value = products

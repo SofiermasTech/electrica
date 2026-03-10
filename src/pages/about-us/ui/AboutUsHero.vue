@@ -21,7 +21,6 @@
 import BreadcrumbsList from '@widgets/intro-pages/BreadcrumbsList.vue'
 
 defineOptions({ name: 'AboutUsHero' })
-
 </script>
 
 <style lang="scss" scoped>

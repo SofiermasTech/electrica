@@ -20,9 +20,9 @@ export const useCartStore = defineStore('cart', {
       this.isNewUser = isNew
     },
     async loadCart() {
-      const token = localStorage.getItem('authToken')
+      const authStore = useAuthStore()
 
-      if (token) {
+      if (authStore.isLoggedIn) {
         this.cartItems = []
         if (!this.isNewUser) {
           await this.fetchCart()
@@ -61,10 +61,8 @@ export const useCartStore = defineStore('cart', {
 
       try {
         const response = await api.get('api/cart')
-
-        this.cartItems = Array.isArray(response.data)
-          ? response.data.map((item) => ({ id: item.product_id, quantity: item.quantity }))
-          : []
+        // console.log(response)
+        this.cartItems = Array.isArray(response.data) ? response.data : []
       } catch (error) {
         console.error('Error fetching cart:', error)
         this.cartItems = []
@@ -126,11 +124,12 @@ export const useCartStore = defineStore('cart', {
       const authStore = useAuthStore()
       if (authStore.isLoggedIn) {
         try {
-          for (const item of this.cartItems) {
-            await api.delete('/api/cart', {
-              data: { productId: item.id, action: 'remove' },
-            })
-          }
+          await Promise.all(
+            this.cartItems.map((item) =>
+              api.delete('/api/cart', { data: { productId: item.id, action: 'remove' } }),
+            ),
+          )
+
           await this.fetchCart()
         } catch (error) {
           console.error('Error clearing cart:', error)
@@ -147,7 +146,7 @@ export const useCartStore = defineStore('cart', {
 
       if (!token || !this.anonymousCart.length) return
 
-      console.log('Merging anonymousCart:', this.anonymousCart)
+      // console.log('Merging anonymousCart:', this.anonymousCart)
 
       for (const item of this.anonymousCart) {
         for (let i = 0; i < item.quantity; i++) {
@@ -162,7 +161,7 @@ export const useCartStore = defineStore('cart', {
 
       await this.fetchCart()
 
-      console.log('mergeAnonymousCart completed:', this.cartItems)
+      // console.log('mergeAnonymousCart completed:', this.cartItems)
     },
   },
 })

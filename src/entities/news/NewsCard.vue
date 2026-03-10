@@ -37,7 +37,9 @@ function formatDate(date) {
     </div>
     <div class="news-card__bottom">
       <p class="news-card__bottom-date">{{ formatDate(props.news.createdAt) }}</p>
-      <RouterLink class="news-card__bottom-link" :to="`/news/${props.news.id}`">Читать статью</RouterLink>
+      <RouterLink class="news-card__bottom-link" :to="`/news/${props.news.id}`"
+        >Читать статью</RouterLink
+      >
     </div>
     <div class="news-card__img" v-if="isFirst">
       <img :src="imageUrl" alt="" loading="lazy" width="342" height="300" />

@@ -127,7 +127,6 @@ onBeforeUnmount(() => {
     maskInstance.value = null
   }
 })
-
 </script>
 
 <template>

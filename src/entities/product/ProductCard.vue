@@ -151,6 +151,17 @@ onBeforeUnmount(() => {
     }
   }
 
+  &__image-wrapper-mob {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+  }
+
+  &__image-item-mob {
+    flex-grow: 1;
+  }
+
   &__img {
     max-height: clamp(194px, 15vw, 280px);
     height: 100%;

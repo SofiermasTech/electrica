@@ -22,7 +22,7 @@ defineProps({
 const emit = defineEmits(['close', 'submit-success'])
 
 function closePopup() {
-  console.trace('Закрытие попапа инициировано здесь: 3')
+  // console.trace('Закрытие попапа инициировано здесь: 3')
   emit('close')
 }
 function handleKeydown(event) {

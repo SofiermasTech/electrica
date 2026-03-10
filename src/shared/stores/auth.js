@@ -24,7 +24,7 @@ export const useAuthStore = defineStore('authStore', {
     async initializeAuth() {
       const token = localStorage.getItem('authToken')
       const refreshToken = localStorage.getItem('refreshToken')
-      
+
       if (token) {
         try {
           this.token = token

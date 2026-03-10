@@ -52,7 +52,12 @@ function onHeroNavigationUpdate({ isBeginning, isEnd }) {
         <SliderArrow :swiper="heroSwiper" :is-beginning="heroIsBeginning" :is-end="heroIsEnd" />
       </div>
       <BannerHero />
-      <RouterLink v-for="block in blocks" :key="block.name" :to="block.link" :class="`hero__block hero__block--${block.name}`">
+      <RouterLink
+        v-for="block in blocks"
+        :key="block.name"
+        :to="block.link"
+        :class="`hero__block hero__block--${block.name}`"
+      >
         <div class="hero__block-content">
           <h2 class="hero__block-title">{{ block.title }}</h2>
           <div class="hero__block-bottom">
@@ -65,7 +70,7 @@ function onHeroNavigationUpdate({ isBeginning, isEnd }) {
           </div>
         </div>
         <div class="hero__block-bottom-img">
-          <img :src="block.img" alt="" :width="block.width" :height="block.height" loading="lazy"/>
+          <img :src="block.img" alt="" :width="block.width" :height="block.height" loading="lazy" />
         </div>
       </RouterLink>
     </div>

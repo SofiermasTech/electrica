@@ -44,7 +44,6 @@ async function loadProductById(productId) {
     try {
       isLoadingProduct.value = true
       product = await catalogStore.fetchProductById(productId)
-
     } catch (err) {
       console.error('Не удалось загрузить продукт:', err)
       product = null

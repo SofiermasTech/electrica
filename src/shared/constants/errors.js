@@ -18,5 +18,5 @@ export const ERRORS_TEXT = {
   linkInvalid: 'Срок действия ссылки истек или она больше недействительна',
   resetPassEmpty: 'Введите пароль',
   repeatPass: 'Повторите пароль',
-  dataSaveError: 'Ошибка при сохранении данных'
+  dataSaveError: 'Ошибка при сохранении данных',
 }
