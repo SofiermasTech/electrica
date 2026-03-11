@@ -112,7 +112,7 @@ export const useAuthStore = defineStore('authStore', {
         this.isAuthenticated = true
 
         this.saveTokenToStorage()
-        await this.fetchUser()
+        await this.initializeUserSession()
 
         return { success: true }
       } catch (error) {
@@ -188,7 +188,7 @@ export const useAuthStore = defineStore('authStore', {
           uuid,
         })
         console.log('[authStore] Email confirmed:', response.data)
-        await this.fetchUser()
+        await this.initializeUserSession()
         // console.log('[authStore] Email confirmation response:', response.data)
         return response.data
       } catch (error) {
