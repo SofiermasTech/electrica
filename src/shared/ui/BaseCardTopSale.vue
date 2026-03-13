@@ -70,7 +70,7 @@ watch(
       product.value = null
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const imageUrl = computed(() => {

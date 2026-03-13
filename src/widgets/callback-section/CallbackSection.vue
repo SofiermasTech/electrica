@@ -1,7 +1,7 @@
 <script setup>
 import api from '@/api'
 import { POPUP_TEXTS } from '@/shared/constants/popupTexts.js'
-import { ERRORS_TEXT } from '@/shared/constants/errors.js'
+import { rules } from '@/shared/utils/validationRules.js'
 import { ref } from 'vue'
 
 defineOptions({
@@ -16,43 +16,21 @@ const formFields = [
     type: 'text',
     placeholder: 'Имя',
     required: true,
-    rules: [
-      {
-        validator: (value) => value.length >= 2,
-        message: ERRORS_TEXT.nameLength,
-      },
-      {
-        validator: (value) => /^[a-zA-Zа-яА-Я]+$/.test(value),
-        message: ERRORS_TEXT.onlyCharacter,
-      },
-    ],
+    rules: rules.name,
   },
   {
     name: 'email',
     type: 'email',
     placeholder: 'E-mail',
     required: true,
-    rules: [
-      {
-        validator: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
-        message: ERRORS_TEXT.emailPattern,
-      },
-    ],
+    rules: rules.email
   },
   {
     name: 'phone',
     type: 'tel',
     placeholder: 'Телефон',
     required: true,
-    rules: [
-      {
-        validator: (v) => {
-          const clean = v.replace(/\D/g, '')
-          return clean.length >= 11 && clean.length <= 12
-        },
-        message: ERRORS_TEXT.phoneLength,
-      },
-    ],
+    rules: rules.phone,
   },
   {
     name: 'checkbox',
@@ -109,7 +87,7 @@ async function handleSubmit(formData) {
           <BaseForm :fields="formFields" @submit-success="handleSubmit" :is-loading="isLoading" />
         </div>
         <div class="callback-page__img">
-          <img src="@/assets/images/callback-section-1.png" alt="" loading="lazy" />
+          <img src="@/assets/images/callback-section-m.png" alt="" loading="lazy" width="825" height="537"/>
         </div>
       </div>
     </div>
@@ -217,12 +195,6 @@ async function handleSubmit(formData) {
     justify-content: center;
     align-items: center;
     gap: 12px;
-  }
-
-  &__icon {
-  }
-
-  &__text {
   }
 
   &__title {

@@ -76,8 +76,7 @@ function toggleSearchField() {
         <BaseButtonSearch
           @click="toggleSearchField"
           :isOpen="
-            popupStore.currentPopupName === 'searchMob' ||
-            popupStore.currentPopupName === 'search'
+            popupStore.currentPopupName === 'searchMob' || popupStore.currentPopupName === 'search'
           "
           :isActive="isPageForSearchBtn"
         />

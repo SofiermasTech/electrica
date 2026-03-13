@@ -50,16 +50,27 @@ const formattedPrice = computed(() => props.product.price.toLocaleString('ru-RU'
       </div>
       <ul class="product-card__list">
         <li class="product-card__list-item">
-          <p>Тип товара: <span>{{ props.product.series }}</span></p>
+          <p>
+            Тип товара: <span>{{ props.product.series }}</span>
+          </p>
         </li>
         <li class="product-card__list-item">
-          <p>{{ props.product.attributes[0].name + ':' || ''}} <span>{{ props.product.attributes[0].value || ''}}</span></p>
+          <p>
+            {{ props.product.attributes[0].name + ':' || '' }}
+            <span>{{ props.product.attributes[0].value || '' }}</span>
+          </p>
         </li>
         <li class="product-card__list-item">
-          <p>{{ props.product.attributes[1].name + ':' || ''}} <span>{{ props.product.attributes[1].value || ''}}</span></p>
+          <p>
+            {{ props.product.attributes[1].name + ':' || '' }}
+            <span>{{ props.product.attributes[1].value || '' }}</span>
+          </p>
         </li>
         <li class="product-card__list-item">
-          <p>{{ props.product.attributes[2].name + ':' || ''}} <span>{{ props.product.attributes[2].value || ''}}</span></p>
+          <p>
+            {{ props.product.attributes[2].name + ':' || '' }}
+            <span>{{ props.product.attributes[2].value || '' }}</span>
+          </p>
         </li>
       </ul>
     </div>

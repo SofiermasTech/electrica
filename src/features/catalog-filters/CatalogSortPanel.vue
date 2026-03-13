@@ -23,8 +23,6 @@ const sortOptions = [
 async function setSort(sortType) {
   emit('update:sortType', sortType)
 
-  console.log(sortType)
-
   if (windowWidth.value < 600) {
     isListOpen.value = false
   }

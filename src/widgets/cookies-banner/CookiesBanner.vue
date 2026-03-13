@@ -9,12 +9,12 @@ const storageKey = 'cookiesConsent'
 function acceptCookies() {
   localStorage.setItem(storageKey, 'accepted')
   isVisible.value = false
-  console.log('[CookiesBanner] Cookies accepted')
+  // console.log('[CookiesBanner] Cookies accepted')
 }
 function declineCookies() {
   localStorage.setItem(storageKey, 'declined')
   isVisible.value = false
-  console.log('[CookiesBanner] Cookies declined')
+  // console.log('[CookiesBanner] Cookies declined')
 }
 
 onMounted(() => {

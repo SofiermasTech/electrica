@@ -1,7 +1,7 @@
 <script setup>
 import { usePopupStore } from '@/shared/stores/popup.js'
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router'
 
 defineOptions({ name: 'BaseSuccessPopup' })
 
@@ -31,7 +31,7 @@ const buttonText = computed(() => {
 })
 
 function closePopup() {
- popupStore.hidePopup()
+  popupStore.hidePopup()
 
   if (isOrderPage.value) {
     router.push({ name: 'PersonalOrders' })

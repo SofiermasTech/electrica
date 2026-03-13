@@ -127,7 +127,6 @@ onBeforeUnmount(() => {
     maskInstance.value = null
   }
 })
-
 </script>
 
 <template>
@@ -225,6 +224,7 @@ onBeforeUnmount(() => {
   position: relative;
 
   &--checkbox {
+    flex-shrink: 0;
     display: flex;
     gap: 8px;
     align-items: center;
@@ -423,6 +423,7 @@ onBeforeUnmount(() => {
   }
 
   .custom-checkbox {
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
     border: 2px solid var(--blue-300);

@@ -1,5 +1,5 @@
 <script setup>
-import { getImageUrl } from '@/shared/composables/imageHelpers.js'
+import { getImageUrl } from '@/shared/utils/imageHelpers.js'
 
 defineOptions({ name: 'SearchPopup' })
 

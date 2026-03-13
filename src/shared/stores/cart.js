@@ -7,6 +7,7 @@ export const useCartStore = defineStore('cart', {
     cartItems: [],
     anonymousCart: [],
     isNewUser: false,
+    isQuantityLoading: false,
   }),
   getters: {
     cartItemsCount(state) {
@@ -20,9 +21,9 @@ export const useCartStore = defineStore('cart', {
       this.isNewUser = isNew
     },
     async loadCart() {
-      const token = localStorage.getItem('authToken')
+      const authStore = useAuthStore()
 
-      if (token) {
+      if (authStore.isLoggedIn) {
         this.cartItems = []
         if (!this.isNewUser) {
           await this.fetchCart()
@@ -61,10 +62,8 @@ export const useCartStore = defineStore('cart', {
 
       try {
         const response = await api.get('api/cart')
-
-        this.cartItems = Array.isArray(response.data)
-          ? response.data.map((item) => ({ id: item.product_id, quantity: item.quantity }))
-          : []
+        // console.log(response)
+        this.cartItems = Array.isArray(response.data) ? response.data : []
       } catch (error) {
         console.error('Error fetching cart:', error)
         this.cartItems = []
@@ -72,8 +71,11 @@ export const useCartStore = defineStore('cart', {
     },
     async addToCart(productId, quantity = 1) {
       const authStore = useAuthStore()
+      this.isQuantityLoading = true
+
       const targetCart = authStore.isLoggedIn ? this.cartItems : this.anonymousCart
-      const existingItem = targetCart.find((item) => item.id === productId)
+      const existingItem = targetCart.find((item) => item.product_id === productId)
+
       if (existingItem) {
         if (authStore.isLoggedIn) {
           try {
@@ -82,11 +84,14 @@ export const useCartStore = defineStore('cart', {
           } catch (error) {
             console.error('Error updating cart quantity:', error)
             throw error
+          } finally {
+            this.isQuantityLoading = false
           }
         } else {
           existingItem.quantity += quantity
           this.cartItems = targetCart
           this.saveAnonymousCart()
+          this.isQuantityLoading = false
         }
       } else {
         const newItem = { id: productId.toString(), quantity }
@@ -99,15 +104,20 @@ export const useCartStore = defineStore('cart', {
           } catch (error) {
             console.error('Error adding to cart:', error)
             throw error
+          } finally {
+            this.isQuantityLoading = false
           }
         } else {
           this.cartItems = targetCart
           this.saveAnonymousCart()
+          this.isQuantityLoading = false
         }
       }
     },
     async removeFromCart(productId, action = 'remove') {
       const authStore = useAuthStore()
+      this.isQuantityLoading = true
+
       if (authStore.isLoggedIn) {
         try {
           await api.delete('api/cart', { data: { productId: productId.toString(), action } })
@@ -115,22 +125,27 @@ export const useCartStore = defineStore('cart', {
         } catch (error) {
           console.error('Error removing from cart:', error)
           throw error
+        } finally {
+          this.isQuantityLoading = false
         }
       } else {
         this.anonymousCart = this.anonymousCart.filter((item) => item.id !== productId)
         this.cartItems = this.anonymousCart
         this.saveAnonymousCart()
+
+        this.isQuantityLoading = false
       }
     },
     async clearCart() {
       const authStore = useAuthStore()
       if (authStore.isLoggedIn) {
         try {
-          for (const item of this.cartItems) {
-            await api.delete('/api/cart', {
-              data: { productId: item.id, action: 'remove' },
-            })
-          }
+          await Promise.all(
+            this.cartItems.map((item) =>
+              api.delete('/api/cart', { data: { productId: item.product_id, action: 'remove' } }),
+            ),
+          )
+
           await this.fetchCart()
         } catch (error) {
           console.error('Error clearing cart:', error)
@@ -147,7 +162,7 @@ export const useCartStore = defineStore('cart', {
 
       if (!token || !this.anonymousCart.length) return
 
-      console.log('Merging anonymousCart:', this.anonymousCart)
+      // console.log('Merging anonymousCart:', this.anonymousCart)
 
       for (const item of this.anonymousCart) {
         for (let i = 0; i < item.quantity; i++) {
@@ -162,7 +177,7 @@ export const useCartStore = defineStore('cart', {
 
       await this.fetchCart()
 
-      console.log('mergeAnonymousCart completed:', this.cartItems)
+      // console.log('mergeAnonymousCart completed:', this.cartItems)
     },
   },
 })

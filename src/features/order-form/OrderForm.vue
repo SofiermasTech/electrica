@@ -5,7 +5,7 @@ import { onMounted, reactive, ref } from 'vue'
 
 defineOptions({ name: 'OrderForm' })
 
-const form = reactive({
+const initialForm = {
   firstName: '',
   lastName: '',
   email: '',
@@ -16,9 +16,8 @@ const form = reactive({
   city: '',
   address: '',
   consent: false,
-})
-
-const errors = reactive({
+}
+const initialErrors = {
   firstName: '',
   lastName: '',
   email: '',
@@ -29,7 +28,11 @@ const errors = reactive({
   consent: '',
   city: '',
   address: '',
-})
+}
+
+const form = reactive({ ...initialForm })
+const errors = reactive({ ...initialErrors })
+
 const isSubmitting = ref(false)
 const authStore = useAuthStore()
 const emit = defineEmits(['submit-success'])
@@ -40,25 +43,30 @@ function validateField(fieldName) {
   switch (fieldName) {
     case 'firstName':
       if (!form.firstName.trim()) errors.firstName = 'Введите имя'
+      else if (form.firstName.length < 2) errors.firstName = ERRORS_TEXT.nameLength
+      else if (!/^[a-zA-Zа-яА-Я]+$/.test(form.firstName))
+        errors.firstName = ERRORS_TEXT.onlyCharacter
       break
     case 'lastName':
       if (!form.lastName.trim()) errors.lastName = 'Введите фамилию'
+      else if (form.lastName.length < 2) errors.lastName = ERRORS_TEXT.nameLength
+      else if (!/^[a-zA-Zа-яА-Я]+$/.test(form.lastName)) errors.lastName = ERRORS_TEXT.onlyCharacter
       break
     case 'email':
       if (!form.email.trim()) errors.email = 'Введите email'
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
         errors.email = ERRORS_TEXT.emailPattern
       break
-    case 'phone':
-      if (!form.phone.trim()) errors.phone = 'Введите номер телефона'
-      else if (form.phone.length >= 10 && form.phone.length <= 12)
-        errors.phone = ERRORS_TEXT.phoneLength
+    case 'phone': {
+      const clean = form.phone.replace(/\D/g, '')
+      if (!clean.trim()) errors.phone = 'Введите номер телефона'
+      else if (clean.length > 11 || clean.length <= 10) errors.phone = ERRORS_TEXT.phoneLength
       break
-
+    }
     case 'inn':
       if (form.isLegal && !form.inn.trim()) errors.inn = 'Введите ИНН'
-      else if (form.isLegal && !/^\+?\d{12,}$/.test(form.inn.replace(/\D/g, '')))
-        errors.inn = 'ИНН не может быть больше 12 символов'
+      else if (form.isLegal && !/^\d{10}$|^\d{12}$/.test(form.inn.replace(/\D/g, '')))
+        errors.inn = 'ИНН должен содержать 10 или 12 цифр'
       break
     case 'city':
       if (!form.city.trim()) errors.city = 'Введите город доставки'
@@ -81,9 +89,7 @@ async function submitForm() {
   validateField('phone')
   validateField('isLegal')
   validateField('inn')
-  validateField('legalAddress')
   validateField('consent')
-  validateField('comments')
   validateField('city')
   validateField('address')
 
@@ -103,7 +109,7 @@ async function submitForm() {
       address: form.address,
     }
     try {
-      console.log('Отправка данных:', orderData)
+      // console.log('Отправка данных:', orderData)
       emit('submit-success', orderData)
       resetForm()
     } catch (error) {
@@ -115,48 +121,21 @@ async function submitForm() {
 }
 
 function resetForm() {
-  Object.assign(form, {
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    isLegal: '',
-    inn: '',
-    city: '',
-    address: '',
-    comments: '',
-    consent: '',
-  })
+  Object.assign(form, initialForm)
+  Object.assign(errors, initialErrors)
 
-  Object.assign(errors, {
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    isLegal: false,
-    inn: '',
-    city: '',
-    address: '',
-    comments: '',
-    consent: false,
-  })
   isSubmitting.value = false
 }
 
 onMounted(() => {
   if (authStore.isLoggedIn) {
-    try {
-      const user = authStore.getUser
-      if (!user) return
-      console.log(user)
+    const user = authStore.getUser
+    if (!user) return
 
-      form.firstName = user.firstName || ''
-      form.lastName = user.lastName || ''
-      form.email = user.email || ''
-      form.phone = user.phone || ''
-    } catch (error) {
-      console.error('Ошибка загрузки данных пользователя:', error)
-    }
+    form.firstName = user.firstName || ''
+    form.lastName = user.lastName || ''
+    form.email = user.email || ''
+    form.phone = user.phone || ''
   }
 })
 </script>
@@ -199,7 +178,7 @@ onMounted(() => {
             :error="errors.phone"
             @input="validateField('phone')"
           />
-          <base-input
+          <BaseInput
             type="checkbox"
             v-model="form.isLegal"
             :error="errors.isLegal"
@@ -208,7 +187,7 @@ onMounted(() => {
             <template #label>
               <p>Я - юридическое лицо</p>
             </template>
-          </base-input>
+          </BaseInput>
           <BaseInput
             v-if="form.isLegal"
             type="text"

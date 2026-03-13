@@ -3,15 +3,17 @@ import CardPopup from '@/entities/cart/CardPopup.vue'
 import { useCartStore } from '@/shared/stores/cart.js'
 import BaseCartPage from '@/shared/templates/BaseCartPage.vue'
 import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
-import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useCartDetails } from '@/shared/composables/useCartDetails.js'
 
 defineOptions({ name: 'CartPage' })
 
 const cartStore = useCartStore()
-const { cartItemsDetailed } = useCartDetails()
 
-const cartItems = computed(() => cartStore.cartItems)
+const { cartItemsDetailed } = useCartDetails()
+const { cartItems } = storeToRefs(cartStore)
+
+// console.log(cartItems)
 
 async function removeItem(productId) {
   try {
@@ -20,7 +22,6 @@ async function removeItem(productId) {
     console.error('Error removing item from cart:', error)
   }
 }
-
 </script>
 
 <template>
@@ -28,8 +29,8 @@ async function removeItem(productId) {
     <template #cart-empty>
       <div v-if="cartItems.length === 0" class="cart__empty">
         <BaseTitleEmptyPage
-          :title="'В корзине нет добавленных позиций'"
-          :subtitle="'Перейдите в каталог, чтобы добавить товары в корзину'"
+          title="В корзине нет добавленных позиций"
+          subtitle="Перейдите в каталог, чтобы добавить товары в корзину"
         />
         <div class="cart__empty-img">
           <img

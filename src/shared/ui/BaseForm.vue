@@ -18,7 +18,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['close', 'submit-success'])
+const emit = defineEmits(['submit-success'])
 
 const state = reactive({
   form: {},
@@ -33,11 +33,6 @@ const isFormValid = computed(() => {
     return validation.isValid
   })
 })
-
-// function closePopup() {
-//   emit('close')
-//   resetForm()
-// }
 
 function validateField(field) {
   const value = state.form[field.name]
@@ -108,11 +103,10 @@ function submitForm() {
     return
   }
 
-  console.log('Отправка данных:', state.form)
+  // console.log('Отправка данных:', state.form)
   state.isSubmitting = true
   emit('submit-success', state.form)
-  // console.log('Emitting submit-success:', this.form);
-  // this.closePopup()
+
   state.isSubmitting = false
 }
 

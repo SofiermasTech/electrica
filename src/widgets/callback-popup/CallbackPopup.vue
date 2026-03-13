@@ -2,7 +2,7 @@
 import api from '@/api'
 import { usePopupStore } from '@/shared/stores/popup.js'
 import { POPUP_TEXTS } from '@/shared/constants/popupTexts.js'
-import { ERRORS_TEXT } from '@/shared/constants/errors.js'
+import { rules } from '@/shared/utils/validationRules.js'
 import { ref } from 'vue'
 
 defineOptions({ name: 'CallbackPopup' })
@@ -17,31 +17,14 @@ const formFields = [
     type: 'text',
     placeholder: 'Имя',
     required: true,
-    rules: [
-      {
-        validator: (value) => value.length >= 2,
-        message: ERRORS_TEXT.nameLength,
-      },
-      {
-        validator: (value) => /^[a-zA-Zа-яА-Я]+$/.test(value),
-        message: ERRORS_TEXT.onlyCharacter,
-      },
-    ],
+    rules: rules.name,
   },
   {
     name: 'phone',
     type: 'tel',
     placeholder: 'Телефон',
     required: true,
-    rules: [
-      {
-        validator: (v) => {
-          const clean = v.replace(/\D/g, '')
-          return clean.length >= 11 && clean.length <= 12
-        },
-        message: ERRORS_TEXT.phoneLength,
-      },
-    ],
+    rules: rules.phone,
   },
   {
     name: 'checkbox',

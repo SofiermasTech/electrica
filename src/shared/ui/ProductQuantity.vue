@@ -2,6 +2,8 @@
 import { useCartStore } from '@/shared/stores/cart.js'
 import { useAuthStore } from '@/shared/stores/auth.js'
 import { ref, watch, computed } from 'vue'
+import LoadingSpinner from './LoadingSpinner.vue'
+import { storeToRefs } from 'pinia'
 
 const props = defineProps({
   productId: {
@@ -17,6 +19,7 @@ const props = defineProps({
 const localQuantity = ref(props.initialQuantity)
 const cartStore = useCartStore()
 const authStore = useAuthStore()
+const { isQuantityLoading } = storeToRefs(cartStore)
 
 watch(
   () => props.initialQuantity,
@@ -75,7 +78,10 @@ async function decrementQuantity() {
 <template>
   <div class="product-quantity">
     <button class="product-quantity__btn" @click.stop="decrementQuantity">-</button>
-    <span class="product-quantity__value">{{ currentQuantity }}</span>
+    <div class="product-quantity__value">
+      <LoadingSpinner v-if="isQuantityLoading" />
+      <span v-else>{{ currentQuantity }}</span>
+    </div>
     <button class="product-quantity__btn" @click.stop="incrementQuantity">+</button>
   </div>
 </template>
@@ -109,11 +115,26 @@ async function decrementQuantity() {
   }
 
   &__value {
+    min-width: 10px;
     margin-inline: 8px;
     font-weight: 500;
     font-size: 14px;
     text-align: center;
     color: var(--black);
+
+    .loading-spinner {
+      width: 10px;
+      height: 10px;
+      position: static;
+      transform: none;
+
+      span {
+        width: 10px;
+        height: 10px;
+        border: 2px solid transparent;
+        border-right-color: var(--blue-300);
+      }
+    }
 
     @include tablet {
       font-size: 12px;

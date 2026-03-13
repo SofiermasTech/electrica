@@ -10,26 +10,41 @@ export function useCartDetails() {
   const cartItemsDetailed = ref([])
 
   const cartItems = computed(() => cartStore.cartItems)
+  // console.log(cartItems.value)
 
   const totalPrice = computed(() => {
-    // console.log(cartItemsDetailed.value)
     return cartItemsDetailed.value.reduce((total, item) => {
-      return total + (item.product?.price || 0) * item.quantity
+      return total + (item?.price || 0) * item.quantity
     }, 0)
   })
 
   async function cartItemsWithDetails() {
     cartItemsDetailed.value = await Promise.all(
       cartItems.value.map(async (item) => {
-        let product = catalogStore.getProductById(item.id)
+        let product = catalogStore.getProductById(item.product_id || item.id)
 
         if (!product) {
-          product = await catalogStore.fetchProductById(item.id)
+          product = await catalogStore.fetchProductById(item.product_id || item.id)
         }
 
-        return { id: item.id, quantity: item.quantity, product: product }
+        // console.log(product)
+
+        return {
+          brand: product.series,
+          category_id: product.categoryId,
+          description: product.description,
+          name: product.name,
+          partNumber: product.partNumber,
+          price: product.price,
+          id: product.id,
+          quantity: item.quantity,
+          series: product.series,
+          images: product.images || [],
+        }
       }),
     )
+
+    // console.log(cartItemsDetailed.value)
   }
 
   watch(

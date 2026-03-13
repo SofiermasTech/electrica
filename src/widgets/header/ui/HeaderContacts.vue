@@ -3,7 +3,7 @@ import api from '@/api'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { usePopupStore } from '@/shared/stores/popup.js'
 import { contactNumber, contactEmail } from '@/shared/config/contactsData.js'
-import { ERRORS_TEXT } from '@/shared/constants/errors.js'
+import { rules } from '@/shared/utils/validationRules.js'
 import { POPUP_TEXTS } from '@/shared/constants/popupTexts.js'
 
 defineOptions({ name: 'HeaderContacts' })
@@ -24,31 +24,14 @@ const fields = [
     type: 'text',
     placeholder: 'Имя',
     required: true,
-    rules: [
-      {
-        validator: (value) => value.length >= 2,
-        message: ERRORS_TEXT.nameLength,
-      },
-      {
-        validator: (value) => /^[a-zA-Zа-яА-Я]+$/.test(value),
-        message: ERRORS_TEXT.onlyCharacter,
-      },
-    ],
+    rules: rules.name,
   },
   {
     name: 'phone',
     type: 'tel',
     placeholder: 'Телефон',
     required: true,
-    rules: [
-      {
-        validator: (v) => {
-          const clean = v.replace(/\D/g, '')
-          return clean.length >= 11 && clean.length <= 12
-        },
-        message: ERRORS_TEXT.phoneLength,
-      },
-    ],
+    rules: rules.phone,
   },
   {
     name: 'checkbox',

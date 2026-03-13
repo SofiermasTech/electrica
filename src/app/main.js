@@ -7,7 +7,7 @@ import { useCatalogStore } from '@/shared/stores/catalog.js'
 import { useFavoritesStore } from '@/shared/stores/favorites.js'
 import { useCartStore } from '@/shared/stores/cart.js'
 import { useAuthStore } from '@/shared/stores/auth.js'
-import { createYmaps } from 'vue-yandex-maps'
+// import { createYmaps } from 'vue-yandex-maps'
 import { createVuetify } from 'vuetify'
 import 'vuetify/styles'
 import { VSkeletonLoader } from 'vuetify/components'
@@ -37,19 +37,19 @@ app.config.errorHandler = (err, instance, info) => {
   console.error('[Global Vue error handler]', err, info)
 }
 
-const apiKey = import.meta.env.VITE_MAP_KEY
-if (!apiKey) {
-  console.error('VITE_MAP_KEY не найден в переменных окружения!')
-}
+// const apiKey = import.meta.env.VITE_MAP_KEY
+// if (!apiKey) {
+//   console.error('VITE_MAP_KEY не найден в переменных окружения!')
+// }
 
 app.use(pinia)
 app.use(router)
 app.use(vuetify)
-app.use(
-  createYmaps({
-    apikey: apiKey,
-  }),
-)
+// app.use(
+//   createYmaps({
+//     apikey: apiKey,
+//   }),
+// )
 
 components.forEach((component) => {
   app.component(component.name, component)

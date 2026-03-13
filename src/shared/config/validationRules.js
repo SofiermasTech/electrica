@@ -2,14 +2,14 @@ import { defineRule } from 'vee-validate'
 // import { required, email, min } from '@vee-validate/rules'
 
 // Общие правила
-defineRule('required', value => {
+defineRule('required', (value) => {
   if (!value || !value.length) {
     return '{_field_} обязательно'
   }
   return true
 })
 
-defineRule('email', value => {
+defineRule('email', (value) => {
   if (!value || !value.length) {
     return true // Пропускаем, если поле пустое и не required
   }
@@ -30,7 +30,7 @@ defineRule('min', (value, [length]) => {
 })
 
 // Кастомное правило для телефона
-defineRule('phone', value => {
+defineRule('phone', (value) => {
   if (!value || !value.length) {
     return true // Пропускаем, если поле пустое и не required
   }

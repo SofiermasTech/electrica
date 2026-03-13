@@ -25,7 +25,7 @@ export const navMobLinks = [
     name: 'Доставка и оплата',
     key: 'delivery',
   },
-   {
+  {
     path: '/faq',
     name: 'FAQ',
     key: 'faq',

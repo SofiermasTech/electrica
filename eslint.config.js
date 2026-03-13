@@ -55,7 +55,7 @@ export default [
       // Отключение или настройка менее строгих правил
       'vue/no-v-html': 'off', // Разрешить использование v-html (если нужно)
       // Правила для JavaScript
-      // 'no-console': ['warn', { allow: ['error'] }], // Предупреждать о console.log, но разрешать console.error
+      'no-console': ['warn', { allow: ['error', 'warn'] }], // Предупреждать о console.log, но разрешать console.error
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }], // Игнорировать переменные с префиксом _
     },
   },

@@ -11,18 +11,20 @@ const props = defineProps({
     required: true,
   },
 })
+
+// console.log(props.item)
 const route = useRoute()
 const emit = defineEmits(['remove'])
 
 const isCartPage = computed(() => route.path.startsWith('/cart'))
 
 const imageUrl = computed(() => {
-  if (!props.item.product.images || props.item.product.images.length === 0) return ''
-  return `${IMAGE_BASE_URL}${props.item.product.images[0]}`
+  if (!props.item.images || props.item.images.length === 0) return ''
+  return `${IMAGE_BASE_URL}${props.item.images[0]}`
 })
 
 function removeItem() {
-  console.log(props.item.id)
+  // console.log(props.item.id)
   emit('remove', props.item.id)
 }
 </script>
@@ -33,7 +35,7 @@ function removeItem() {
       <img
         v-if="imageUrl"
         :src="imageUrl"
-        :alt="props.item.product.name"
+        :alt="props.item.name"
         loading="lazy"
         width="68"
         height="68"
@@ -43,14 +45,14 @@ function removeItem() {
       </div>
     </div>
     <div class="popup-card__info">
-      <p class="popup-card__text">{{ props.item.product.name }}</p>
+      <p class="popup-card__text">{{ props.item.name }}</p>
       <p class="popup-card__price">
-        {{ (props.item.product.price * props.item.quantity).toLocaleString('ru-RU') }} ₽
+        {{ (props.item.price * props.item.quantity).toLocaleString('ru-RU') }} ₽
       </p>
       <div class="popup-card__btn-wrapper">
         <ProductQuantity
           :class="{ 'popup-card__quantity': !isCartPage }"
-          :product-id="props.item.product.id"
+          :product-id="props.item.id"
           :initial-quantity="props.item.quantity"
         />
         <button class="popup-card__btn-del" type="button" @click.stop="removeItem">

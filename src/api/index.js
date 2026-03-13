@@ -59,7 +59,7 @@ api.interceptors.response.use(
         return api(originalConfig)
       } catch (refreshError) {
         console.error('Refresh token failed:', refreshError)
-        authStore.logout()
+        // authStore.logout()
         return Promise.reject(refreshError)
       }
     }

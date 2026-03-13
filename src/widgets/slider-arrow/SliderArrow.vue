@@ -57,7 +57,7 @@ const uniqueId = Math.random().toString(36).substring(2, 9)
 
 .slider-arrow {
   display: flex;
-  
+
   &__item {
     background-color: var(--white);
     border: 1px solid var(--grey-100);

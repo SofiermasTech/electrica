@@ -1,17 +1,15 @@
 <script setup>
 import { IMAGE_BASE_URL } from '@/api'
-import { getImageUrl } from '@/shared/composables/imageHelpers.js'
-// eslint-disable-next-line no-unused-vars
+import { getImageUrl } from '@/shared/utils/imageHelpers.js'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import 'swiper/css'
+import 'swiper/css/pagination'
 import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
   images: {
-    type: Object,
-    default: () => {
-      ;[]
-    },
+    type: Array,
+    default: () => [],
   },
   isMobile: {
     type: Boolean,
@@ -23,9 +21,8 @@ const props = defineProps({
   },
 })
 
-const swiper = ref(null)
+const swiperInstance = ref(null)
 const activeSlide = ref(0)
-const imageSwiper = ref(null)
 const currentImage = ref(0)
 const swiperOptions = {
   slidesPerView: 1,
@@ -40,20 +37,14 @@ const imageUrl = computed(() => {
 
 watch(
   () => props.isMobile,
-  async (newValue) => {
-    if (swiper.value) {
-      swiper.value.destroy(true, true)
-      swiper.value = null
+  async () => {
+    if (swiperInstance.value) {
+      swiperInstance.value.destroy(true, true)
+      swiperInstance.value = null
     }
 
     activeSlide.value = 0
     currentImage.value = 0
-
-    await nextTick()
-
-    if (newValue && imageSwiper.value) {
-      onSwiper(imageSwiper.value.swiper)
-    }
   },
 )
 
@@ -61,8 +52,8 @@ watch(
   () => props.images,
   () => {
     nextTick(() => {
-      if (swiper.value) {
-        swiper.value.update()
+      if (swiperInstance.value) {
+        swiperInstance.value.update()
       }
       currentImage.value = 0
       activeSlide.value = 0
@@ -72,14 +63,14 @@ watch(
 
 function onSwiper(swiper) {
   if (props.isMobile) {
-    swiper.value = swiper
+    swiperInstance.value = swiper
     updatePagination()
   }
 }
 
 function updatePagination() {
-  if (swiper.value) {
-    activeSlide.value = swiper.value.realIndex
+  if (swiperInstance.value) {
+    activeSlide.value = swiperInstance.value.realIndex
     currentImage.value = activeSlide.value
   }
 }
@@ -97,38 +88,60 @@ function resetImage() {
 }
 
 function selectSlide(index) {
-  if (props.isMobile && swiper) {
-    swiper.value.slideToLoop(index)
+  if (props.isMobile && swiperInstance.value) {
+    swiperInstance.value.slideToLoop(index)
   } else {
     updateCurrentImage(index)
   }
 }
 
 onBeforeUnmount(() => {
-  if (swiper.value) {
-    swiper.value.destroy(true, true)
+  if (swiperInstance.value) {
+    swiperInstance.value.destroy(true, true)
   }
 })
 </script>
 
 <template>
-  <div class="product-card__images" :class="{ 'is-mobile': isMobile }" ref="imageContainer">
-    <swiper
-      v-if="isMobile"
-      ref="imageSwiper"
-      v-bind="swiperOptions"
-      @swiper="onSwiper"
-      @slide-change="updatePagination"
-      role="slider"
-      :aria-label="`Product image slider with ${props.images?.length} images`"
-      :aria-valuenow="activeSlide + 1"
-      :aria-valuemax="props.images?.length"
-    >
-      <swiper-slide v-for="(image, index) in props.images" :key="index" class="product-card__img">
-        <img :src="getImageUrl(image)" :alt="props.name" width="376" height="234" :loading="index === 0 ? 'eager' : 'lazy'" />
-      </swiper-slide>
-    </swiper>
-    <div v-else-if="props.images?.length > 1" class="product-card__image-wrapper">
+  <div class="product-card__images" :class="{ 'is-mobile': isMobile }">
+    <div v-if="isMobile" class="product-card__image-wrapper-mob">
+      <swiper
+        v-if="props.images?.length > 1"
+        v-bind="swiperOptions"
+        @swiper="onSwiper"
+        @slide-change="updatePagination"
+        role="slider"
+        :aria-label="`Product image slider with ${props.images?.length} images`"
+        :aria-valuenow="activeSlide + 1"
+        :aria-valuemax="props.images?.length"
+      >
+        <swiper-slide v-for="(image, index) in props.images" :key="index" class="product-card__img">
+          <img
+            :src="getImageUrl(image)"
+            :alt="props.name"
+            width="376"
+            height="234"
+            :loading="index === 0 ? 'eager' : 'lazy'"
+          />
+        </swiper-slide>
+      </swiper>
+      <div v-else class="product-card__image-item-mob">
+        <div class="product-card__img">
+          <img
+            v-if="props.images?.length === 1"
+            :src="imageUrl"
+            :alt="props.name"
+            width="376"
+            height="234"
+            loading="eager"
+          />
+          <div v-if="props.images?.length === 0" class="product-card__img-empty">
+            <BaseIcon name="ImageEmptyIcon" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div v-else-if="!isMobile && props.images?.length > 1" class="product-card__image-wrapper">
       <div
         class="product-card__image-item"
         v-for="(image, index) in props.images"
