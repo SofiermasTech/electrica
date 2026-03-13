@@ -65,7 +65,7 @@ async function submitForm() {
   const uuid = route.params.uuid
 
   try {
-    console.log('[PasswordReset] Submitting new password:', { uuid, newPassword })
+    // console.log('[PasswordReset] Submitting new password:', { uuid, newPassword })
     await authStore.setNewPassword({ uuid, password: newPassword })
     success.value = false
     popupStore.showPopup('BaseSuccessPopup', {
@@ -86,7 +86,7 @@ async function submitForm() {
 
 onMounted(() => {
   const uuid = route.params.uuid
-  console.log('[PasswordReset] Processing uuid:', uuid)
+  // console.log('[PasswordReset] Processing uuid:', uuid)
 
   if (!uuid) {
     error.value = ERRORS_TEXT.linkPassError

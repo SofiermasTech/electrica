@@ -43,21 +43,26 @@ function validateField(fieldName) {
   switch (fieldName) {
     case 'firstName':
       if (!form.firstName.trim()) errors.firstName = 'Введите имя'
+      else if (form.firstName.length < 2) errors.firstName = ERRORS_TEXT.nameLength
+      else if (!/^[a-zA-Zа-яА-Я]+$/.test(form.firstName))
+        errors.firstName = ERRORS_TEXT.onlyCharacter
       break
     case 'lastName':
       if (!form.lastName.trim()) errors.lastName = 'Введите фамилию'
+      else if (form.lastName.length < 2) errors.lastName = ERRORS_TEXT.nameLength
+      else if (!/^[a-zA-Zа-яА-Я]+$/.test(form.lastName)) errors.lastName = ERRORS_TEXT.onlyCharacter
       break
     case 'email':
       if (!form.email.trim()) errors.email = 'Введите email'
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
         errors.email = ERRORS_TEXT.emailPattern
       break
-    case 'phone':
-      if (!form.phone.trim()) errors.phone = 'Введите номер телефона'
-      else if (form.phone.length < 10 || form.phone.length > 12)
-        errors.phone = ERRORS_TEXT.phoneLength
+    case 'phone': {
+      const clean = form.phone.replace(/\D/g, '')
+      if (!clean.trim()) errors.phone = 'Введите номер телефона'
+      else if (clean.length > 11 || clean.length <= 10) errors.phone = ERRORS_TEXT.phoneLength
       break
-
+    }
     case 'inn':
       if (form.isLegal && !form.inn.trim()) errors.inn = 'Введите ИНН'
       else if (form.isLegal && !/^\d{10}$|^\d{12}$/.test(form.inn.replace(/\D/g, '')))
@@ -104,7 +109,7 @@ async function submitForm() {
       address: form.address,
     }
     try {
-      console.log('Отправка данных:', orderData)
+      // console.log('Отправка данных:', orderData)
       emit('submit-success', orderData)
       resetForm()
     } catch (error) {

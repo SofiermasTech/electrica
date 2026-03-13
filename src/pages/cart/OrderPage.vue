@@ -21,7 +21,6 @@ async function onSubmitSuccess(orderData) {
   try {
     if (!authStore.isLoggedIn) {
       console.warn('Пользователь не авторизован, заказ не сохранён')
-      return
     }
     await orderStore.createOrder(orderData)
     openSuccessPopup()

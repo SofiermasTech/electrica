@@ -103,11 +103,10 @@ function submitForm() {
     return
   }
 
-  console.log('Отправка данных:', state.form)
+  // console.log('Отправка данных:', state.form)
   state.isSubmitting = true
   emit('submit-success', state.form)
 
-  console.trace('Закрытие попапа инициировано здесь: 2')
   state.isSubmitting = false
 }
 

@@ -28,8 +28,6 @@ async function findInfoProduct() {
   )
 
   favoriteProducts.value = products
-
-  console.log(favoriteProducts.value)
 }
 
 function handleToggleFavorite(product) {

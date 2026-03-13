@@ -37,15 +37,15 @@ async function handleSubmitSuccess(formData) {
   error.value = ''
 
   try {
-    console.log('[EmailChangePopup] Sending request:', formData)
+    // console.log('[EmailChangePopup] Sending request:', formData)
     if (mode === 'change' && !authStore.isLoggedIn) {
       throw new Error('Для смены email необходимо авторизоваться')
     }
-    console.log('[EmailChangePopup] authStore:', authStore)
-    let response
+    // console.log('[EmailChangePopup] authStore:', authStore)
+    // let response
     if (mode === 'change') {
       try {
-        response = await authStore.sendConfirmationLink(formData.email)
+        await authStore.sendConfirmationLink(formData.email)
       } catch (err) {
         if (err.response?.status === 400) {
           error.value = ERRORS_TEXT.emailNew
@@ -56,7 +56,7 @@ async function handleSubmitSuccess(formData) {
       }
     } else if (mode === 'reset') {
       try {
-        response = await authStore.restorePassword(formData.email)
+        await authStore.restorePassword(formData.email)
       } catch (err) {
         if (err.response?.status === 400) {
           const serverError = err.response.data
@@ -73,7 +73,7 @@ async function handleSubmitSuccess(formData) {
       }
     }
 
-    console.log('[EmailChangePopup] Response from server:', response)
+    // console.log('[EmailChangePopup] Response from server:', response)
     closePopup()
     popupStore.showPopup('BaseSuccessPopup', {
       isVisible: true,

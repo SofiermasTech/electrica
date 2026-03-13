@@ -41,11 +41,11 @@ async function handleSubmitSuccess(formData) {
   try {
     if (currentForm.value === FORM_TYPES.LOGIN) {
       const res = await authStore.login(formData)
-      console.log(res.success)
+
       if (res.success === true) {
         closePopup()
       }
-      console.trace('Закрытие попапа инициировано здесь: 1')
+
     } else {
       const res = await authStore.register(formData)
 

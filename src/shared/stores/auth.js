@@ -187,7 +187,7 @@ export const useAuthStore = defineStore('authStore', {
         const response = await api.post('api/client/email-confirmation', {
           uuid,
         })
-        console.log('[authStore] Email confirmed:', response.data)
+        // console.log('[authStore] Email confirmed:', response.data)
         await this.initializeUserSession()
         // console.log('[authStore] Email confirmation response:', response.data)
         return response.data
