@@ -17,16 +17,6 @@ function openLogoutPopup() {
   popupStore.showPopup('LogoutPopup', { isVisible: true, redirectTo: route.path })
 }
 
-// function closeLogoutPopup() {
-//   popupStore.hidePopup()
-// }
-
-// function confirmLogout() {
-//   authStore.logout()
-//   router.push('/')
-//   closeLogoutPopup()
-// }
-
 onMounted(() => {
   // Перенаправление, если не авторизован
   if (!authStore.isLoggedIn) {

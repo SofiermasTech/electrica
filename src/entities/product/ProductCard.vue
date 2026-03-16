@@ -25,12 +25,12 @@ const isAddingId = ref(null)
 
 const isInCart = computed(() =>
   cartStore.cartItems.some((item) => {
-    return item.product_id === props.product.id
+    return (item.product_id || item.id) === props.product.id
   }),
 )
 
 const cartItemQuantity = computed(() => {
-  const cartItem = cartStore.cartItems.find((item) => item.product_id === props.product.id)
+  const cartItem = cartStore.cartItems.find((item) => (item.product_id || item.id) === props.product.id)
 
   return cartItem ? cartItem.quantity : 0
 })

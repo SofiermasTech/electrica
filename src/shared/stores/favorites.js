@@ -59,11 +59,14 @@ export const useFavoritesStore = defineStore('favorites', {
     },
 
     async removeFromFavorites(productId) {
+      const previousFavorites = [...this.favorites]
+      this.favorites = this.favorites.filter((item) => item.product_id !== productId)
+
       try {
         // console.log(productId)
         await api.delete('api/favourite-product', { data: { productId } })
-        await this.fetchFavorites()
       } catch (error) {
+        this.favorites = previousFavorites
         console.error('Ошибка удаления из избранного:', error)
         throw new Error('Не удалось удалить из избранного')
       }

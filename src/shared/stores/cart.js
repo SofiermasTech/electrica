@@ -7,7 +7,6 @@ export const useCartStore = defineStore('cart', {
     cartItems: [],
     anonymousCart: [],
     isNewUser: false,
-    isQuantityLoading: false,
   }),
   getters: {
     cartItemsCount(state) {
@@ -71,10 +70,9 @@ export const useCartStore = defineStore('cart', {
     },
     async addToCart(productId, quantity = 1) {
       const authStore = useAuthStore()
- 
 
       const targetCart = authStore.isLoggedIn ? this.cartItems : this.anonymousCart
-      const existingItem = targetCart.find((item) => item.product_id === productId)
+      const existingItem = targetCart.find((item) => (item.product_id || item.id) === productId)
 
       if (existingItem) {
         if (authStore.isLoggedIn) {
@@ -84,14 +82,11 @@ export const useCartStore = defineStore('cart', {
           } catch (error) {
             console.error('Error updating cart quantity:', error)
             throw error
-          } finally {
-            this.isQuantityLoading = false
           }
         } else {
           existingItem.quantity += quantity
           this.cartItems = targetCart
           this.saveAnonymousCart()
-          this.isQuantityLoading = false
         }
       } else {
         const newItem = { id: productId.toString(), quantity }
@@ -104,19 +99,15 @@ export const useCartStore = defineStore('cart', {
           } catch (error) {
             console.error('Error adding to cart:', error)
             throw error
-          } finally {
-            this.isQuantityLoading = false
           }
         } else {
           this.cartItems = targetCart
           this.saveAnonymousCart()
-          this.isQuantityLoading = false
         }
       }
     },
     async removeFromCart(productId, action = 'remove') {
       const authStore = useAuthStore()
-      this.isQuantityLoading = true
 
       if (authStore.isLoggedIn) {
         try {
@@ -125,15 +116,11 @@ export const useCartStore = defineStore('cart', {
         } catch (error) {
           console.error('Error removing from cart:', error)
           throw error
-        } finally {
-          this.isQuantityLoading = false
         }
       } else {
         this.anonymousCart = this.anonymousCart.filter((item) => item.id !== productId)
         this.cartItems = this.anonymousCart
         this.saveAnonymousCart()
-
-        this.isQuantityLoading = false
       }
     },
     async clearCart() {

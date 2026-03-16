@@ -94,7 +94,7 @@ async function handleSubmitSuccess(formData) {
 </script>
 
 <template>
-  <BasePopup :is-visible="isVisible" class="email-change-popup">
+  <BasePopup :is-visible="isVisible" class="email-change-popup" @close="closePopup">
     <template #title>
       <h2 class="base-popup__title">{{ title }}</h2>
     </template>
@@ -117,7 +117,6 @@ async function handleSubmitSuccess(formData) {
             ],
           },
         ]"
-        @close="closePopup"
         @submit-success="handleSubmitSuccess"
         buttonText="Отправить ссылку"
         :form-data="formData"

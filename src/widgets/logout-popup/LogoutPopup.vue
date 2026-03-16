@@ -1,5 +1,6 @@
 <script setup>
 import { useAuthStore } from '@/shared/stores/auth.js'
+import { usePopupStore } from '@/shared/stores/popup.js'
 import { useRouter } from 'vue-router'
 import { POPUP_TEXTS } from '@/shared/constants/popupTexts.js'
 
@@ -15,12 +16,13 @@ defineProps({
     default: '/',
   },
 })
-const emit = defineEmits(['close'])
+
 const authStore = useAuthStore()
+const popupStore = usePopupStore()
 const router = useRouter()
 
 function closePopup() {
-  emit('close')
+  popupStore.hidePopup()
 }
 
 function logout() {

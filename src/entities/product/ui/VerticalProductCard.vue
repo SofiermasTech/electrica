@@ -60,7 +60,7 @@ const formattedPrice = computed(() => props.product.price.toLocaleString('ru-RU'
       <p class="product-card__price">{{ formattedPrice }} ₽</p>
       <LoadingSpinner v-if="isAdding" />
       <base-button
-        v-else-if="!isInCart && !isAdding"
+        v-else-if="!isInCart"
         class="product-card__btn-card"
         @click.stop="emit('add-to-cart')"
       >
