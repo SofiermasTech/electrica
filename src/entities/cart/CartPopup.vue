@@ -3,6 +3,7 @@ import { useCartStore } from '@/shared/stores/cart.js'
 import { usePopupStore } from '@/shared/stores/popup.js'
 import CardPopup from '@/entities/cart/CardPopup.vue'
 import { useCartDetails } from '@/shared/composables/useCartDetails.js'
+import { ref } from 'vue'
 
 defineOptions({ name: 'CartPopup' })
 
@@ -16,6 +17,7 @@ defineProps({
 const cartStore = useCartStore()
 const popupStore = usePopupStore()
 const { cartItemsDetailed, totalPrice } = useCartDetails()
+const isDeletingId = ref(null)
 
 // console.log(cartItemsDetailed.value)
 function closePopup() {
@@ -28,6 +30,7 @@ function clearCart() {
 }
 
 async function removeItem(productId) {
+  isDeletingId.value = productId
   try {
     await cartStore.removeFromCart(productId, 'remove')
     if (cartStore.cartItemsCount === 0) {
@@ -35,6 +38,8 @@ async function removeItem(productId) {
     }
   } catch (error) {
     console.error('Error removing item from cart:', error)
+  } finally {
+    isDeletingId.value = null
   }
 }
 </script>
@@ -55,6 +60,7 @@ async function removeItem(productId) {
             :key="item.id"
             :item="item"
             @remove="removeItem"
+            :is-deleting="isDeletingId === item.id"
           />
         </div>
         <div class="cart-popup__bottom">

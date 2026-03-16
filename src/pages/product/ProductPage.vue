@@ -34,7 +34,7 @@ const formattedPrice = computed(() => product.value?.price.toLocaleString('ru-RU
 const cartItemQuantity = computed(() => {
   const productId = route.params.id
   // console.log(cartStore.cartItems)
-  const cartItem = cartStore.cartItems.find((item) => item.id === productId)
+  const cartItem = cartStore.cartItems.find((item) => item.product_id === productId)
   return cartItem ? cartItem.quantity : 0
 })
 

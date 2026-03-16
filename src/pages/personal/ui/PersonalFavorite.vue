@@ -4,8 +4,9 @@ import { useFavoritesStore } from '@/shared/stores/favorites.js'
 import { useAuthStore } from '@/shared/stores/auth.js'
 import { useCatalogStore } from '@/shared/stores/catalog.js'
 import BaseTitleEmptyPage from '@/shared/ui/BaseTitleEmptyPage.vue'
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
 
 defineOptions({ name: 'FavoritesPage' })
 
@@ -15,7 +16,9 @@ const catalogStore = useCatalogStore()
 const router = useRouter()
 const favoriteProducts = ref([])
 
-const favorites = computed(() => favoritesStore.favorites)
+const { favorites, isLoading } = storeToRefs(favoritesStore)
+
+// const favorites = computed(() => favoritesStore.favorites)
 
 async function findInfoProduct() {
   if (!favorites.value.length) {
@@ -47,8 +50,9 @@ onMounted(() => {
 
 <template>
   <section class="favorites-page">
+    <div v-if="isLoading">Загрузка...</div>
     <BaseTitleEmptyPage
-      v-if="favorites.length === 0"
+      v-else-if="!isLoading && favorites.length === 0"
       :title="'В избранном нет добавленных позиций'"
       :subtitle="'Перейдите в каталог, чтобы добавить товары в избранное'"
     />

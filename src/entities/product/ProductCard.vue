@@ -21,11 +21,16 @@ const props = defineProps({
 const cartStore = useCartStore()
 const router = useRouter()
 const isMobile = ref(window.innerWidth <= 1024)
+const isAddingId = ref(null)
 
-const isInCart = computed(() => cartStore.cartItems.some((item) => item.id === props.product.id))
+const isInCart = computed(() =>
+  cartStore.cartItems.some((item) => {
+    return item.product_id === props.product.id
+  }),
+)
 
 const cartItemQuantity = computed(() => {
-  const cartItem = cartStore.cartItems.find((item) => item.id === props.product.id)
+  const cartItem = cartStore.cartItems.find((item) => item.product_id === props.product.id)
 
   return cartItem ? cartItem.quantity : 0
 })
@@ -34,13 +39,19 @@ function handleResize() {
   isMobile.value = window.innerWidth <= 1024
 }
 
-function addToCart() {
+async function addToCart() {
   if (!props.product) {
     console.error('Товар не найден')
     return
   }
 
-  cartStore.addToCart(props.product.id, 1)
+  isAddingId.value = props.product.id
+
+  try {
+    await cartStore.addToCart(props.product.id, 1)
+  } finally {
+    isAddingId.value = null
+  }
 }
 
 function goToProduct() {
@@ -63,6 +74,7 @@ onBeforeUnmount(() => {
     :is-mobile="isMobile"
     :is-in-cart="isInCart"
     :cart-quantity="cartItemQuantity"
+    :is-adding="isAddingId === props.product.id"
     @go-to-product="goToProduct"
     @add-to-cart="addToCart"
   />
@@ -166,6 +178,8 @@ onBeforeUnmount(() => {
     max-height: clamp(194px, 15vw, 280px);
     height: 100%;
     background-color: var(--white);
+    border-top-left-radius: var(--br-block);
+    border-top-right-radius: var(--br-block);
     display: flex;
     align-items: center;
     position: absolute;
@@ -286,6 +300,7 @@ onBeforeUnmount(() => {
 
   &__bottom {
     margin-top: auto;
+    height: 44px;
     padding: 0 20px;
     display: flex;
     justify-content: space-between;
@@ -297,10 +312,11 @@ onBeforeUnmount(() => {
     }
 
     .base-button {
-      max-width: max(140px, 55%);
+      max-width: max(140px, 57%);
     }
 
     @media screen and (max-width: 1150px) {
+      height: auto;
       flex-direction: column;
       align-items: flex-start;
       gap: 8px;
@@ -319,6 +335,23 @@ onBeforeUnmount(() => {
 
     @include mobile {
       font-size: 20px;
+    }
+  }
+
+  .loading-spinner {
+    width: 40px;
+    height: 36px;
+    position: static;
+    transform: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    span {
+      width: 16px;
+      height: 16px;
+      border: 3px solid transparent;
+      border-right-color: var(--blue);
     }
   }
 

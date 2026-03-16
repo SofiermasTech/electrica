@@ -1,36 +1,26 @@
 <script setup>
 import { useCartStore } from '@/shared/stores/cart.js'
 import { useAuthStore } from '@/shared/stores/auth.js'
-import { ref, watch, computed } from 'vue'
+import { computed, ref } from 'vue'
 import LoadingSpinner from './LoadingSpinner.vue'
-import { storeToRefs } from 'pinia'
 
 const props = defineProps({
   productId: {
     type: String,
     required: true,
   },
-  initialQuantity: {
-    type: Number,
-    default: 1,
-  },
 })
 
-const localQuantity = ref(props.initialQuantity)
 const cartStore = useCartStore()
 const authStore = useAuthStore()
-const { isQuantityLoading } = storeToRefs(cartStore)
-
-watch(
-  () => props.initialQuantity,
-  (newValue) => {
-    localQuantity.value = newValue
-  },
-)
+const isQuantityLoading = ref(false)
 
 const currentQuantity = computed(() => {
-  const item = cartStore.cartItems.find((i) => i.id === props.productId)
-  return item ? item.quantity : props.initialQuantity
+  if (authStore.isLoggedIn) {
+    return cartStore.cartItems.find((i) => i.product_id === props.productId)?.quantity ?? 0
+  } else {
+    return cartStore.anonymousCart.find((i) => i.id === props.productId)?.quantity ?? 0
+  }
 })
 
 async function incrementQuantity() {
@@ -48,12 +38,17 @@ async function incrementQuantity() {
       cartStore.saveAnonymousCart()
     }
   } else {
-    await cartStore.addToCart(props.productId)
+    isQuantityLoading.value = true
+    try {
+      await cartStore.addToCart(props.productId)
+    } finally {
+      isQuantityLoading.value = false
+    }
   }
 }
 
 async function decrementQuantity() {
-  if (localQuantity.value >= 2) {
+  if (currentQuantity.value >= 2) {
     if (!authStore.isLoggedIn) {
       const index = cartStore.anonymousCart.findIndex((i) => i.id === props.productId)
       if (index === -1) return
@@ -67,22 +62,44 @@ async function decrementQuantity() {
       cartStore.cartItems = [...cartStore.anonymousCart]
       cartStore.saveAnonymousCart()
     } else {
-      await cartStore.removeFromCart(props.productId, 'decrease')
+      isQuantityLoading.value = true
+      try {
+        await cartStore.removeFromCart(props.productId, 'decrease')
+      } finally {
+        isQuantityLoading.value = false
+      }
     }
   } else {
-    await cartStore.removeFromCart(props.productId, 'remove')
+    isQuantityLoading.value = true
+    try {
+      await cartStore.removeFromCart(props.productId, 'remove')
+    } finally {
+      isQuantityLoading.value = false
+    }
   }
 }
 </script>
 
 <template>
   <div class="product-quantity">
-    <button class="product-quantity__btn" @click.stop="decrementQuantity">-</button>
+    <button
+      class="product-quantity__btn"
+      @click.stop.prevent="decrementQuantity"
+      :disabled="isQuantityLoading"
+    >
+      -
+    </button>
     <div class="product-quantity__value">
       <LoadingSpinner v-if="isQuantityLoading" />
       <span v-else>{{ currentQuantity }}</span>
     </div>
-    <button class="product-quantity__btn" @click.stop="incrementQuantity">+</button>
+    <button
+      class="product-quantity__btn"
+      @click.stop.prevent="incrementQuantity"
+      :disabled="isQuantityLoading"
+    >
+      +
+    </button>
   </div>
 </template>
 
@@ -107,6 +124,12 @@ async function decrementQuantity() {
     width: 32px;
     height: 32px;
     font-weight: 500;
+
+    &:disabled {
+      background-color: var(--blue-0);
+      color: var(--blue-200);
+      cursor: not-allowed;
+    }
 
     @include tablet-bottom {
       width: 24px;

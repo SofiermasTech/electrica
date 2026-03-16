@@ -71,7 +71,7 @@ export const useCartStore = defineStore('cart', {
     },
     async addToCart(productId, quantity = 1) {
       const authStore = useAuthStore()
-      this.isQuantityLoading = true
+ 
 
       const targetCart = authStore.isLoggedIn ? this.cartItems : this.anonymousCart
       const existingItem = targetCart.find((item) => item.product_id === productId)

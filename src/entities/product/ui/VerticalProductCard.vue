@@ -3,6 +3,7 @@ import FavoriteButton from '@/entities/product/ui/FavoriteButton.vue'
 import ProductQuantity from '@/shared/ui/ProductQuantity.vue'
 import { computed } from 'vue'
 import ProductCardImages from './ProductCardImages.vue'
+import LoadingSpinner from '@/shared/ui/LoadingSpinner.vue'
 
 defineOptions({ name: 'VerticalProductCard' })
 
@@ -22,6 +23,10 @@ const props = defineProps({
   cartQuantity: {
     type: Number,
     default: 0,
+  },
+  isAdding: {
+    type: Boolean,
+    default: false,
   },
 })
 
@@ -53,8 +58,9 @@ const formattedPrice = computed(() => props.product.price.toLocaleString('ru-RU'
     </div>
     <div class="product-card__bottom">
       <p class="product-card__price">{{ formattedPrice }} ₽</p>
+      <LoadingSpinner v-if="isAdding" />
       <base-button
-        v-if="!isInCart"
+        v-else-if="!isInCart && !isAdding"
         class="product-card__btn-card"
         @click.stop="emit('add-to-cart')"
       >

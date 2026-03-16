@@ -5,6 +5,7 @@ import { useAuthStore } from './auth.js'
 export const useFavoritesStore = defineStore('favorites', {
   state: () => ({
     favorites: [],
+    isLoading: false,
   }),
   getters: {
     isFavorite: (state) => (productId) => {
@@ -26,6 +27,8 @@ export const useFavoritesStore = defineStore('favorites', {
         return
       }
 
+      this.isLoading = true
+
       try {
         const response = await api.get('api/favourite-product')
         // console.log('Favorites response:', response)
@@ -33,6 +36,8 @@ export const useFavoritesStore = defineStore('favorites', {
       } catch (error) {
         console.error('Ошибка загрузки избранного:', error)
         this.favorites = []
+      } finally {
+        this.isLoading = false
       }
     },
 

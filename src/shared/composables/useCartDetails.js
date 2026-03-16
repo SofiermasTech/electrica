@@ -10,7 +10,6 @@ export function useCartDetails() {
   const cartItemsDetailed = ref([])
 
   const cartItems = computed(() => cartStore.cartItems)
-  // console.log(cartItems.value)
 
   const totalPrice = computed(() => {
     return cartItemsDetailed.value.reduce((total, item) => {
